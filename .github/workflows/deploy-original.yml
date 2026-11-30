@@ -1,0 +1,75 @@
+name: Deploy original HTML site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Restore original source files
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import pathlib
+          import zipfile
+          archives = sorted(pathlib.Path('.').glob('original-site-part-*.zip'))
+          if archives:
+              assert len(archives) == 3, 'All three original archives are required'
+              restored = []
+              for archive in archives:
+                  with zipfile.ZipFile(archive) as package:
+                      for name in package.namelist():
+                          path = pathlib.PurePosixPath(name)
+                          assert not path.is_absolute() and '..' not in path.parts
+                          assert path.parts[0] not in ('.git', '.github')
+                          restored.append(name)
+                      package.extractall('.')
+              assert len(restored) == len(set(restored)) == 137
+              expected = '29aecd48685fbebec53f902da4fd71f3c712f6fb443ab428a72b264c6d33902f'
+              assert hashlib.sha256(pathlib.Path('index.html').read_bytes()).hexdigest() == expected
+              for archive in archives:
+                  archive.unlink()
+          assert pathlib.Path('index.html').is_file()
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m 'Restore original HTML site and all assets'
+            git push origin HEAD:main
+          fi
+      - uses: actions/configure-pages@v5
+      - name: Prepare static site
+        run: |
+          mkdir -p _site
+          rsync -a --exclude='.git' --exclude='.github' --exclude='_site' ./ _site/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
