@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2025年度销售经营复盘报告</title>
+<!--
+  huashu-design 设计系统记录
+  模块：references/modules/infographic.md + references/design-styles.md（信息图区 #09 数据新闻图表规范 FT式 × #20 瑞士网格年报）
+  色彩推导协议（oklch 采样→收敛→论证）：
+    - 纸面底色：oklch(0.972 0.008 75) (#F7F5F0) —— 报刊印刷微暖灰白，压低屏幕刺眼感，区别于 Anthropic 奶油底 #F4F1EA
+    - 墨色正文：oklch(0.20 0.01 250) (#1C1E21) —— 印刷黑墨，与纸底对比度 > 14:1
+    - 主色（营收/硬件）：oklch(0.42 0.10 245) (#1B568A) —— 取自工业装备制造蓝图与钢蓝，低 chroma 保留油墨质感
+    - 强调色（利润/警示）：oklch(0.50 0.16 25) (#B83227) —— 朱砂红，色相角与钢蓝拉开 > 180°，仅标关键拐点与高毛利亮点
+    - 辅助色（高毛利软件与服务）：oklch(0.48 0.09 185) (#1F6E6C) —— 青黛绿，专绑软件+售后盈利组合
+  form 来自内容的哪里：全年 9.69 亿元的装备制造销售呈现「重资产硬件撑规模、轻资产软件服务撑利润」的剪刀差结构，
+  因此版式采用 FT 报刊级结论标题 + 瑞士 12 栏印刷网格 + 线末直标 SVG 图表，让管理层一眼穿透营收与毛利的错位。
+-->
+<style>
+  :root {
+    --paper: #F7F5F0;
+    --surface: #FFFFFF;
+    --ink: #1C1E21;
+    --ink-2: #4A4F57;
+    --ink-3: #6B7078;
+    --rule: #1C1E21;
+    --rule-light: #D8D4CA;
+    --steel: #1B568A;
+    --steel-soft: #E3ECF4;
+    --vermilion: #B83227;
+    --vermilion-soft: #F8E5E3;
+    --teal: #1F6E6C;
+    --teal-soft: #E1EFEF;
+    --amber: #A66E12;
+    --font-serif: "Georgia", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
+    --font-sans: "Helvetica Neue", "Arial", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    --font-mono: "SFMono-Regular", "Menlo", "Consolas", "Liberation Mono", monospace;
+    font-synthesis: none;
+    line-break: strict;
+    overflow-wrap: break-word;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 44px 72px;
+  }
+
+  /* 刊头报眉 */
+  .masthead {
+    border-top: 4px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 14px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .masthead-left {
+    font-weight: 700;
+    color: var(--vermilion);
+    letter-spacing: 0.06em;
+  }
+  .masthead-right {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+  }
+
+  /* 结论式主标题 */
+  .hero {
+    padding: 36px 0 32px;
+    border-bottom: 2px solid var(--rule);
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 40px;
+    align-items: end;
+  }
+  .hero h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(32px, 3.2vw, 44px);
+    line-height: 1.24;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+  .hero-lead {
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--ink-2);
+    border-left: 2px solid var(--vermilion);
+    padding-left: 20px;
+    text-wrap: pretty;
+  }
+  .hero-lead strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* 五列核心指标通栏（非均等印刷网格） */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: 1.45fr 1.25fr 1fr 1fr 1fr;
+    border-bottom: 2px solid var(--rule);
+    background: var(--surface);
+  }
+  .kpi-cell {
+    padding: 24px 20px;
+    border-right: 1px solid var(--rule-light);
+  }
+  .kpi-cell:last-child { border-right: none; }
+  .kpi-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-bottom: 8px;
+  }
+  .kpi-value {
+    font-family: var(--font-sans);
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .kpi-cell.primary .kpi-value {
+    font-size: 46px;
+    color: var(--steel);
+  }
+  .kpi-cell.accent .kpi-value {
+    color: var(--vermilion);
+  }
+  .kpi-unit {
+    font-size: 16px;
+    font-weight: 600;
+    margin-left: 4px;
+    color: var(--ink-2);
+  }
+  .kpi-note {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 章节排印 */
+  .section {
+    padding: 40px 0 36px;
+    border-bottom: 1px solid var(--rule-light);
+  }
+  .section-head {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 28px;
+    align-items: baseline;
+    margin-bottom: 24px;
+  }
+  .section-tag {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--vermilion);
+    border-top: 2px solid var(--vermilion);
+    padding-top: 6px;
+  }
+  .section-title {
+    font-family: var(--font-serif);
+    font-size: 26px;
+    line-height: 1.32;
+    font-weight: 700;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+  .section-sub {
+    margin-top: 8px;
+    font-size: 15px;
+    color: var(--ink-2);
+    max-width: 68em;
+    text-wrap: pretty;
+  }
+
+  /* 图表容器 */
+  .chart-frame {
+    background: var(--surface);
+    border: 1px solid var(--rule-light);
+    padding: 24px 26px 18px;
+  }
+  .chart-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule-light);
+  }
+  .chart-caption h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .chart-legend {
+    display: flex;
+    gap: 18px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swatch {
+    width: 12px;
+    height: 12px;
+    display: inline-block;
+  }
+  .swatch-line {
+    width: 16px;
+    height: 3px;
+    display: inline-block;
+  }
+  .chart-foot {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--ink-3);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* 双栏与三栏栅格 */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 24px;
+  }
+  .grid-2-eq {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  /* 精排数据表格 */
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  table.data-table th {
+    text-align: left;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--ink-2);
+    padding: 10px 8px;
+    border-bottom: 2px solid var(--rule);
+    white-space: nowrap;
+  }
+  table.data-table th.num,
+  table.data-table td.num {
+    text-align: right;
+  }
+  table.data-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--rule-light);
+    color: var(--ink);
+  }
+  table.data-table tr.highlight td {
+    background: var(--steel-soft);
+    font-weight: 600;
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 7px;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill-high { background: var(--teal-soft); color: var(--teal); }
+  .pill-mid { background: var(--steel-soft); color: var(--steel); }
+  .pill-low { background: var(--vermilion-soft); color: var(--vermilion); }
+
+  /* 洞见摘录条 */
+  .callout-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 22px;
+  }
+  .callout {
+    background: var(--surface);
+    border-top: 3px solid var(--ink);
+    border-right: 1px solid var(--rule-light);
+    border-bottom: 1px solid var(--rule-light);
+    border-left: 1px solid var(--rule-light);
+    padding: 18px 20px;
+  }
+  .callout.teal { border-top-color: var(--teal); }
+  .callout.vermilion { border-top-color: var(--vermilion); }
+  .callout.steel { border-top-color: var(--steel); }
+  .callout-num {
+    font-size: 28px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .callout.teal .callout-num { color: var(--teal); }
+  .callout.vermilion .callout-num { color: var(--vermilion); }
+  .callout.steel .callout-num { color: var(--steel); }
+  .callout h4 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+  .callout p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  /* 改进建议矩阵 */
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .action-item {
+    background: var(--surface);
+    border: 1px solid var(--rule-light);
+    padding: 22px 24px;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .action-index {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--vermilion);
+    border-right: 1px solid var(--rule-light);
+    padding-right: 12px;
+  }
+  .action-body h4 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .action-body p {
+    font-size: 14.5px;
+    line-height: 1.72;
+    color: var(--ink-2);
+    margin-bottom: 10px;
+    text-wrap: pretty;
+  }
+  .action-kpi {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--steel);
+    background: var(--steel-soft);
+    padding: 6px 10px;
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 底部脚注 */
+  .report-footer {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 2px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+
+  svg text {
+    font-family: var(--font-sans);
+  }
+  svg .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <div class="masthead-left">管理层年度经营复盘报告</div>
+    <div class="masthead-right">统计周期：2025年1月1日—12月31日 | 订单样本：1,500 笔 | 货币单位：人民币万元</div>
+  </header>
+
+  <section class="hero">
+    <h1>全年营收 9.69 亿元，软件与服务以 18% 营收贡献近三成毛利</h1>
+    <p class="hero-lead">
+      2025 年公司累计签约 <strong>1,500 笔</strong>销售订单，服务 <strong>220 位</strong>唯一客户，实现营收 <strong>96,890.40 万元</strong>与毛利 <strong>36,952.10 万元</strong>，加权毛利率达 <strong>38.14%</strong>。业绩呈现显著的「硬件撑规模、软件服务撑利润」与「前低后高、华东独大」双重结构特征。
+    </p>
+  </section>
+
+  <section class="kpi-strip" aria-label="核心经营指标">
+    <div class="kpi-cell primary">
+      <div class="kpi-label">全年总营收</div>
+      <div class="kpi-value">96,890.40<span class="kpi-unit">万</span></div>
+      <div class="kpi-note">Q4 单季 30,337.10 万（占 31.31%）</div>
+    </div>
+    <div class="kpi-cell accent">
+      <div class="kpi-label">全年总毛利</div>
+      <div class="kpi-value">36,952.10<span class="kpi-unit">万</span></div>
+      <div class="kpi-note">软件与售后合计贡献 10,621.90 万</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">加权毛利率</div>
+      <div class="kpi-value">38.14<span class="kpi-unit">%</span></div>
+      <div class="kpi-note">月度波动区间 35.74%—40.20%</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">订单总量</div>
+      <div class="kpi-value">1,500<span class="kpi-unit">笔</span></div>
+      <div class="kpi-note">平均客单价 64.59 万 | 均折扣 6.03%</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">唯一客户数</div>
+      <div class="kpi-value">220<span class="kpi-unit">家</span></div>
+      <div class="kpi-note">老客复购贡献 66.56% 营收</div>
+    </div>
+  </section>
+
+  <!-- 第一部分：时间节奏 -->
+  <section class="section">
+    <div class="section-head">
+      <div class="section-tag">一、月度与季度走势</div>
+      <div>
+        <h2 class="section-title">下半年明显加速，12 月冲高至 1.14 亿元，但 7 月高单价订单拉低毛利</h2>
+        <p class="section-sub">
+          全年营收呈阶梯式上行：Q1 仅占全年 17.81%（17,258.6 万元），Q2 跃升至 26.04%，Q4 冲顶至 31.31%（30,337.1 万元），较 Q1 放大 75.8%。毛利率全年基本稳定在 37%—40% 区间，唯独 7 月因自动化产线与机床大单集中交付，客单价飙至 79.72 万元的同时，加权毛利率下探至全年最低的 35.74%。
+        </p>
+      </div>
+    </div>
+
+    <div class="chart-frame">
+      <div class="chart-caption">
+        <h3>2025 年各月营收规模与加权毛利率走势</h3>
+        <div class="chart-legend">
+          <span class="legend-item"><i class="swatch" style="background:var(--steel)"></i>月度营收（万元）</span>
+          <span class="legend-item"><i class="swatch" style="background:var(--vermilion)"></i>峰值月份（12月）</span>
+          <span class="legend-item"><i class="swatch-line" style="background:var(--vermilion)"></i>加权毛利率（%）</span>
+        </div>
+      </div>
+      <svg id="chart-monthly" viewBox="0 0 1040 310" width="100%" height="310" role="img" aria-label="月度营收与加权毛利率走势图"></svg>
+      <div class="chart-foot">
+        <span>口径：按订单下单月份汇总；虚线为全年加权毛利率均值 38.14%</span>
+        <span>数据来源：2025年销售订单明细表（n = 1,500）</span>
+      </div>
+    </div>
+
+    <div class="callout-grid">
+      <div class="callout steel">
+        <div class="callout-num">+75.8%</div>
+        <h4>Q4 较 Q1 实现跨级跃升</h4>
+        <p>Q4 营收 30,337.1 万元、订单 433 笔、客单价 70.06 万元，三项核心指标均居四季之首，年末冲刺效应极为显著。</p>
+      </div>
+      <div class="callout vermilion">
+        <div class="callout-num">35.74%</div>
+        <h4>7 月出现全年唯一毛利率谷底</h4>
+        <p>7 月营收 10,044.9 万元位居全年第二，但高客单价低毛利装备占比提升，导致毛利率低于均值 2.40 个百分点。</p>
+      </div>
+      <div class="callout teal">
+        <div class="callout-num">40.20%</div>
+        <h4>6 月创全年最高盈利质量</h4>
+        <p>6 月营收 8,038.3 万元，客单价 57.83 万元，高毛利软件与传感器占比提升使毛利率首次突破 40% 大关。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第二部分：业务板块剪刀差 -->
+  <section class="section">
+    <div class="section-head">
+      <div class="section-tag">二、业务板块结构亮点</div>
+      <div>
+        <h2 class="section-title">硬件扛起七成营收，软件与服务扛起利润弹性</h2>
+        <p class="section-sub">
+          六大业务板块呈现鲜明的盈利分层：工业机器人（29.11%）、数控机床（27.10%）与自动化产线（13.78%）三大硬件板块合计贡献 69.99% 的营收，但毛利贡献仅占 56.66%。相反，工业软件（毛利率 65.81%）与售后服务（55.01%）仅占 18.13% 营收，却贡献了 28.74% 的毛利；若计入智能传感器（46.82%），三大高毛利板块以 30.01% 的营收撬动了 43.34% 的毛利。
+        </p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="chart-frame">
+        <div class="chart-caption">
+          <h3>营收占比 vs 毛利占比剪刀差</h3>
+          <div class="chart-legend">
+            <span class="legend-item"><i class="swatch" style="background:var(--steel)"></i>营收占比</span>
+            <span class="legend-item"><i class="swatch" style="background:var(--teal)"></i>毛利占比</span>
+          </div>
+        </div>
+        <svg id="chart-segment" viewBox="0 0 560 320" width="100%" height="320" role="img" aria-label="业务板块营收与毛利占比对照图"></svg>
+        <div class="chart-foot">
+          <span>右侧括号标注为各板块加权毛利率；毛利占比高于营收占比代表利润杠杆为正</span>
+        </div>
+      </div>
+
+      <div class="chart-frame">
+        <div class="chart-caption">
+          <h3>六大业务板块经营明细</h3>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>业务板块</th>
+              <th class="num">营收(万)</th>
+              <th class="num">毛利(万)</th>
+              <th class="num">毛利率</th>
+              <th class="num">订单</th>
+              <th class="num">客单价</th>
+            </tr>
+          </thead>
+          <tbody id="table-segment"></tbody>
+        </table>
+        <div class="chart-foot">
+          <span>自动化产线客单价 476.76 万居首，但毛利率 26.66% 垫底</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第三部分：区域团队与客户行业 -->
+  <section class="section">
+    <div class="section-head">
+      <div class="section-tag">三、区域格局与客户基本盘</div>
+      <div>
+        <h2 class="section-title">华东单区占六成以上，西南与华北毛利率反超；B 级客户与汽车新能源稳住底座</h2>
+        <p class="section-sub">
+          区域上，华东大区（含大客户 KA 团队、华东一队、华东二队）贡献 59,972.4 万元（61.90%），其中大客户 KA 团队一支队伍即拿下 37,755.2 万元（38.97%）。值得注意的是，西南大区（42.82%）与华北大区（40.59%）毛利率显著高于华东（37.60%）。客户结构上，B 级客户贡献 52.09% 营收（50,473.6 万元），老客复购占比 66.56%；行业则高度聚焦汽车及零部件（26.25%）与新能源（21.77%）。
+        </p>
+      </div>
+    </div>
+
+    <div class="grid-2-eq">
+      <div class="chart-frame">
+        <div class="chart-caption">
+          <h3>七大销售团队营收与毛利率对比</h3>
+          <div class="chart-legend">
+            <span class="legend-item"><i class="swatch" style="background:var(--steel)"></i>华东体系团队</span>
+            <span class="legend-item"><i class="swatch" style="background:var(--teal)"></i>其他大区团队</span>
+          </div>
+        </div>
+        <svg id="chart-team" viewBox="0 0 520 310" width="100%" height="310" role="img" aria-label="销售团队营收与毛利率排行"></svg>
+        <div class="chart-foot">
+          <span>大客户 KA 团队归属华东，单队贡献全公司近四成业绩</span>
+        </div>
+      </div>
+
+      <div class="chart-frame">
+        <div class="chart-caption">
+          <h3>下游行业与客户等级分布</h3>
+        </div>
+        <svg id="chart-industry" viewBox="0 0 520 210" width="100%" height="210" role="img" aria-label="客户行业营收分布"></svg>
+        <table class="data-table" style="margin-top:8px">
+          <thead>
+            <tr>
+              <th>客户等级</th>
+              <th class="num">客户数</th>
+              <th class="num">营收(万)</th>
+              <th class="num">占比</th>
+              <th class="num">客单价</th>
+              <th class="num">毛利率</th>
+            </tr>
+          </thead>
+          <tbody id="table-tier"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout-grid" style="margin-top:22px">
+      <div class="callout steel">
+        <div class="callout-num">66.56%</div>
+        <h4>老客户复购稳占三分之二</h4>
+        <p>老客订单 1,004 笔贡献 64,488.6 万元（毛利率 38.38%）；新客订单 496 笔贡献 32,401.8 万元（毛利率 37.65%），获客与留存双线健康。</p>
+      </div>
+      <div class="callout vermilion">
+        <div class="callout-num">59.12%</div>
+        <h4>分期与账期回款占比近六成</h4>
+        <p>全款占 40.88%（39,608.3 万），分期占 38.39%（37,197.1 万），账期占 20.73%（20,085.0 万）。账期毛利率 39.53% 虽高，但需防范应收沉淀。</p>
+      </div>
+      <div class="callout teal">
+        <div class="callout-num">36.48%</div>
+        <h4>3%—6% 折扣区间存在毛利洼地</h4>
+        <p>0—3% 低折扣订单毛利率 39.75%，而 3%—6% 折扣段毛利率跌至 36.48%（26,878.4 万营收），说明中度让利缺乏配套毛利底线约束。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第四部分：管理层改进建议 -->
+  <section class="section" style="border-bottom:none; padding-bottom:12px;">
+    <div class="section-head">
+      <div class="section-tag">四、2026 年改进建议</div>
+      <div>
+        <h2 class="section-title">四项结构性抓手：向软硬捆绑要毛利，向区域复制要增量</h2>
+        <p class="section-sub">
+          基于 2025 年订单明细暴露的盈利剪刀差、区域集中度、折扣洼地与季节性波动，建议管理层在 2026 年度聚焦以下四项可量化落地的经营动作：
+        </p>
+      </div>
+    </div>
+
+    <div class="action-grid">
+      <div class="action-item">
+        <div class="action-index">一</div>
+        <div class="action-body">
+          <h4>推行「硬件 + 软件/维保」强制捆绑包</h4>
+          <p>针对数控机床（毛利率 29.53%）与自动化产线（26.66%）的大额订单，将工业软件（65.81%）与年度售后服务（55.01%）前置写入标准报价单。工业软件与售后当前合计仅占营收 18.13%，每提升 5 个百分点占比，可带动公司整体加权毛利率上行约 1.2 个百分点。</p>
+          <span class="action-kpi">目标：软件与服务营收占比由 18.1% 提升至 24%+</span>
+        </div>
+      </div>
+
+      <div class="action-item">
+        <div class="action-index">二</div>
+        <div class="action-body">
+          <h4>复制西南与华北高毛利打法，稀释华东集中风险</h4>
+          <p>华东占比高达 61.90%，抗区域景气波动能力偏弱；而西南（42.82%）与华北（40.59%）毛利率领先华东 3—5 个百分点。建议拆解西南/华北在智能传感器与工业软件上的签单结构，向华南（14.66%）和华中（8.35%）定向增配行业解决方案专家，培育第二增长极。</p>
+          <span class="action-kpi">目标：非华东区域营收占比由 38.1% 提升至 45%</span>
+        </div>
+      </div>
+
+      <div class="action-item">
+        <div class="action-index">三</div>
+        <div class="action-body">
+          <h4>建立折扣审批红线与应收账期分级管控</h4>
+          <p>3%—6% 折扣段毛利率反低于 6% 以上段位，暴露销售端在硬件大单中存在「习惯性让利」。建议改为「按净毛利率核定提成」，同时对占比达 59.12% 的分期与账期订单设定预付款门槛，重点盯防单笔超 200 万元的自动化产线与机床项目回款节奏。</p>
+          <span class="action-kpi">目标：3%—6% 折扣段毛利率修复至 38.5% 以上</span>
+        </div>
+      </div>
+
+      <div class="action-item">
+        <div class="action-index">四</div>
+        <div class="action-body">
+          <h4>前置 Q1 订单蓄水池，深耕 A/B 级头部复购</h4>
+          <p>Q1 仅完成全年 17.81% 营收，与 Q4 的 31.31% 落差悬殊。建议在 Q4 末即锁定汽车及零部件、新能源行业 42 家 A 级客户与 105 家 B 级客户的年度维保与传感器框架协议，将续签窗口前移至 1—2 月，平滑产能与现金流波谷。</p>
+          <span class="action-kpi">目标：Q1 营收占比由 17.8% 提升至 22% 以上</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="report-footer">
+    <span>本报告全部数值均由 2025 年销售订单明细 CSV 精确计算生成，加权毛利率 = 总毛利 / 总营收。</span>
+    <span>M05 · huashu-design（数据新闻图表规范 × 瑞士网格年报）</span>
+  </footer>
+</div>
+
+<script>
+const DATA = {"overall": {"orders": 1500, "total_rev": 96890.4, "total_gp": 36952.1, "weighted_gm": 38.14, "total_qty": 4723, "unique_cust": 220, "unique_reps": 45, "aov": 64.59, "avg_disc": 6.03, "w_disc": 6.08}, "by_quarter": [{"key": "Q1", "orders": 293, "rev": 17258.6, "rev_share": 17.81, "gp": 6728.1, "gp_share": 18.21, "gm": 38.98, "aov": 58.9, "avg_disc": 5.96, "custs": 156, "qty": 888}, {"key": "Q2", "orders": 406, "rev": 25231.5, "rev_share": 26.04, "gp": 9828.7, "gp_share": 26.6, "gm": 38.95, "aov": 62.15, "avg_disc": 6.19, "custs": 184, "qty": 1301}, {"key": "Q3", "orders": 368, "rev": 24063.2, "rev_share": 24.84, "gp": 8855.4, "gp_share": 23.96, "gm": 36.8, "aov": 65.39, "avg_disc": 5.92, "custs": 175, "qty": 1085}, {"key": "Q4", "orders": 433, "rev": 30337.1, "rev_share": 31.31, "gp": 11539.9, "gp_share": 31.23, "gm": 38.04, "aov": 70.06, "avg_disc": 6.04, "custs": 184, "qty": 1449}], "by_month": [{"key": 1, "orders": 94, "rev": 5026.8, "rev_share": 5.19, "gp": 1954.0, "gp_share": 5.29, "gm": 38.87, "aov": 53.48, "avg_disc": 6.14, "custs": 79, "qty": 251}, {"key": 2, "orders": 74, "rev": 4891.9, "rev_share": 5.05, "gp": 1842.6, "gp_share": 4.99, "gm": 37.67, "aov": 66.11, "avg_disc": 5.85, "custs": 66, "qty": 263}, {"key": 3, "orders": 125, "rev": 7339.9, "rev_share": 7.58, "gp": 2931.5, "gp_share": 7.93, "gm": 39.94, "aov": 58.72, "avg_disc": 5.89, "custs": 96, "qty": 374}, {"key": 4, "orders": 121, "rev": 7598.9, "rev_share": 7.84, "gp": 2901.0, "gp_share": 7.85, "gm": 38.18, "aov": 62.8, "avg_disc": 6.28, "custs": 96, "qty": 403}, {"key": 5, "orders": 146, "rev": 9594.3, "rev_share": 9.9, "gp": 3696.2, "gp_share": 10.0, "gm": 38.52, "aov": 65.71, "avg_disc": 6.24, "custs": 112, "qty": 502}, {"key": 6, "orders": 139, "rev": 8038.3, "rev_share": 8.3, "gp": 3231.5, "gp_share": 8.75, "gm": 40.2, "aov": 57.83, "avg_disc": 6.05, "custs": 103, "qty": 396}, {"key": 7, "orders": 126, "rev": 10044.9, "rev_share": 10.37, "gp": 3590.0, "gp_share": 9.72, "gm": 35.74, "aov": 79.72, "avg_disc": 6.26, "custs": 98, "qty": 443}, {"key": 8, "orders": 111, "rev": 5781.1, "rev_share": 5.97, "gp": 2215.5, "gp_share": 6.0, "gm": 38.32, "aov": 52.08, "avg_disc": 5.59, "custs": 84, "qty": 255}, {"key": 9, "orders": 131, "rev": 8237.2, "rev_share": 8.5, "gp": 3049.9, "gp_share": 8.25, "gm": 37.03, "aov": 62.88, "avg_disc": 5.88, "custs": 100, "qty": 387}, {"key": 10, "orders": 145, "rev": 9125.5, "rev_share": 9.42, "gp": 3514.8, "gp_share": 9.51, "gm": 38.52, "aov": 62.93, "avg_disc": 6.0, "custs": 101, "qty": 404}, {"key": 11, "orders": 134, "rev": 9770.0, "rev_share": 10.08, "gp": 3636.2, "gp_share": 9.84, "gm": 37.22, "aov": 72.91, "avg_disc": 6.13, "custs": 97, "qty": 474}, {"key": 12, "orders": 154, "rev": 11441.6, "rev_share": 11.81, "gp": 4388.9, "gp_share": 11.88, "gm": 38.36, "aov": 74.3, "avg_disc": 5.98, "custs": 106, "qty": 571}], "by_region": [{"key": "华东", "orders": 909, "rev": 59972.4, "rev_share": 61.9, "gp": 22547.3, "gp_share": 61.02, "gm": 37.6, "aov": 65.98, "avg_disc": 5.92, "custs": 169, "qty": 2928}, {"key": "华南", "orders": 201, "rev": 14205.6, "rev_share": 14.66, "gp": 5344.5, "gp_share": 14.46, "gm": 37.62, "aov": 70.67, "avg_disc": 6.06, "custs": 62, "qty": 731}, {"key": "华北", "orders": 196, "rev": 10356.0, "rev_share": 10.69, "gp": 4204.0, "gp_share": 11.38, "gm": 40.59, "aov": 52.84, "avg_disc": 6.4, "custs": 66, "qty": 519}, {"key": "华中", "orders": 106, "rev": 8090.6, "rev_share": 8.35, "gp": 3029.8, "gp_share": 8.2, "gm": 37.45, "aov": 76.33, "avg_disc": 6.07, "custs": 50, "qty": 354}, {"key": "西南", "orders": 88, "rev": 4265.8, "rev_share": 4.4, "gp": 1826.5, "gp_share": 4.94, "gm": 42.82, "aov": 48.48, "avg_disc": 6.26, "custs": 32, "qty": 191}], "by_team": [{"key": "大客户KA团队", "orders": 575, "rev": 37755.2, "rev_share": 38.97, "gp": 14310.3, "gp_share": 38.73, "gm": 37.9, "aov": 65.66, "avg_disc": 5.91, "custs": 143, "qty": 1876, "region": "华东"}, {"key": "华南大区", "orders": 201, "rev": 14205.6, "rev_share": 14.66, "gp": 5344.5, "gp_share": 14.46, "gm": 37.62, "aov": 70.67, "avg_disc": 6.06, "custs": 62, "qty": 731, "region": "华南"}, {"key": "华东一队", "orders": 174, "rev": 11436.5, "rev_share": 11.8, "gp": 4263.3, "gp_share": 11.54, "gm": 37.28, "aov": 65.73, "avg_disc": 6.21, "custs": 97, "qty": 518, "region": "华东"}, {"key": "华东二队", "orders": 160, "rev": 10780.7, "rev_share": 11.13, "gp": 3973.7, "gp_share": 10.75, "gm": 36.86, "aov": 67.38, "avg_disc": 5.67, "custs": 92, "qty": 534, "region": "华东"}, {"key": "华北大区", "orders": 196, "rev": 10356.0, "rev_share": 10.69, "gp": 4204.0, "gp_share": 11.38, "gm": 40.59, "aov": 52.84, "avg_disc": 6.4, "custs": 66, "qty": 519, "region": "华北"}, {"key": "华中大区", "orders": 106, "rev": 8090.6, "rev_share": 8.35, "gp": 3029.8, "gp_share": 8.2, "gm": 37.45, "aov": 76.33, "avg_disc": 6.07, "custs": 50, "qty": 354, "region": "华中"}, {"key": "西南大区", "orders": 88, "rev": 4265.8, "rev_share": 4.4, "gp": 1826.5, "gp_share": 4.94, "gm": 42.82, "aov": 48.48, "avg_disc": 6.26, "custs": 32, "qty": 191, "region": "西南"}], "by_segment": [{"key": "工业机器人", "orders": 216, "rev": 28202.9, "rev_share": 29.11, "gp": 9623.1, "gp_share": 26.04, "gm": 34.12, "aov": 130.57, "avg_disc": 6.17, "custs": 131, "qty": 1314}, {"key": "数控机床", "orders": 146, "rev": 26258.6, "rev_share": 27.1, "gp": 7755.3, "gp_share": 20.99, "gm": 29.53, "aov": 179.85, "avg_disc": 6.05, "custs": 104, "qty": 1320}, {"key": "自动化产线", "orders": 28, "rev": 13349.2, "rev_share": 13.78, "gp": 3558.5, "gp_share": 9.63, "gm": 26.66, "aov": 476.76, "avg_disc": 5.91, "custs": 25, "qty": 597}, {"key": "智能传感器", "orders": 464, "rev": 11519.4, "rev_share": 11.89, "gp": 5393.3, "gp_share": 14.6, "gm": 46.82, "aov": 24.83, "avg_disc": 6.05, "custs": 201, "qty": 578}, {"key": "工业软件", "orders": 216, "rev": 8901.4, "rev_share": 9.19, "gp": 5858.4, "gp_share": 15.85, "gm": 65.81, "aov": 41.21, "avg_disc": 5.83, "custs": 140, "qty": 413}, {"key": "售后服务", "orders": 430, "rev": 8658.9, "rev_share": 8.94, "gp": 4763.5, "gp_share": 12.89, "gm": 55.01, "aov": 20.14, "avg_disc": 6.05, "custs": 180, "qty": 501}], "by_tier": [{"key": "A", "orders": 311, "rev": 27584.8, "rev_share": 28.47, "gp": 10714.6, "gp_share": 29.0, "gm": 38.84, "aov": 88.7, "avg_disc": 5.98, "custs": 42, "qty": 1255}, {"key": "B", "orders": 704, "rev": 50473.6, "rev_share": 52.09, "gp": 18894.0, "gp_share": 51.13, "gm": 37.43, "aov": 71.7, "avg_disc": 5.91, "custs": 105, "qty": 2432}, {"key": "C", "orders": 485, "rev": 18832.0, "rev_share": 19.44, "gp": 7343.5, "gp_share": 19.87, "gm": 38.99, "aov": 38.83, "avg_disc": 6.24, "custs": 73, "qty": 1036}], "by_industry": [{"key": "汽车及零部件", "orders": 339, "rev": 25430.3, "rev_share": 26.25, "gp": 9887.9, "gp_share": 26.76, "gm": 38.88, "aov": 75.02, "avg_disc": 5.87, "custs": 54, "qty": 1151}, {"key": "新能源", "orders": 230, "rev": 21095.9, "rev_share": 21.77, "gp": 7850.7, "gp_share": 21.25, "gm": 37.21, "aov": 91.72, "avg_disc": 5.97, "custs": 34, "qty": 1012}, {"key": "3C电子", "orders": 296, "rev": 18048.2, "rev_share": 18.63, "gp": 6969.5, "gp_share": 18.86, "gm": 38.62, "aov": 60.97, "avg_disc": 6.14, "custs": 40, "qty": 887}, {"key": "通用机械", "orders": 271, "rev": 17289.6, "rev_share": 17.84, "gp": 6365.5, "gp_share": 17.23, "gm": 36.82, "aov": 63.8, "avg_disc": 6.07, "custs": 40, "qty": 914}, {"key": "家电", "orders": 153, "rev": 6207.0, "rev_share": 6.41, "gp": 2399.0, "gp_share": 6.49, "gm": 38.65, "aov": 40.57, "avg_disc": 6.04, "custs": 22, "qty": 302}, {"key": "食品饮料", "orders": 128, "rev": 5828.2, "rev_share": 6.02, "gp": 2273.2, "gp_share": 6.15, "gm": 39.0, "aov": 45.53, "avg_disc": 6.07, "custs": 19, "qty": 271}, {"key": "医疗器械", "orders": 83, "rev": 2991.2, "rev_share": 3.09, "gp": 1206.3, "gp_share": 3.26, "gm": 40.33, "aov": 36.04, "avg_disc": 6.34, "custs": 11, "qty": 186}], "by_pay": [{"key": "全款", "orders": 607, "rev": 39608.3, "rev_share": 40.88, "gp": 14933.0, "gp_share": 40.41, "gm": 37.7, "aov": 65.25, "avg_disc": 5.99, "custs": 205, "qty": 1849}, {"key": "分期", "orders": 550, "rev": 37197.1, "rev_share": 38.39, "gp": 14079.5, "gp_share": 38.1, "gm": 37.85, "aov": 67.63, "avg_disc": 6.01, "custs": 201, "qty": 1861}, {"key": "账期", "orders": 343, "rev": 20085.0, "rev_share": 20.73, "gp": 7939.6, "gp_share": 21.49, "gm": 39.53, "aov": 58.56, "avg_disc": 6.14, "custs": 164, "qty": 1013}], "by_new": [{"key": "否", "orders": 1004, "rev": 64488.6, "rev_share": 66.56, "gp": 24753.2, "gp_share": 66.99, "gm": 38.38, "aov": 64.23, "avg_disc": 6.01, "custs": 219, "qty": 3148}, {"key": "是", "orders": 496, "rev": 32401.8, "rev_share": 33.44, "gp": 12198.9, "gp_share": 33.01, "gm": 37.65, "aov": 65.33, "avg_disc": 6.08, "custs": 199, "qty": 1575}], "top_reps": [{"key": "杜艳", "orders": 121, "rev": 7958.6, "rev_share": 8.21, "gp": 3000.9, "gp_share": 8.12, "gm": 37.71, "aov": 65.77, "avg_disc": 6.16, "custs": 76, "qty": 401}, {"key": "朱凯", "orders": 81, "rev": 7139.2, "rev_share": 7.37, "gp": 2437.0, "gp_share": 6.6, "gm": 34.14, "aov": 88.14, "avg_disc": 6.17, "custs": 60, "qty": 333}, {"key": "孙刚", "orders": 85, "rev": 6555.3, "rev_share": 6.77, "gp": 2439.6, "gp_share": 6.6, "gm": 37.22, "aov": 77.12, "avg_disc": 6.1, "custs": 59, "qty": 327}, {"key": "王静", "orders": 67, "rev": 4726.3, "rev_share": 4.88, "gp": 1801.8, "gp_share": 4.88, "gm": 38.12, "aov": 70.54, "avg_disc": 6.65, "custs": 38, "qty": 228}, {"key": "曹璐", "orders": 74, "rev": 4535.4, "rev_share": 4.68, "gp": 1752.1, "gp_share": 4.74, "gm": 38.63, "aov": 61.29, "avg_disc": 5.72, "custs": 59, "qty": 211}, {"key": "孙超", "orders": 88, "rev": 4257.4, "rev_share": 4.39, "gp": 1752.9, "gp_share": 4.74, "gm": 41.17, "aov": 48.38, "avg_disc": 5.27, "custs": 68, "qty": 215}, {"key": "高峰", "orders": 68, "rev": 3933.4, "rev_share": 4.06, "gp": 1656.6, "gp_share": 4.48, "gm": 42.12, "aov": 57.84, "avg_disc": 5.19, "custs": 56, "qty": 206}, {"key": "任杰", "orders": 58, "rev": 3375.9, "rev_share": 3.48, "gp": 1271.2, "gp_share": 3.44, "gm": 37.66, "aov": 58.21, "avg_disc": 6.79, "custs": 41, "qty": 183}, {"key": "林强", "orders": 33, "rev": 3244.3, "rev_share": 3.35, "gp": 1039.1, "gp_share": 2.81, "gm": 32.03, "aov": 98.31, "avg_disc": 6.52, "custs": 31, "qty": 144}, {"key": "蒋华", "orders": 35, "rev": 3140.8, "rev_share": 3.24, "gp": 1108.0, "gp_share": 3.0, "gm": 35.28, "aov": 89.74, "avg_disc": 6.55, "custs": 24, "qty": 148}, {"key": "潘宇", "orders": 37, "rev": 2935.2, "rev_share": 3.03, "gp": 1064.5, "gp_share": 2.88, "gm": 36.27, "aov": 79.33, "avg_disc": 5.91, "custs": 32, "qty": 142}, {"key": "曾峰", "orders": 41, "rev": 2903.2, "rev_share": 3.0, "gp": 1125.5, "gp_share": 3.05, "gm": 38.77, "aov": 70.81, "avg_disc": 5.95, "custs": 32, "qty": 155}, {"key": "黄华", "orders": 46, "rev": 2846.0, "rev_share": 2.94, "gp": 1087.0, "gp_share": 2.94, "gm": 38.19, "aov": 61.87, "avg_disc": 5.74, "custs": 35, "qty": 168}, {"key": "周秀英", "orders": 32, "rev": 2539.5, "rev_share": 2.62, "gp": 870.4, "gp_share": 2.36, "gm": 34.27, "aov": 79.36, "avg_disc": 5.79, "custs": 30, "qty": 120}, {"key": "黄峰", "orders": 35, "rev": 2432.2, "rev_share": 2.51, "gp": 947.8, "gp_share": 2.56, "gm": 38.97, "aov": 69.49, "avg_disc": 4.89, "custs": 30, "qty": 98}], "top_custs": [{"key": "格力达新能源", "orders": 20, "rev": 4191.3, "rev_share": 4.33, "gp": 1408.6, "gp_share": 3.81, "gm": 33.61, "aov": 209.56, "avg_disc": 6.69, "custs": 3, "qty": 193}, {"key": "格力达汽车制造", "orders": 25, "rev": 3081.0, "rev_share": 3.18, "gp": 1134.1, "gp_share": 3.07, "gm": 36.81, "aov": 123.24, "avg_disc": 5.32, "custs": 3, "qty": 98}, {"key": "利欧电子科技", "orders": 36, "rev": 2751.9, "rev_share": 2.84, "gp": 1047.4, "gp_share": 2.83, "gm": 38.06, "aov": 76.44, "avg_disc": 6.56, "custs": 4, "qty": 155}, {"key": "泰盛汽车制造", "orders": 34, "rev": 2730.4, "rev_share": 2.82, "gp": 1134.6, "gp_share": 3.07, "gm": 41.55, "aov": 80.31, "avg_disc": 6.21, "custs": 4, "qty": 131}, {"key": "富士达电子科技", "orders": 35, "rev": 2197.6, "rev_share": 2.27, "gp": 934.0, "gp_share": 2.53, "gm": 42.5, "aov": 62.79, "avg_disc": 5.26, "custs": 4, "qty": 100}, {"key": "赛力新能源", "orders": 28, "rev": 2117.2, "rev_share": 2.19, "gp": 818.1, "gp_share": 2.21, "gm": 38.64, "aov": 75.61, "avg_disc": 5.55, "custs": 4, "qty": 117}, {"key": "捷成汽车制造", "orders": 8, "rev": 2099.6, "rev_share": 2.17, "gp": 612.2, "gp_share": 1.66, "gm": 29.16, "aov": 262.45, "avg_disc": 5.6, "custs": 1, "qty": 80}, {"key": "拓普机械制造", "orders": 29, "rev": 1868.3, "rev_share": 1.93, "gp": 659.7, "gp_share": 1.79, "gm": 35.31, "aov": 64.42, "avg_disc": 6.18, "custs": 4, "qty": 116}, {"key": "泰盛新能源", "orders": 15, "rev": 1827.9, "rev_share": 1.89, "gp": 614.4, "gp_share": 1.66, "gm": 33.61, "aov": 121.86, "avg_disc": 5.03, "custs": 2, "qty": 107}, {"key": "华茂汽车制造", "orders": 25, "rev": 1792.8, "rev_share": 1.85, "gp": 737.3, "gp_share": 2.0, "gm": 41.13, "aov": 71.71, "avg_disc": 5.96, "custs": 3, "qty": 99}, {"key": "东方红机械制造", "orders": 13, "rev": 1759.2, "rev_share": 1.82, "gp": 567.9, "gp_share": 1.54, "gm": 32.28, "aov": 135.32, "avg_disc": 4.4, "custs": 2, "qty": 65}, {"key": "博世曼食品", "orders": 22, "rev": 1664.5, "rev_share": 1.72, "gp": 580.2, "gp_share": 1.57, "gm": 34.86, "aov": 75.66, "avg_disc": 6.67, "custs": 2, "qty": 66}, {"key": "中科机械制造", "orders": 34, "rev": 1605.4, "rev_share": 1.66, "gp": 637.7, "gp_share": 1.73, "gm": 39.72, "aov": 47.22, "avg_disc": 5.22, "custs": 3, "qty": 81}, {"key": "鼎峰新能源", "orders": 15, "rev": 1525.0, "rev_share": 1.57, "gp": 564.2, "gp_share": 1.53, "gm": 37.0, "aov": 101.67, "avg_disc": 6.51, "custs": 3, "qty": 65}, {"key": "东方红汽车制造", "orders": 15, "rev": 1513.3, "rev_share": 1.56, "gp": 511.8, "gp_share": 1.39, "gm": 33.82, "aov": 100.89, "avg_disc": 6.05, "custs": 2, "qty": 76}], "by_disc_bucket": [{"bucket": "0-3%", "orders": 374, "rev": 22010.2, "gp": 8748.4, "gm": 39.75}, {"bucket": "3-6%", "orders": 371, "rev": 26878.4, "gp": 9804.2, "gm": 36.48}, {"bucket": "6-9%", "orders": 369, "rev": 23475.0, "gp": 9045.1, "gm": 38.53}, {"bucket": "9%+", "orders": 386, "rev": 24526.8, "gp": 9354.4, "gm": 38.14}]};
+const NS = 'http://www.w3.org/2000/svg';
+function el(parent, tag, attrs, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  if (text !== undefined && text !== null) n.textContent = text;
+  parent.appendChild(n);
+  return n;
+}
+
+// 1. 月度营收柱 + 毛利率折线（FT 线末直标）
+(function renderMonthly() {
+  const svg = document.getElementById('chart-monthly');
+  const months = DATA.by_month;
+  const X0 = 56, X1 = 975, Y0 = 262, Y1 = 38;
+  const W = X1 - X0, H = Y0 - Y1;
+  const maxRev = 12500;
+  const minGm = 33, maxGm = 42;
+  const step = W / months.length;
+  const barW = step * 0.52;
+
+  // 水平网格线（营收）
+  [0, 3000, 6000, 9000, 12000].forEach(v => {
+    const y = Y0 - (v / maxRev) * H;
+    el(svg, 'line', { x1: X0, y1: y, x2: X1, y2: y, stroke: v === 0 ? '#1C1E21' : '#E3DFD6', 'stroke-width': v === 0 ? 1.5 : 1 });
+    el(svg, 'text', { x: X0 - 10, y: y + 4, 'text-anchor': 'end', 'font-size': 12, fill: '#6B7078', class: 'mono' }, v === 0 ? '0' : (v / 1000).toFixed(0) + 'k');
+  });
+
+  // 全年加权毛利率均值线 38.14%
+  const yGm = g => Y0 - ((g - minGm) / (maxGm - minGm)) * H;
+  const yAvg = yGm(DATA.overall.weighted_gm);
+  el(svg, 'line', { x1: X0, y1: yAvg, x2: X1, y2: yAvg, stroke: '#B83227', 'stroke-width': 1.2, 'stroke-dasharray': '4 4', opacity: 0.55 });
+  el(svg, 'text', { x: X1 + 6, y: yAvg + 4, 'font-size': 12, fill: '#B83227', 'font-weight': 700, class: 'mono' }, '均值38.1%');
+
+  // 柱子与 X 轴标签
+  let linePath = '';
+  months.forEach((m, i) => {
+    const cx = X0 + step * i + step / 2;
+    const bh = (m.rev / maxRev) * H;
+    const isPeak = m.key === 12;
+    el(svg, 'rect', {
+      x: cx - barW / 2,
+      y: Y0 - bh,
+      width: barW,
+      height: bh,
+      fill: isPeak ? '#B83227' : '#1B568A',
+      opacity: isPeak ? 0.92 : 0.84
+    });
+    // 顶部柱值（清晰可读）
+    el(svg, 'text', {
+      x: cx,
+      y: Y0 - bh - 6,
+      'text-anchor': 'middle',
+      'font-size': 11,
+      'font-weight': isPeak ? 700 : 500,
+      fill: isPeak ? '#B83227' : '#4A4F57',
+      class: 'mono'
+    }, Math.round(m.rev).toLocaleString());
+
+    el(svg, 'text', {
+      x: cx,
+      y: Y0 + 20,
+      'text-anchor': 'middle',
+      'font-size': 13,
+      'font-weight': isPeak ? 700 : 500,
+      fill: '#1C1E21'
+    }, m.key + '月');
+
+    const gy = yGm(m.gm);
+    linePath += (i === 0 ? 'M' : 'L') + cx.toFixed(1) + ',' + gy.toFixed(1) + ' ';
+  });
+
+  // 毛利率折线
+  el(svg, 'path', { d: linePath, fill: 'none', stroke: '#B83227', 'stroke-width': 2.6, 'stroke-linejoin': 'round' });
+  months.forEach((m, i) => {
+    const cx = X0 + step * i + step / 2;
+    const gy = yGm(m.gm);
+    const isKey = m.key === 6 || m.key === 7 || m.key === 12;
+    el(svg, 'circle', {
+      cx, cy: gy,
+      r: isKey ? 4.8 : 3.4,
+      fill: isKey ? '#B83227' : '#FFFFFF',
+      stroke: '#B83227',
+      'stroke-width': 2
+    });
+    if (m.key === 6) {
+      el(svg, 'text', { x: cx, y: gy - 12, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#1F6E6C', class: 'mono' }, '峰值 40.2%');
+    } else if (m.key === 7) {
+      el(svg, 'rect', { x: cx + 6, y: gy + 4, width: 82, height: 20, rx: 3, fill: '#FFFFFF', stroke: '#B83227', 'stroke-width': 1, opacity: 0.96 });
+      el(svg, 'text', { x: cx + 47, y: gy + 18, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 700, fill: '#B83227', class: 'mono' }, '谷底 35.7%');
+    }
+  });
+
+  // 季度底标
+  ['Q1 17,259万', 'Q2 25,232万', 'Q3 24,063万', 'Q4 30,337万'].forEach((label, qi) => {
+    const qx0 = X0 + qi * 3 * step + 4;
+    const qx1 = X0 + (qi + 1) * 3 * step - 4;
+    el(svg, 'line', { x1: qx0, y1: Y0 + 30, x2: qx1, y2: Y0 + 30, stroke: '#1C1E21', 'stroke-width': 1 });
+    el(svg, 'text', { x: (qx0 + qx1) / 2, y: Y0 + 44, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600, fill: '#4A4F57' }, label);
+  });
+})();
+
+// 2. 业务板块剪刀差对照图 + 明细表
+(function renderSegments() {
+  const svg = document.getElementById('chart-segment');
+  const segs = DATA.by_segment;
+  const X0 = 104, X1 = 468, Y0 = 24;
+  const rowH = 48;
+  const maxPct = 32;
+  const sx = v => X0 + (v / maxPct) * (X1 - X0);
+
+  // 垂直参考刻度
+  [0, 10, 20, 30].forEach(p => {
+    const x = sx(p);
+    el(svg, 'line', { x1: x, y1: 12, x2: x, y2: Y0 + segs.length * rowH - 8, stroke: p === 0 ? '#1C1E21' : '#E5E1D8', 'stroke-width': p === 0 ? 1.5 : 1 });
+    el(svg, 'text', { x, y: Y0 + segs.length * rowH + 6, 'text-anchor': 'middle', 'font-size': 12, fill: '#6B7078', class: 'mono' }, p + '%');
+  });
+
+  const tbody = document.getElementById('table-segment');
+  segs.forEach((s, i) => {
+    const y = Y0 + i * rowH;
+    el(svg, 'text', { x: X0 - 10, y: y + 18, 'text-anchor': 'end', 'font-size': 13.5, 'font-weight': 700, fill: '#1C1E21' }, s.key);
+
+    // 营收条
+    const wRev = sx(s.rev_share) - X0;
+    el(svg, 'rect', { x: X0, y: y + 4, width: wRev, height: 13, fill: '#1B568A' });
+    el(svg, 'text', { x: X0 + wRev + 6, y: y + 15, 'font-size': 12, fill: '#1B568A', 'font-weight': 600, class: 'mono' }, s.rev_share.toFixed(1) + '%');
+
+    // 毛利条
+    const wGp = sx(s.gp_share) - X0;
+    const isHigh = s.gm >= 45;
+    el(svg, 'rect', { x: X0, y: y + 20, width: wGp, height: 13, fill: isHigh ? '#1F6E6C' : '#8BA4B8' });
+    el(svg, 'text', { x: X0 + wGp + 6, y: y + 31, 'font-size': 12, fill: isHigh ? '#1F6E6C' : '#4A4F57', 'font-weight': 700, class: 'mono' }, s.gp_share.toFixed(1) + '%');
+
+    // 右侧毛利率标注
+    el(svg, 'text', {
+      x: 552,
+      y: y + 23,
+      'text-anchor': 'end',
+      'font-size': 12.5,
+      'font-weight': 700,
+      fill: s.gm >= 50 ? '#1F6E6C' : (s.gm < 30 ? '#B83227' : '#4A4F57'),
+      class: 'mono'
+    }, '毛利率 ' + s.gm.toFixed(1) + '%');
+
+    const pillCls = s.gm >= 50 ? 'pill-high' : (s.gm < 30 ? 'pill-low' : 'pill-mid');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${s.key}</strong></td>
+      <td class="num">${s.rev.toLocaleString('zh-CN', {minimumFractionDigits:1, maximumFractionDigits:1})}</td>
+      <td class="num">${s.gp.toLocaleString('zh-CN', {minimumFractionDigits:1, maximumFractionDigits:1})}</td>
+      <td class="num"><span class="pill ${pillCls}">${s.gm.toFixed(2)}%</span></td>
+      <td class="num">${s.orders}</td>
+      <td class="num">${s.aov.toFixed(1)}万</td>
+    `;
+    tbody.appendChild(tr);
+  });
+})();
+
+// 3. 团队排行条形图
+(function renderTeams() {
+  const svg = document.getElementById('chart-team');
+  const teams = DATA.by_team;
+  const X0 = 112, X1 = 420, Y0 = 18;
+  const rowH = 40;
+  const maxRev = 40000;
+  const sx = v => X0 + (v / maxRev) * (X1 - X0);
+
+  el(svg, 'line', { x1: X0, y1: 10, x2: X0, y2: Y0 + teams.length * rowH - 6, stroke: '#1C1E21', 'stroke-width': 1.5 });
+
+  teams.forEach((t, i) => {
+    const y = Y0 + i * rowH;
+    const isEast = t.region === '华东';
+    const w = sx(t.rev) - X0;
+    el(svg, 'text', { x: X0 - 10, y: y + 18, 'text-anchor': 'end', 'font-size': 13, 'font-weight': i === 0 ? 700 : 500, fill: '#1C1E21' }, t.key);
+    el(svg, 'rect', { x: X0, y: y + 5, width: w, height: 18, fill: isEast ? '#1B568A' : '#1F6E6C', opacity: i === 0 ? 1 : 0.82 });
+    el(svg, 'text', { x: X0 + w + 8, y: y + 18, 'font-size': 12.5, 'font-weight': 700, fill: '#1C1E21', class: 'mono' },
+      Math.round(t.rev).toLocaleString() + '万 (' + t.rev_share.toFixed(1) + '%)');
+    el(svg, 'text', { x: 514, y: y + 18, 'text-anchor': 'end', 'font-size': 12, 'font-weight': t.gm >= 40 ? 700 : 500, fill: t.gm >= 40 ? '#1F6E6C' : '#6B7078', class: 'mono' },
+      t.gm.toFixed(1) + '%');
+  });
+  el(svg, 'text', { x: 514, y: 12, 'text-anchor': 'end', 'font-size': 11.5, fill: '#6B7078' }, '毛利率');
+})();
+
+// 4. 行业分布图 + 客户等级表
+(function renderIndustryAndTier() {
+  const svg = document.getElementById('chart-industry');
+  const inds = DATA.by_industry;
+  const X0 = 104, X1 = 420, Y0 = 10;
+  const rowH = 27;
+  const maxRev = 27000;
+  const sx = v => X0 + (v / maxRev) * (X1 - X0);
+
+  el(svg, 'line', { x1: X0, y1: 6, x2: X0, y2: Y0 + inds.length * rowH - 2, stroke: '#1C1E21', 'stroke-width': 1.2 });
+
+  inds.forEach((d, i) => {
+    const y = Y0 + i * rowH;
+    const w = sx(d.rev) - X0;
+    el(svg, 'text', { x: X0 - 8, y: y + 15, 'text-anchor': 'end', 'font-size': 12.5, 'font-weight': i < 2 ? 700 : 500, fill: '#1C1E21' }, d.key);
+    el(svg, 'rect', { x: X0, y: y + 4, width: w, height: 14, fill: i < 2 ? '#1B568A' : '#8BA4B8' });
+    el(svg, 'text', { x: X0 + w + 8, y: y + 15, 'font-size': 12, 'font-weight': 600, fill: '#1C1E21', class: 'mono' },
+      Math.round(d.rev).toLocaleString() + '万 · ' + d.rev_share.toFixed(1) + '%');
+  });
+
+  const tbody = document.getElementById('table-tier');
+  DATA.by_tier.forEach(t => {
+    const tr = document.createElement('tr');
+    if (t.key === 'B') tr.className = 'highlight';
+    tr.innerHTML = `
+      <td><strong>${t.key} 级客户</strong></td>
+      <td class="num">${t.custs} 家</td>
+      <td class="num">${t.rev.toLocaleString('zh-CN', {minimumFractionDigits:1, maximumFractionDigits:1})}</td>
+      <td class="num">${t.rev_share.toFixed(2)}%</td>
+      <td class="num">${t.aov.toFixed(1)}万</td>
+      <td class="num">${t.gm.toFixed(2)}%</td>
+    `;
+    tbody.appendChild(tr);
+  });
+})();
+</script>
+</body>
+</html>

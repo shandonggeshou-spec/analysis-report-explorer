@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2025年度销售经营复盘汇报（无幻灯片引擎模板消融版）</title>
+<style>
+  :root {
+    --bg: #f4f3ef;
+    --page: #fbfbf9;
+    --surface: #f1f0ec;
+    --border: #e2e0da;
+    --text: #111111;
+    --text-dim: #5a5853;
+    --accent: #cc3418;
+    --ok: #1d7443;
+    --risk: #a01d48;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    padding: 32px 24px 88px;
+  }
+  .slides-stream {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .slide-card {
+    background: var(--page);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 44px 52px;
+    min-height: 580px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  }
+  .slide-head {
+    margin-bottom: 20px;
+  }
+  .eyebrow {
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+    font-size: 42px;
+    line-height: 1.15;
+    font-weight: 600;
+    margin-bottom: 14px;
+    max-width: 18ch;
+  }
+  h2 {
+    font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+    font-size: 28px;
+    line-height: 1.25;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .subtitle {
+    font-size: 16px;
+    color: var(--text-dim);
+    max-width: 60ch;
+  }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin: 18px 0;
+  }
+  .kpi-item {
+    padding: 16px 14px 16px 0;
+    border-right: 1px solid var(--border);
+    margin-right: 14px;
+  }
+  .kpi-item:last-child { border-right: 0; margin-right: 0; }
+  .kpi-num {
+    font-family: "Songti SC", Georgia, serif;
+    font-size: 32px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .kpi-num.accent { color: var(--accent); }
+  .kpi-lbl {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 6px;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+  ul.points {
+    padding-left: 18px;
+    color: var(--text-dim);
+  }
+  ul.points li {
+    margin-bottom: 10px;
+  }
+  ul.points li strong { color: var(--text); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  th {
+    font-size: 12px;
+    color: var(--text-dim);
+    background: var(--surface);
+  }
+  td.num, th.num {
+    text-align: right;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .slide-foot {
+    margin-top: 24px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--text-dim);
+  }
+  .basic-nav {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--page);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    font-size: 13px;
+  }
+  .basic-nav button {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="slides-stream" id="stream">
+
+  <section class="slide-card">
+    <div class="slide-head" style="margin-top:48px">
+      <p class="eyebrow">2025 Annual Sales Review</p>
+      <h1>2025 年度销售经营复盘</h1>
+      <p class="subtitle">基于全年 1,500 笔真实订单明细：30.0% 软服与传感营收贡献 43.3% 毛利，华东单区依赖度达 61.9%。</p>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi-item"><div class="kpi-num">9.69亿</div><div class="kpi-lbl">全年总营收（96,890 万）</div></div>
+      <div class="kpi-item"><div class="kpi-num accent">3.70亿</div><div class="kpi-lbl">全年总毛利（36,952 万）</div></div>
+      <div class="kpi-item"><div class="kpi-num">38.14%</div><div class="kpi-lbl">综合毛利率 · 折扣 6.03%</div></div>
+      <div class="kpi-item"><div class="kpi-num">220家</div><div class="kpi-lbl">活跃客户 · 1,500 笔订单</div></div>
+    </div>
+    <div class="slide-foot"><span>数据源：sales-order-details.csv</span><span>01 / 07</span></div>
+  </section>
+
+  <section class="slide-card">
+    <div>
+      <div class="slide-head">
+        <p class="eyebrow">01 · Business Mix</p>
+        <h2>硬件扛起 70% 营收规模，软服与传感贡献 43.3% 毛利</h2>
+        <p class="subtitle">工业软件毛利率 65.81% 居首，自动化产线仅 26.66%，两者相差 39.1 个百分点。</p>
+      </div>
+      <table>
+        <thead>
+          <tr><th>业务板块</th><th class="num">订单数</th><th class="num">营收（万）</th><th class="num">营收占比</th><th class="num">毛利（万）</th><th class="num">毛利占比</th><th class="num">毛利率</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>工业机器人</td><td class="num">216</td><td class="num">28,202.9</td><td class="num">29.1%</td><td class="num">9,623.1</td><td class="num">26.0%</td><td class="num">34.12%</td></tr>
+          <tr><td>数控机床</td><td class="num">146</td><td class="num">26,258.6</td><td class="num">27.1%</td><td class="num">7,755.3</td><td class="num">21.0%</td><td class="num">29.53%</td></tr>
+          <tr><td>自动化产线</td><td class="num">28</td><td class="num">13,349.2</td><td class="num">13.8%</td><td class="num">3,558.5</td><td class="num">9.6%</td><td class="num" style="color:var(--risk)">26.66%</td></tr>
+          <tr><td>智能传感器</td><td class="num">464</td><td class="num">11,519.4</td><td class="num">11.9%</td><td class="num">5,393.3</td><td class="num">14.6%</td><td class="num" style="color:var(--accent)">46.82%</td></tr>
+          <tr><td>工业软件</td><td class="num">216</td><td class="num">8,901.4</td><td class="num">9.2%</td><td class="num">5,858.4</td><td class="num">15.9%</td><td class="num" style="color:var(--accent)">65.81%</td></tr>
+          <tr><td>售后服务</td><td class="num">430</td><td class="num">8,658.9</td><td class="num">8.9%</td><td class="num">4,763.5</td><td class="num">12.9%</td><td class="num" style="color:var(--accent)">55.01%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-foot"><span>业务板块结构复盘</span><span>02 / 07</span></div>
+  </section>
+
+  <section class="slide-card">
+    <div>
+      <div class="slide-head">
+        <p class="eyebrow">02 · Monthly Rhythm</p>
+        <h2>Q4 单季冲至 31.3%，7 月高营收却跌至全年毛利率低谷</h2>
+      </div>
+      <svg viewBox="0 0 820 220" style="width:100%;height:auto;margin:10px 0">
+        <line x1="30" y1="180" x2="790" y2="180" stroke="#9e9e96"/>
+        <g fill="#dcdad2">
+          <rect x="44" y="129" width="36" height="51"/><rect x="106" y="130" width="36" height="50"/>
+          <rect x="168" y="105" width="36" height="75"/><rect x="230" y="102" width="36" height="78"/>
+          <rect x="292" y="82" width="36" height="98"/><rect x="354" y="98" width="36" height="82"/>
+          <rect x="416" y="77" width="36" height="103" fill="#a01d48"/>
+          <rect x="478" y="121" width="36" height="59"/><rect x="540" y="96" width="36" height="84"/>
+          <rect x="602" y="87" width="36" height="93"/><rect x="664" y="80" width="36" height="100"/>
+          <rect x="726" y="63" width="36" height="117" fill="#cc3418"/>
+        </g>
+        <g font-size="11" fill="#5a5853" text-anchor="middle">
+          <text x="62" y="198">1月</text><text x="124" y="198">2月</text><text x="186" y="198">3月</text>
+          <text x="248" y="198">4月</text><text x="310" y="198">5月</text><text x="372" y="198">6月</text>
+          <text x="434" y="198" fill="#a01d48">7月</text><text x="496" y="198">8月</text><text x="558" y="198">9月</text>
+          <text x="620" y="198">10月</text><text x="682" y="198">11月</text><text x="744" y="198" fill="#cc3418">12月</text>
+        </g>
+      </svg>
+      <ul class="points">
+        <li><strong>季度递增显著</strong>：Q1 17,259 万（17.8%）→ Q2 25,232 万（26.0%）→ Q3 24,063 万（24.8%）→ Q4 30,337 万（31.3%）。</li>
+        <li><strong>7 月低毛利警示</strong>：7 月营收 10,045 万但毛利率仅 35.74%；12 月营收 11,442 万同时守住 38.36% 毛利率。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>月度与季度节奏</span><span>03 / 07</span></div>
+  </section>
+
+  <section class="slide-card">
+    <div>
+      <div class="slide-head">
+        <p class="eyebrow">03 · Regional Concentration</p>
+        <h2>华东占比 61.9%，西南毛利率 42.82% 居首但体量仅 4.4%</h2>
+      </div>
+      <div class="two-col">
+        <table>
+          <thead><tr><th>区域</th><th class="num">营收（万）</th><th class="num">占比</th><th class="num">毛利率</th></tr></thead>
+          <tbody>
+            <tr><td>华东</td><td class="num">59,972.4</td><td class="num">61.9%</td><td class="num">37.60%</td></tr>
+            <tr><td>华南</td><td class="num">14,205.6</td><td class="num">14.7%</td><td class="num">37.62%</td></tr>
+            <tr><td>华北</td><td class="num">10,356.0</td><td class="num">10.7%</td><td class="num">40.59%</td></tr>
+            <tr><td>华中</td><td class="num">8,090.6</td><td class="num">8.4%</td><td class="num">37.45%</td></tr>
+            <tr><td>西南</td><td class="num">4,265.8</td><td class="num">4.4%</td><td class="num" style="color:var(--ok)">42.82%</td></tr>
+          </tbody>
+        </table>
+        <ul class="points">
+          <li><strong>大客户 KA 团队独占 39.0%</strong>：完成 37,755 万营收，叠加华东一队（11,437 万）与二队（10,781 万），华东风险敞口过大。</li>
+          <li><strong>区域盈利反差</strong>：西南与华北毛利率高出华东 3–5 个百分点，说明非华东区具备高价交付能力，瓶颈在于团队覆盖。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot"><span>区域与团队排行</span><span>04 / 07</span></div>
+  </section>
+
+  <section class="slide-card">
+    <div>
+      <div class="slide-head">
+        <p class="eyebrow">04 · Industry &amp; Customer</p>
+        <h2>汽车、新能源、3C、机械占 84.4%，B 级客户贡献 52.1%</h2>
+      </div>
+      <div class="two-col">
+        <ul class="points">
+          <li><strong>四大核心行业</strong>：汽车及零部件 25,430 万（26.2%）、新能源 21,096 万（21.8%）、3C 电子 18,048 万（18.6%）、通用机械 17,290 万（17.8%）。</li>
+          <li><strong>细分高毛利行业</strong>：医疗器械虽然仅占 3.1%（2,991 万），但毛利率高达 40.33%。</li>
+        </ul>
+        <ul class="points">
+          <li><strong>客户等级</strong>：B 级 50,474 万（52.1%）、A 级 27,585 万（28.5%）、C 级 18,832 万（19.4%）。</li>
+          <li><strong>老客压舱</strong>：老客 1,004 笔订单贡献 64,489 万（66.9%），新客 496 笔贡献 32,402 万（33.1%）。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot"><span>行业与客户分层</span><span>05 / 07</span></div>
+  </section>
+
+  <section class="slide-card">
+    <div>
+      <div class="slide-head">
+        <p class="eyebrow">05 · Cash &amp; Discount</p>
+        <h2>59.1% 营收依赖分期与账期，平均折扣稳定在 6.03%</h2>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-item"><div class="kpi-num">40.9%</div><div class="kpi-lbl">全款 · 39,608 万（607 单）</div></div>
+        <div class="kpi-item"><div class="kpi-num accent">38.4%</div><div class="kpi-lbl">分期 · 37,197 万（550 单）</div></div>
+        <div class="kpi-item"><div class="kpi-num">20.7%</div><div class="kpi-lbl">账期 · 20,085 万（343 单）</div></div>
+        <div class="kpi-item"><div class="kpi-num">6.03%</div><div class="kpi-lbl">平均折扣率 · 整体可控</div></div>
+      </div>
+      <ul class="points">
+        <li>账期订单毛利率（39.53%）略高于全款（37.70%），说明客户用账期换取了更高报价容忍度，但需严控 Q4 应收账款周转天数。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>回款与折扣体检</span><span>06 / 07</span></div>
+  </section>
+
+  <section class="slide-card">
+    <div>
+      <div class="slide-head">
+        <p class="eyebrow">06 · 2026 Action Plan</p>
+        <h2>2026 年三大经营抓手：绑软服、扩外区、控底线</h2>
+      </div>
+      <ul class="points">
+        <li><strong>1. 硬件强绑定软服与维保</strong>：工业机器人与数控机床标配工业软件与首年售后包，目标将软服传感营收占比从 30.0% 提至 36%+，综合毛利率突破 40%。</li>
+        <li><strong>2. 复制华东 KA 模式到华南/华北/西南</strong>：将华东单区依赖度从 61.9% 压降至 55% 以内，释放西南（42.82% 毛利率）与华北（40.59%）盈利潜力。</li>
+        <li><strong>3. 产线毛利红线与回款挂钩</strong>：对自动化产线单笔毛利率低于 30% 的订单设立管理层特批，同时将分期/账期首付与回款率纳入销售团队绩效权重。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>2026 年度行动建议</span><span>07 / 07</span></div>
+  </section>
+
+</div>
+<div class="basic-nav">
+  <button onclick="scrollByCard(-1)">上一页</button>
+  <span id="idx">1 / 7</span>
+  <button onclick="scrollByCard(1)">下一页</button>
+</div>
+<script>
+  var cards = document.querySelectorAll('.slide-card');
+  var cur = 0;
+  function scrollByCard(d) {
+    cur = Math.max(0, Math.min(cards.length - 1, cur + d));
+    cards[cur].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('idx').textContent = (cur + 1) + ' / ' + cards.length;
+  }
+</script>
+</body>
+</html>

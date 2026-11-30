@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2025 年度销售业绩管理驾驶舱 · 一屏总览</title>
+<style>
+  :root {
+    --bg: #060A13;
+    --panel: rgba(13, 21, 38, 0.86);
+    --panel-border: rgba(56, 189, 248, 0.18);
+    --panel-glow: rgba(56, 189, 248, 0.06);
+    --ink: #F1F5F9;
+    --muted: #8FA3BF;
+    --cyan: #38BDF8;
+    --emerald: #34D399;
+    --amber: #FBBF24;
+    --coral: #FB7185;
+    --indigo: #818CF8;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.16), transparent 48%),
+      radial-gradient(circle at 85% 90%, rgba(52, 211, 153, 0.08), transparent 40%),
+      linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 14px 10px;
+    gap: 10px;
+  }
+  /* Command Header */
+  .cmd-header {
+    height: 46px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    background: linear-gradient(90deg, rgba(13,21,38,0.92), rgba(18,32,58,0.92), rgba(13,21,38,0.92));
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    position: relative;
+  }
+  .cmd-header::after {
+    content: "";
+    position: absolute;
+    left: 22%; right: 22%; bottom: -1px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  }
+  .cmd-left { display: flex; align-items: center; gap: 12px; }
+  .pulse-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: var(--emerald);
+    box-shadow: 0 0 10px var(--emerald);
+  }
+  .cmd-title {
+    font-size: 18px; font-weight: 700; letter-spacing: 0.06em;
+    background: linear-gradient(90deg, #FFFFFF, #BAE6FD);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .cmd-sub { font-size: 11.5px; color: var(--muted); }
+  .cmd-right { display: flex; align-items: center; gap: 12px; font-size: 11.5px; color: var(--muted); font-family: var(--mono); }
+  .deerflow-chip {
+    color: #94A3B8; text-decoration: none; font-size: 11px;
+    padding: 3px 9px; border-radius: 99px;
+    border: 1px solid rgba(148,163,184,0.28);
+    transition: all 0.2s;
+  }
+  .deerflow-chip:hover { color: var(--cyan); border-color: var(--cyan); }
+
+  /* KPI Ticker Strip */
+  .kpi-strip {
+    height: 76px;
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpi-box {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-box::before {
+    content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px;
+    background: var(--cyan); border-radius: 0 3px 3px 0;
+  }
+  .kpi-box.em::before { background: var(--emerald); }
+  .kpi-box.am::before { background: var(--amber); }
+  .kpi-box.co::before { background: var(--coral); }
+  .kpi-lbl { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+  .kpi-val {
+    font-family: var(--mono); font-size: 22px; font-weight: 700; color: #FFFFFF;
+    font-variant-numeric: tabular-nums; line-height: 1.1;
+  }
+  .kpi-val small { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 3px; }
+  .kpi-foot { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi-foot b { color: var(--cyan); font-weight: 600; }
+  .kpi-box.em .kpi-foot b { color: var(--emerald); }
+  .kpi-box.am .kpi-foot b { color: var(--amber); }
+  .kpi-box.co .kpi-foot b { color: var(--coral); }
+
+  /* Main 3-Column Command Grid */
+  .cockpit-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 30% 40% 30%;
+    gap: 10px;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    box-shadow: inset 0 0 24px var(--panel-glow);
+  }
+  .panel-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px; flex-shrink: 0;
+  }
+  .panel-title {
+    font-size: 13px; font-weight: 700; color: #E2E8F0;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .panel-title::before {
+    content: ""; width: 4px; height: 13px; border-radius: 2px; background: var(--cyan);
+  }
+  .panel-tag { font-size: 10.5px; color: var(--muted); font-family: var(--mono); }
+  .toggle-pills { display: inline-flex; background: rgba(15,23,42,0.8); border: 1px solid rgba(56,189,248,0.2); border-radius: 5px; padding: 2px; }
+  .toggle-pills button {
+    border: none; background: transparent; color: var(--muted);
+    font-size: 10.5px; padding: 2px 8px; border-radius: 3px; cursor: pointer;
+  }
+  .toggle-pills button.active { background: rgba(56,189,248,0.22); color: #fff; font-weight: 600; }
+
+  .canvas-wrap { flex: 1; min-height: 0; position: relative; }
+  .canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+
+  /* Rank Bars (Left Top) */
+  .rank-list {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+  }
+  .rank-item { display: flex; flex-direction: column; gap: 3px; }
+  .rank-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 11.5px;
+  }
+  .rank-name { color: #E2E8F0; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .rank-idx {
+    display: inline-grid; place-items: center; width: 16px; height: 16px;
+    border-radius: 3px; font-family: var(--mono); font-size: 10px; font-weight: 700;
+    background: rgba(56,189,248,0.14); color: var(--cyan);
+  }
+  .rank-idx.top1 { background: rgba(251,191,36,0.22); color: var(--amber); }
+  .rank-nums { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .rank-nums b { color: #fff; }
+  .bar-track {
+    height: 6px; border-radius: 99px; background: rgba(148,163,184,0.14); overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, #0284C7, #38BDF8);
+  }
+  .bar-fill.top1 { background: linear-gradient(90deg, #D97706, #FBBF24); }
+
+  /* Quarterly Cards (Center Bottom) */
+  .q-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px;
+  }
+  .q-card {
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(56,189,248,0.14);
+    border-radius: 6px; padding: 8px 10px;
+  }
+  .q-card.peak { border-color: rgba(52,211,153,0.45); background: rgba(16,185,129,0.08); }
+  .q-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .q-rev { font-family: var(--mono); font-size: 16px; font-weight: 700; color: #fff; }
+  .q-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+
+  /* Segmented Progress Bars */
+  .health-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; align-items: center; }
+  .seg-box { display: flex; flex-direction: column; gap: 5px; }
+  .seg-lbl { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+  .seg-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; gap: 2px; }
+  .seg-legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 10.5px; color: #CBD5E1; font-family: var(--mono); }
+
+  /* Compact Leaderboard Table (Right Bottom) */
+  .mini-table { width: 100%; border-collapse: collapse; font-size: 11px; flex: 1; }
+  .mini-table th {
+    text-align: left; color: var(--muted); font-weight: 600; padding: 4px 4px;
+    border-bottom: 1px solid rgba(148,163,184,0.16);
+  }
+  .mini-table th.num, .mini-table td.num { text-align: right; font-family: var(--mono); }
+  .mini-table td { padding: 5px 4px; border-bottom: 1px solid rgba(148,163,184,0.08); color: #E2E8F0; }
+  .mini-table tr:last-child td { border-bottom: none; }
+
+  .tooltip {
+    position: fixed; z-index: 99; pointer-events: none; opacity: 0;
+    background: rgba(6, 10, 19, 0.96); color: #F8FAFC;
+    border: 1px solid rgba(56,189,248,0.45);
+    padding: 8px 11px; border-radius: 6px; font-size: 11.5px; line-height: 1.5;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45); transition: opacity 0.1s;
+  }
+  .tooltip strong { color: var(--cyan); }
+
+  @media (max-width: 1120px) {
+    html, body { overflow: auto; height: auto; }
+    .kpi-strip { height: auto; grid-template-columns: repeat(3, 1fr); }
+    .cockpit-grid { grid-template-columns: 1fr; }
+    .canvas-wrap { min-height: 240px; }
+  }
+</style>
+</head>
+<body>
+  <header class="cmd-header">
+    <div class="cmd-left">
+      <span class="pulse-dot"></span>
+      <div>
+        <div class="cmd-title">2025 年度销售经营管理驾驶舱 · 一屏总览</div>
+      </div>
+    </div>
+    <div class="cmd-right">
+      <span>FY2025 · 1,500 ORDERS · 5 REGIONS · 7 TEAMS · 220 CUSTOMERS</span>
+      <a href="https://deerflow.tech" target="_blank" rel="noopener" class="deerflow-chip" title="Created By Deerflow">✦ Deerflow</a>
+    </div>
+  </header>
+
+  <section class="kpi-strip">
+    <div class="kpi-box">
+      <div class="kpi-lbl"><span>全年总销售额</span><span>FY 2025</span></div>
+      <div class="kpi-val">96,890.4<small>万</small></div>
+      <div class="kpi-foot">约 <b>9.69 亿元</b> · 12月峰值 11,441.6万</div>
+    </div>
+    <div class="kpi-box em">
+      <div class="kpi-lbl"><span>全年总毛利</span><span>PROFIT</span></div>
+      <div class="kpi-val">36,952.1<small>万</small></div>
+      <div class="kpi-foot">Q4单季毛利 <b>11,539.9万</b> (占31.2%)</div>
+    </div>
+    <div class="kpi-box am">
+      <div class="kpi-lbl"><span>加权综合毛利率</span><span>MARGIN</span></div>
+      <div class="kpi-val">38.14<small>%</small></div>
+      <div class="kpi-foot">单均 48.05% · 剪刀差 <b>-9.91pp</b></div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-lbl"><span>成交订单与客单</span><span>ORDERS</span></div>
+      <div class="kpi-val">1,500<small>笔</small></div>
+      <div class="kpi-foot">均单 <b>64.59万</b> · 中位 30.20万</div>
+    </div>
+    <div class="kpi-box em">
+      <div class="kpi-lbl"><span>大客户KA团队占比</span><span>TOP TEAM</span></div>
+      <div class="kpi-val">39.0<small>%</small></div>
+      <div class="kpi-foot">7人产出 <b>37,755.2万</b> (5,393.6万/人)</div>
+    </div>
+    <div class="kpi-box co">
+      <div class="kpi-lbl"><span>平均折扣 / 非全款</span><span>GOVERNANCE</span></div>
+      <div class="kpi-val">6.03<small>%</small></div>
+      <div class="kpi-foot">分期+账期占 <b>59.1%</b> · C级折扣 6.24%</div>
+    </div>
+  </section>
+
+  <main class="cockpit-grid">
+    <!-- Left Column -->
+    <div class="col">
+      <div class="panel" style="flex: 1.25;">
+        <div class="panel-head">
+          <div class="panel-title">区域与团队业绩排行</div>
+          <div class="toggle-pills" id="rankToggle">
+            <button class="active" data-m="teams">团队排行</button>
+            <button data-m="regions">大区排行</button>
+          </div>
+        </div>
+        <div class="rank-list" id="rankList"></div>
+      </div>
+
+      <div class="panel" style="flex: 0.9;">
+        <div class="panel-head">
+          <div class="panel-title">客户行业营收结构</div>
+          <span class="panel-tag">Top 4 占 84.5%</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="cInd"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Center Column -->
+    <div class="col">
+      <div class="panel" style="flex: 1.45;">
+        <div class="panel-head">
+          <div class="panel-title">2025 月度营收与综合毛利率走势</div>
+          <span class="panel-tag">柱: 销售额/毛利(万) · 线: 毛利率(%)</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="cMonthly"></canvas></div>
+      </div>
+
+      <div class="panel" style="flex: 0.85;">
+        <div class="panel-head">
+          <div class="panel-title">季度阶梯跃迁与商业健康度</div>
+          <span class="panel-tag">Q4 较 Q1 +75.8%</span>
+        </div>
+        <div class="q-grid" id="qGrid"></div>
+        <div class="health-row">
+          <div class="seg-box">
+            <div class="seg-lbl"><span>付款方式结构</span><span>非全款 59.1%</span></div>
+            <div class="seg-bar">
+              <div style="width:40.9%;background:#38BDF8" title="全款 40.9%"></div>
+              <div style="width:38.4%;background:#FBBF24" title="分期 38.4%"></div>
+              <div style="width:20.7%;background:#FB7185" title="账期 20.7%"></div>
+            </div>
+            <div class="seg-legend">
+              <span>● 全款 40.9%</span><span>● 分期 38.4%</span><span>● 账期 20.7%</span>
+            </div>
+          </div>
+          <div class="seg-box">
+            <div class="seg-lbl"><span>客户等级 &amp; 新老客</span><span>老客 66.6%</span></div>
+            <div class="seg-bar">
+              <div style="width:28.5%;background:#38BDF8" title="A级 28.5%"></div>
+              <div style="width:52.1%;background:#34D399" title="B级 52.1%"></div>
+              <div style="width:19.4%;background:#818CF8" title="C级 19.4%"></div>
+            </div>
+            <div class="seg-legend">
+              <span>● A级 28.5%</span><span>● B级 52.1%</span><span>● C级 19.4%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="col">
+      <div class="panel" style="flex: 1.25;">
+        <div class="panel-head">
+          <div class="panel-title">业务板块营收与毛利率剪刀差</div>
+          <span class="panel-tag">装备 70%营收 · 软服 43.3%毛利</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="cSeg"></canvas></div>
+      </div>
+
+      <div class="panel" style="flex: 0.9;">
+        <div class="panel-head">
+          <div class="panel-title">Top 6 标杆销售榜单</div>
+          <span class="panel-tag">KA 团队独占 5 席</span>
+        </div>
+        <table class="mini-table">
+          <thead>
+            <tr><th>#</th><th>姓名</th><th>团队</th><th class="num">销售额(万)</th><th class="num">毛利率</th></tr>
+          </thead>
+          <tbody id="topRepsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <div class="tooltip" id="tip"></div>
+
+<script>
+const D = {"kpi":[{"order_count":1500,"customer_count":220,"rep_count":45,"team_count":7,"region_count":5,"total_revenue":96890.4,"total_profit":36952.1,"weighted_margin_pct":38.14,"avg_margin_pct":48.05,"avg_order_value":64.59,"median_order_value":30.2,"total_qty":4723,"avg_discount_pct":6.03,"new_cust_rev":32401.8,"new_cust_order_pct":33.07}],"quarterly":[{"quarter":"Q1","orders":293,"revenue":17258.6,"profit":6728.1,"margin_pct":38.98,"aov":58.9,"avg_discount_pct":5.96},{"quarter":"Q2","orders":406,"revenue":25231.5,"profit":9828.7,"margin_pct":38.95,"aov":62.15,"avg_discount_pct":6.19},{"quarter":"Q3","orders":368,"revenue":24063.2,"profit":8855.4,"margin_pct":36.8,"aov":65.39,"avg_discount_pct":5.92},{"quarter":"Q4","orders":433,"revenue":30337.1,"profit":11539.9,"margin_pct":38.04,"aov":70.06,"avg_discount_pct":6.04}],"monthly":[{"month":"2025-01","month_num":1,"quarter":"Q1","orders":94,"revenue":5026.8,"profit":1954.0,"margin_pct":38.87,"avg_discount_pct":6.14,"new_orders":33},{"month":"2025-02","month_num":2,"quarter":"Q1","orders":74,"revenue":4891.9,"profit":1842.6,"margin_pct":37.67,"avg_discount_pct":5.85,"new_orders":23},{"month":"2025-03","month_num":3,"quarter":"Q1","orders":125,"revenue":7339.9,"profit":2931.5,"margin_pct":39.94,"avg_discount_pct":5.89,"new_orders":31},{"month":"2025-04","month_num":4,"quarter":"Q2","orders":121,"revenue":7598.9,"profit":2901.0,"margin_pct":38.18,"avg_discount_pct":6.28,"new_orders":47},{"month":"2025-05","month_num":5,"quarter":"Q2","orders":146,"revenue":9594.3,"profit":3696.2,"margin_pct":38.52,"avg_discount_pct":6.24,"new_orders":48},{"month":"2025-06","month_num":6,"quarter":"Q2","orders":139,"revenue":8038.3,"profit":3231.5,"margin_pct":40.2,"avg_discount_pct":6.05,"new_orders":48},{"month":"2025-07","month_num":7,"quarter":"Q3","orders":126,"revenue":10044.9,"profit":3590.0,"margin_pct":35.74,"avg_discount_pct":6.26,"new_orders":51},{"month":"2025-08","month_num":8,"quarter":"Q3","orders":111,"revenue":5781.1,"profit":2215.5,"margin_pct":38.32,"avg_discount_pct":5.59,"new_orders":33},{"month":"2025-09","month_num":9,"quarter":"Q3","orders":131,"revenue":8237.2,"profit":3049.9,"margin_pct":37.03,"avg_discount_pct":5.88,"new_orders":44},{"month":"2025-10","month_num":10,"quarter":"Q4","orders":145,"revenue":9125.5,"profit":3514.8,"margin_pct":38.52,"avg_discount_pct":6.0,"new_orders":44},{"month":"2025-11","month_num":11,"quarter":"Q4","orders":134,"revenue":9770.0,"profit":3636.2,"margin_pct":37.22,"avg_discount_pct":6.13,"new_orders":42},{"month":"2025-12","month_num":12,"quarter":"Q4","orders":154,"revenue":11441.6,"profit":4388.9,"margin_pct":38.36,"avg_discount_pct":5.98,"new_orders":52}],"segments":[{"segment":"工业机器人","orders":216,"qty":1314,"revenue":28202.9,"profit":9623.1,"margin_pct":34.12,"aov":130.57,"avg_discount_pct":6.17},{"segment":"数控机床","orders":146,"qty":1320,"revenue":26258.6,"profit":7755.3,"margin_pct":29.53,"aov":179.85,"avg_discount_pct":6.05},{"segment":"自动化产线","orders":28,"qty":597,"revenue":13349.2,"profit":3558.5,"margin_pct":26.66,"aov":476.76,"avg_discount_pct":5.91},{"segment":"智能传感器","orders":464,"qty":578,"revenue":11519.4,"profit":5393.3,"margin_pct":46.82,"aov":24.83,"avg_discount_pct":6.05},{"segment":"工业软件","orders":216,"qty":413,"revenue":8901.4,"profit":5858.4,"margin_pct":65.81,"aov":41.21,"avg_discount_pct":5.83},{"segment":"售后服务","orders":430,"qty":501,"revenue":8658.9,"profit":4763.5,"margin_pct":55.01,"aov":20.14,"avg_discount_pct":6.05}],"regions":[{"region":"华东","orders":909,"reps":22,"customers":169,"revenue":59972.4,"profit":22547.3,"margin_pct":37.6,"aov":65.98,"avg_discount_pct":5.92},{"region":"华南","orders":201,"reps":8,"customers":62,"revenue":14205.6,"profit":5344.5,"margin_pct":37.62,"aov":70.67,"avg_discount_pct":6.06},{"region":"华北","orders":196,"reps":6,"customers":66,"revenue":10356.0,"profit":4204.0,"margin_pct":40.59,"aov":52.84,"avg_discount_pct":6.4},{"region":"华中","orders":106,"reps":5,"customers":50,"revenue":8090.6,"profit":3029.8,"margin_pct":37.45,"aov":76.33,"avg_discount_pct":6.07},{"region":"西南","orders":88,"reps":4,"customers":32,"revenue":4265.8,"profit":1826.5,"margin_pct":42.82,"aov":48.48,"avg_discount_pct":6.26}],"teams":[{"team":"大客户KA团队","region":"华东","orders":575,"reps":7,"revenue":37755.2,"profit":14310.3,"margin_pct":37.9,"rev_per_rep":5393.6,"avg_discount_pct":5.91},{"team":"华南大区","region":"华南","orders":201,"reps":8,"revenue":14205.6,"profit":5344.5,"margin_pct":37.62,"rev_per_rep":1775.7,"avg_discount_pct":6.06},{"team":"华东一队","region":"华东","orders":174,"reps":8,"revenue":11436.5,"profit":4263.3,"margin_pct":37.28,"rev_per_rep":1429.56,"avg_discount_pct":6.21},{"team":"华东二队","region":"华东","orders":160,"reps":7,"revenue":10780.7,"profit":3973.7,"margin_pct":36.86,"rev_per_rep":1540.1,"avg_discount_pct":5.67},{"team":"华北大区","region":"华北","orders":196,"reps":6,"revenue":10356.0,"profit":4204.0,"margin_pct":40.59,"rev_per_rep":1726.0,"avg_discount_pct":6.4},{"team":"华中大区","region":"华中","orders":106,"reps":5,"revenue":8090.6,"profit":3029.8,"margin_pct":37.45,"rev_per_rep":1618.12,"avg_discount_pct":6.07},{"team":"西南大区","region":"西南","orders":88,"reps":4,"revenue":4265.8,"profit":1826.5,"margin_pct":42.82,"rev_per_rep":1066.45,"avg_discount_pct":6.26}],"tiers":[{"tier":"A","orders":311,"customers":42,"revenue":27584.8,"profit":10714.6,"margin_pct":38.84,"aov":88.7,"avg_discount_pct":5.98},{"tier":"B","orders":704,"customers":105,"revenue":50473.6,"profit":18894.0,"margin_pct":37.43,"aov":71.7,"avg_discount_pct":5.91},{"tier":"C","orders":485,"customers":73,"revenue":18832.0,"profit":7343.5,"margin_pct":38.99,"aov":38.83,"avg_discount_pct":6.24}],"industries":[{"industry":"汽车及零部件","orders":339,"customers":54,"revenue":25430.3,"profit":9887.9,"margin_pct":38.88,"avg_discount_pct":5.87},{"industry":"新能源","orders":230,"customers":34,"revenue":21095.9,"profit":7850.7,"margin_pct":37.21,"avg_discount_pct":5.97},{"industry":"3C电子","orders":296,"customers":40,"revenue":18048.2,"profit":6969.5,"margin_pct":38.62,"avg_discount_pct":6.14},{"industry":"通用机械","orders":271,"customers":40,"revenue":17289.6,"profit":6365.5,"margin_pct":36.82,"avg_discount_pct":6.07},{"industry":"家电","orders":153,"customers":22,"revenue":6207.0,"profit":2399.0,"margin_pct":38.65,"avg_discount_pct":6.04},{"industry":"食品饮料","orders":128,"customers":19,"revenue":5828.2,"profit":2273.2,"margin_pct":39.0,"avg_discount_pct":6.07},{"industry":"医疗器械","orders":83,"customers":11,"revenue":2991.2,"profit":1206.3,"margin_pct":40.33,"avg_discount_pct":6.34}],"payments":[{"payment":"全款","orders":607,"revenue":39608.3,"profit":14933.0,"margin_pct":37.7,"avg_discount_pct":5.99},{"payment":"分期","orders":550,"revenue":37197.1,"profit":14079.5,"margin_pct":37.85,"avg_discount_pct":6.01},{"payment":"账期","orders":343,"revenue":20085.0,"profit":7939.6,"margin_pct":39.53,"avg_discount_pct":6.14}],"new_vs_old":[{"is_new":"否","orders":1004,"customers":219,"revenue":64488.6,"profit":24753.2,"margin_pct":38.38,"aov":64.23,"avg_discount_pct":6.01},{"is_new":"是","orders":496,"customers":199,"revenue":32401.8,"profit":12198.9,"margin_pct":37.65,"aov":65.33,"avg_discount_pct":6.08}],"top_reps":[{"rep_id":"E1040","rep_name":"杜艳","team":"大客户KA团队","region":"华东","orders":121,"revenue":7958.6,"profit":3000.9,"margin_pct":37.71},{"rep_id":"E1042","rep_name":"朱凯","team":"大客户KA团队","region":"华东","orders":81,"revenue":7139.2,"profit":2437.0,"margin_pct":34.14},{"rep_id":"E1045","rep_name":"孙刚","team":"大客户KA团队","region":"华东","orders":85,"revenue":6555.3,"profit":2439.6,"margin_pct":37.22},{"rep_id":"E1027","rep_name":"王静","team":"华北大区","region":"华北","orders":67,"revenue":4726.3,"profit":1801.8,"margin_pct":38.12},{"rep_id":"E1039","rep_name":"曹璐","team":"大客户KA团队","region":"华东","orders":74,"revenue":4535.4,"profit":1752.1,"margin_pct":38.63},{"rep_id":"E1044","rep_name":"孙超","team":"大客户KA团队","region":"华东","orders":88,"revenue":4257.4,"profit":1752.9,"margin_pct":41.17},{"rep_id":"E1043","rep_name":"高峰","team":"大客户KA团队","region":"华东","orders":68,"revenue":3933.4,"profit":1656.6,"margin_pct":42.12},{"rep_id":"E1041","rep_name":"任杰","team":"大客户KA团队","region":"华东","orders":58,"revenue":3375.9,"profit":1271.2,"margin_pct":37.66},{"rep_id":"E1005","rep_name":"林强","team":"华东一队","region":"华东","orders":33,"revenue":3244.3,"profit":1039.1,"margin_pct":32.03},{"rep_id":"E1020","rep_name":"蒋华","team":"华南大区","region":"华南","orders":35,"revenue":3140.8,"profit":1108.0,"margin_pct":35.28}],"discount_bands":[{"discount_band":"0-3%","orders":374,"revenue":22010.2,"profit":8748.4,"margin_pct":39.75,"aov":58.85},{"discount_band":"3-6%","orders":371,"revenue":26878.4,"profit":9804.2,"margin_pct":36.48,"aov":72.45},{"discount_band":"6-9%","orders":369,"revenue":23475.0,"profit":9045.1,"margin_pct":38.53,"aov":63.62},{"discount_band":"9%+ ","orders":386,"revenue":24526.8,"profit":9354.4,"margin_pct":38.14,"aov":63.54}]};
+const TOT_REV = D.kpi[0].total_revenue;
+const fmt = (n, d = 1) => Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const tip = document.getElementById("tip");
+function showTip(e, html) {
+  tip.innerHTML = html; tip.style.opacity = 1;
+  tip.style.left = Math.min(window.innerWidth - 240, e.clientX + 12) + "px";
+  tip.style.top = Math.min(window.innerHeight - 110, e.clientY + 12) + "px";
+}
+function hideTip() { tip.style.opacity = 0; }
+
+// Render Rank List
+let rankMode = "teams";
+function renderRanks() {
+  const list = rankMode === "teams" ? D.teams : D.regions;
+  const maxVal = list[0].revenue;
+  document.getElementById("rankList").innerHTML = list.map((item, idx) => {
+    const name = rankMode === "teams" ? item.team : item.region + "大区";
+    const pct = (item.revenue / maxVal * 100).toFixed(1);
+    const share = (item.revenue / TOT_REV * 100).toFixed(1);
+    const extra = rankMode === "teams" ? `${fmt(item.rev_per_rep, 0)}万/人` : `${item.reps}人`;
+    return `<div class="rank-item">
+      <div class="rank-row">
+        <span class="rank-name"><span class="rank-idx ${idx===0?'top1':''}">${idx+1}</span>${name}</span>
+        <span class="rank-nums"><b>${fmt(item.revenue, 0)}万</b> (${share}%) · ${item.margin_pct.toFixed(1)}% · ${extra}</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill ${idx===0?'top1':''}" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join("");
+}
+document.querySelectorAll("#rankToggle button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    rankMode = btn.dataset.m;
+    document.querySelectorAll("#rankToggle button").forEach(b => b.classList.toggle("active", b === btn));
+    renderRanks();
+  });
+});
+renderRanks();
+
+// Render Quarterly Grid
+document.getElementById("qGrid").innerHTML = D.quarterly.map(q => `
+  <div class="q-card ${q.quarter==='Q4'?'peak':''}">
+    <div class="q-head"><span>${q.quarter}</span><span>${(q.revenue/TOT_REV*100).toFixed(1)}%</span></div>
+    <div class="q-rev">${fmt(q.revenue, 0)}<span style="font-size:10px;color:#8FA3BF;">万</span></div>
+    <div class="q-sub">毛利 ${q.margin_pct.toFixed(1)}% · ${q.orders}单</div>
+  </div>
+`).join("");
+
+// Render Top 6 Reps
+document.getElementById("topRepsBody").innerHTML = D.top_reps.slice(0, 6).map((r, i) => `
+  <tr>
+    <td><span class="rank-idx ${i===0?'top1':''}">${i+1}</span></td>
+    <td><strong>${r.rep_name}</strong></td>
+    <td style="color:#8FA3BF;">${r.team}</td>
+    <td class="num"><strong>${fmt(r.revenue, 1)}</strong></td>
+    <td class="num" style="color:${r.margin_pct>=38?'#34D399':'#FBBF24'}">${r.margin_pct.toFixed(1)}%</td>
+  </tr>
+`).join("");
+
+function prepCanvas(id) {
+  const c = document.getElementById(id);
+  const dpr = window.devicePixelRatio || 1;
+  const r = c.parentElement.getBoundingClientRect();
+  const w = Math.max(240, Math.floor(r.width));
+  const h = Math.max(150, Math.floor(r.height));
+  c.width = w * dpr; c.height = h * dpr;
+  const ctx = c.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { c, ctx, w, h };
+}
+
+const hits = {};
+
+function drawMonthly() {
+  const { ctx, w, h } = prepCanvas("cMonthly");
+  const pad = { l: 46, r: 40, t: 22, b: 26 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const maxRev = 12800;
+  ctx.strokeStyle = "rgba(148,163,184,0.12)"; ctx.lineWidth = 1;
+  ctx.font = "10px ui-monospace, monospace"; ctx.fillStyle = "#8FA3BF";
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.t + ph * (1 - i / 4);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.textAlign = "right"; ctx.fillText(fmt(maxRev * i / 4, 0), pad.l - 6, y + 3);
+    ctx.textAlign = "left"; ctx.fillText((34 + i * 2) + "%", w - pad.r + 5, y + 3);
+  }
+  const slot = pw / 12, bw = Math.max(8, slot * 0.44);
+  const pts = [], boxes = [];
+  D.monthly.forEach((m, i) => {
+    const cx = pad.l + slot * (i + 0.5);
+    const rh = (m.revenue / maxRev) * ph;
+    const phh = (m.profit / maxRev) * ph;
+    const g = ctx.createLinearGradient(0, pad.t + ph - rh, 0, pad.t + ph);
+    g.addColorStop(0, m.month_num === 12 ? "#34D399" : "#38BDF8");
+    g.addColorStop(1, "rgba(56,189,248,0.15)");
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - bw / 2, pad.t + ph - rh, bw, rh);
+    ctx.fillStyle = "rgba(52,211,153,0.45)";
+    ctx.fillRect(cx - bw / 2, pad.t + ph - phh, bw, phh);
+
+    const ly = pad.t + ph * (1 - (m.margin_pct - 34) / 8);
+    pts.push({ x: cx, y: ly, m });
+    ctx.fillStyle = "#94A3B8"; ctx.textAlign = "center";
+    ctx.fillText(m.month_num + "月", cx, h - 8);
+    if (m.month_num === 12) {
+      ctx.fillStyle = "#34D399"; ctx.font = "700 10px ui-monospace, monospace";
+      ctx.fillText("11,442万", cx - 4, pad.t + ph - rh - 5);
+      ctx.font = "10px ui-monospace, monospace";
+    }
+    boxes.push({
+      x: cx - slot / 2, y: pad.t, w: slot, h: ph,
+      tip: `<strong>2025年${m.month_num}月 (${m.quarter})</strong><br>销售额：${fmt(m.revenue)} 万<br>毛利额：${fmt(m.profit)} 万<br>毛利率：${m.margin_pct.toFixed(2)}%<br>订单数：${m.orders} 笔`
+    });
+  });
+  ctx.strokeStyle = "#FBBF24"; ctx.lineWidth = 2;
+  ctx.beginPath();
+  pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+  ctx.stroke();
+  pts.forEach(p => {
+    ctx.fillStyle = "#060A13"; ctx.strokeStyle = "#FBBF24"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  });
+  hits["cMonthly"] = boxes;
+}
+
+function drawSegments() {
+  const { ctx, w, h } = prepCanvas("cSeg");
+  const pad = { l: 74, r: 54, t: 10, b: 14 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const list = D.segments;
+  const maxRev = 31000;
+  const rowH = ph / list.length;
+  const boxes = [];
+  list.forEach((s, i) => {
+    const y = pad.t + i * rowH;
+    const bh = Math.min(14, rowH * 0.42);
+    const rw = (s.revenue / maxRev) * pw;
+    const pw2 = (s.profit / maxRev) * pw;
+    ctx.fillStyle = "#E2E8F0"; ctx.font = "600 11px PingFang SC, sans-serif"; ctx.textAlign = "right";
+    ctx.fillText(s.segment, pad.l - 8, y + rowH * 0.56);
+
+    ctx.fillStyle = s.margin_pct >= 45 ? "#34D399" : "#38BDF8";
+    ctx.fillRect(pad.l, y + rowH * 0.22, rw, bh);
+    ctx.fillStyle = "rgba(251,191,36,0.75)";
+    ctx.fillRect(pad.l, y + rowH * 0.22 + bh + 2, pw2, 4);
+
+    ctx.fillStyle = s.margin_pct >= 45 ? "#34D399" : "#94A3B8";
+    ctx.font = "600 10.5px ui-monospace, monospace"; ctx.textAlign = "left";
+    ctx.fillText(`${s.margin_pct.toFixed(1)}%`, pad.l + rw + 6, y + rowH * 0.55);
+
+    boxes.push({
+      x: 0, y, w, h: rowH,
+      tip: `<strong>${s.segment}</strong><br>销售额：${fmt(s.revenue)} 万 (${(s.revenue/TOT_REV*100).toFixed(1)}%)<br>毛利额：${fmt(s.profit)} 万<br>毛利率：${s.margin_pct.toFixed(2)}%<br>客单价：${fmt(s.aov, 1)} 万 · ${s.orders} 笔`
+    });
+  });
+  hits["cSeg"] = boxes;
+}
+
+function drawIndustries() {
+  const { ctx, w, h } = prepCanvas("cInd");
+  const pad = { l: 78, r: 52, t: 6, b: 8 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const list = D.industries;
+  const maxRev = list[0].revenue * 1.12;
+  const rowH = ph / list.length;
+  const boxes = [];
+  list.forEach((ind, i) => {
+    const y = pad.t + i * rowH;
+    const bh = Math.min(12, rowH * 0.54);
+    const rw = (ind.revenue / maxRev) * pw;
+    ctx.fillStyle = "#CBD5E1"; ctx.font = "11px PingFang SC, sans-serif"; ctx.textAlign = "right";
+    ctx.fillText(ind.industry, pad.l - 8, y + rowH * 0.62);
+    ctx.fillStyle = i < 4 ? "#38BDF8" : "#818CF8";
+    ctx.fillRect(pad.l, y + (rowH - bh) / 2, rw, bh);
+    ctx.fillStyle = "#94A3B8"; ctx.font = "10.5px ui-monospace, monospace"; ctx.textAlign = "left";
+    ctx.fillText(fmt(ind.revenue, 0) + "万", pad.l + rw + 6, y + rowH * 0.62);
+    boxes.push({
+      x: 0, y, w, h: rowH,
+      tip: `<strong>${ind.industry}</strong><br>销售额：${fmt(ind.revenue)} 万 (${(ind.revenue/TOT_REV*100).toFixed(1)}%)<br>毛利率：${ind.margin_pct.toFixed(2)}%<br>客户数：${ind.customers} 家 · ${ind.orders} 笔`
+    });
+  });
+  hits["cInd"] = boxes;
+}
+
+["cMonthly", "cSeg", "cInd"].forEach(id => {
+  const c = document.getElementById(id);
+  c.addEventListener("mousemove", e => {
+    const r = c.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    const hit = (hits[id] || []).find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
+    if (hit) showTip(e, hit.tip); else hideTip();
+  });
+  c.addEventListener("mouseleave", hideTip);
+});
+
+function renderAll() { drawMonthly(); drawSegments(); drawIndustries(); }
+window.addEventListener("resize", renderAll);
+renderAll();
+</script>
+</body>
+</html>

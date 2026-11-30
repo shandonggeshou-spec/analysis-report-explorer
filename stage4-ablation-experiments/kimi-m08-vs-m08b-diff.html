@@ -1,0 +1,2458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kimi 社区镜像（M08 / O05）vs Kimi 官方单包（M08b）四形态控制变量对照</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f9fafb;
+    --surface-3: #f2f4f7;
+    --border: #e4e7ec;
+    --border-strong: #d0d5dd;
+    --ink: #101828;
+    --ink-2: #344054;
+    --ink-3: #475467;
+    --ink-4: #667085;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --accent-border: #bfdbfe;
+    --green: #047857;
+    --green-strong: #059669;
+    --green-soft: #ecfdf5;
+    --green-border: #a7f3d0;
+    --slate: #475467;
+    --slate-soft: #f2f4f7;
+    --slate-border: #d0d5dd;
+    --red: #b91c1c;
+    --red-soft: #fef2f2;
+    --red-border: #fecaca;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --amber-border: #fde68a;
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.04);
+    --shadow-sm: 0 2px 8px rgba(16, 24, 40, 0.06);
+    --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.09);
+    --shadow-pop: 0 24px 64px rgba(16, 24, 40, 0.36);
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font-family: inherit; font-size: inherit; color: inherit; cursor: pointer; }
+  code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+
+  /* Layout Container */
+  .container {
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Top Hero Header */
+  .hero {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 0 22px;
+  }
+  .hero-kicker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  .pill.blue { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+  .pill.green { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+  .pill.slate { background: var(--slate-soft); border-color: var(--slate-border); color: var(--slate); }
+  .pill.red { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+  .pill.amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: 26px;
+    line-height: 1.28;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .hero-sub {
+    margin: 0 0 18px;
+    font-size: 14px;
+    color: var(--ink-3);
+    max-width: 1020px;
+  }
+  .hero-sub strong { color: var(--ink); font-weight: 600; }
+
+  /* Compact Core Conclusion Strip */
+  .conclusion-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .metric-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .metric-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-4);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .metric-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .metric-dot.blue { background: var(--accent); }
+  .metric-dot.green { background: var(--green-strong); }
+  .metric-dot.red { background: var(--red); }
+  .metric-value {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .metric-note {
+    font-size: 12px;
+    color: var(--ink-3);
+    line-height: 1.45;
+  }
+
+  /* Ranking Chain inside Metric */
+  .rank-chain {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 1px;
+  }
+  .rank-step {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .rank-step.r1 { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+  .rank-step.r2 { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+  .rank-step.r3 { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+  .rank-step.r4 { background: var(--slate-soft); border-color: var(--slate-border); color: var(--slate); }
+  .rank-gt { color: var(--ink-4); font-weight: 700; font-size: 12px; }
+
+  /* Executive Takeaway Callout */
+  .exec-quote {
+    background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+    border: 1px solid var(--accent-border);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 11px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .exec-quote-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .exec-quote-meta {
+    font-size: 12px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  /* Sticky Quick Navigation Bar */
+  .sticky-nav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-xs);
+  }
+  .sticky-nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 6px 0;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-3);
+    transition: background 0.15s, color 0.15s;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nav-link:hover {
+    background: var(--surface-3);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .nav-link.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .nav-rank-dot {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: var(--surface-3);
+    color: var(--ink-4);
+  }
+  .nav-link.active .nav-rank-dot {
+    background: rgba(37, 99, 235, 0.14);
+    color: var(--accent);
+  }
+  .nav-hint {
+    font-size: 12px;
+    color: var(--ink-4);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+  .legend-dot.a { background: var(--green-strong); }
+  .legend-dot.b { background: #64748b; }
+
+  /* Main Sections */
+  main {
+    padding: 26px 0 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  section[id] {
+    scroll-margin-top: 64px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+  }
+  .card-head {
+    padding: 18px 22px 15px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: var(--surface);
+  }
+  .card-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .sec-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .card-sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-4);
+  }
+
+  /* Overview Table */
+  .overview-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+  table.overview-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 13px;
+  }
+  .overview-table col.c-form { width: 12.5%; }
+  .overview-table col.c-files { width: 20%; }
+  .overview-table col.c-mech { width: 20%; }
+  .overview-table col.c-diff { width: 23.5%; }
+  .overview-table col.c-thumbs { width: 24%; }
+
+  .overview-table th {
+    text-align: left;
+    padding: 11px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3);
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .overview-table td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--ink-2);
+    line-height: 1.55;
+    word-break: break-word;
+  }
+  .overview-table tbody tr:last-child td { border-bottom: none; }
+  .overview-table tbody tr:hover { background: #fbfcfd; }
+
+  .form-cell-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .form-cell-title:hover { color: var(--accent); text-decoration: none; }
+  .gap-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .gap-badge.tier1 { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+  .gap-badge.tier2 { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+  .gap-badge.tier3 { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+  .gap-badge.tier4 { background: var(--slate-soft); border-color: var(--slate-border); color: var(--slate); }
+
+  .file-tag-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .file-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.38;
+    color: var(--ink-2);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 3px 7px;
+    overflow-wrap: anywhere;
+  }
+  .file-tag em {
+    font-style: normal;
+    color: var(--ink-4);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    margin-left: 3px;
+  }
+
+  .ab-mini-line {
+    margin: 0 0 7px;
+  }
+  .ab-mini-line:last-child { margin-bottom: 0; }
+  .tag-a, .tag-b {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 0 6px;
+    border-radius: 4px;
+    margin-right: 4px;
+    vertical-align: 1px;
+  }
+  .tag-a {
+    background: var(--green-soft);
+    color: var(--green);
+    border: 1px solid var(--green-border);
+  }
+  .tag-b {
+    background: var(--slate-soft);
+    color: var(--slate);
+    border: 1px solid var(--slate-border);
+  }
+
+  /* Overview Side-by-Side Thumbnails */
+  .thumb-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .thumb-btn {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    overflow: hidden;
+    background: #0f172a;
+    text-align: left;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+  .thumb-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+    border-color: var(--accent);
+  }
+  .thumb-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .thumb-btn img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+  .thumb-cap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 7px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    color: var(--ink-2);
+  }
+  .thumb-cap.a { color: var(--green); background: #f4fdf9; }
+  .thumb-cap.b { color: var(--slate); background: #f8f9fb; }
+  .thumb-zoom-hint {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    background: rgba(16, 24, 40, 0.72);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.15s;
+    pointer-events: none;
+  }
+  .thumb-btn:hover .thumb-zoom-hint { opacity: 1; }
+
+  /* Mode Switcher (Side-by-Side | Slider) */
+  .view-switch {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .view-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-3);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    white-space: nowrap;
+  }
+  .view-btn:hover { color: var(--ink); }
+  .view-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: var(--shadow-xs);
+  }
+  .view-btn svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    flex-shrink: 0;
+  }
+
+  /* Visual Compare Stage Body */
+  .compare-body {
+    padding: 20px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* Mode 1: Side-by-Side Large Cards */
+  .side-by-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .compare-panel.mode-slider .side-by-side { display: none; }
+  .compare-panel.mode-side .slider-wrap { display: none; }
+
+  .shot-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-xs);
+  }
+  .shot-card.group-a { border-color: #b7ebd4; }
+  .shot-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    flex-wrap: wrap;
+  }
+  .shot-card.group-a .shot-bar {
+    background: #f4fdf9;
+    border-bottom-color: #d1fae5;
+  }
+  .shot-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    min-width: 0;
+  }
+  .shot-card.group-a .shot-label { color: var(--green); }
+  .shot-card.group-b .shot-label { color: var(--slate); }
+  .shot-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .shot-card.group-a .shot-dot { background: var(--green-strong); }
+  .shot-card.group-b .shot-dot { background: #64748b; }
+
+  .ext-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+    transition: background 0.14s, border-color 0.14s;
+  }
+  .ext-link:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    text-decoration: none;
+  }
+
+  .shot-frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: #0f172a;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .shot-frame img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    transition: transform 0.22s ease;
+  }
+  .shot-frame:hover img { transform: scale(1.012); }
+  .shot-zoom-pill {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: rgba(16, 24, 40, 0.78);
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.16s ease;
+    pointer-events: none;
+  }
+  .shot-frame:hover .shot-zoom-pill,
+  .shot-frame:focus-visible .shot-zoom-pill { opacity: 1; }
+
+  /* Mode 2: Before/After Interactive Curtain Slider */
+  .slider-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .slider-stage {
+    position: relative;
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-sm);
+    background: #0f172a;
+    user-select: none;
+    touch-action: none;
+    cursor: ew-resize;
+    --pos: 50%;
+  }
+  .slider-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    display: block;
+  }
+  .slider-img.img-a {
+    clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+    z-index: 2;
+  }
+  .slider-img.img-b {
+    z-index: 1;
+  }
+  .slider-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    width: 2px;
+    background: #ffffff;
+    box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.35), 0 0 14px rgba(16, 24, 40, 0.45);
+    z-index: 4;
+    transform: translateX(-1px);
+    pointer-events: none;
+  }
+  .slider-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    box-shadow: 0 4px 16px rgba(16, 24, 40, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .slider-badge {
+    position: absolute;
+    top: 12px;
+    z-index: 5;
+    padding: 5px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(16, 24, 40, 0.2);
+  }
+  .slider-badge.left {
+    left: 12px;
+    background: rgba(5, 150, 105, 0.9);
+    color: #fff;
+  }
+  .slider-badge.right {
+    right: 12px;
+    background: rgba(51, 65, 85, 0.88);
+    color: #fff;
+  }
+  .slider-toolbar {
+    max-width: 1080px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .slider-presets {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .preset-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.14s;
+  }
+  .preset-btn:hover {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .slider-pos-readout {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-4);
+    margin-left: 4px;
+  }
+  .slider-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Compact Metadata & Breakdown Below Screenshots */
+  .meta-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .meta-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .meta-box-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-3);
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .asset-chip {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+  .asset-chip b {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--green);
+    margin-left: 4px;
+  }
+  .mech-text {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+
+  /* Structured A vs B Experience Diff Table */
+  .diff-grid-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  table.diff-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 13px;
+  }
+  .diff-table col.d-dim { width: 14%; }
+  .diff-table col.d-a { width: 43%; }
+  .diff-table col.d-b { width: 43%; }
+  .diff-table th {
+    padding: 9px 13px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink-3);
+  }
+  .diff-table th.col-a { background: #f2fcf7; color: var(--green); }
+  .diff-table th.col-b { background: #f8f9fb; color: var(--slate); }
+  .diff-table td {
+    padding: 10px 13px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.58;
+    color: var(--ink-2);
+    word-break: break-word;
+  }
+  .diff-table tbody tr:last-child td { border-bottom: none; }
+  .diff-table td.dim-cell {
+    font-weight: 700;
+    color: var(--ink);
+    background: #fcfcfd;
+  }
+  .diff-table td.a-cell { background: #fcfffd; }
+
+  /* Collapsible Excerpt Details */
+  details.excerpt-box {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  details.excerpt-box[open] {
+    border-color: var(--accent-border);
+    background: var(--surface);
+  }
+  details.excerpt-box summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 11px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    user-select: none;
+    transition: background 0.14s;
+  }
+  details.excerpt-box summary::-webkit-details-marker { display: none; }
+  details.excerpt-box summary:hover { background: var(--surface-3); color: var(--ink); }
+  details.excerpt-box[open] summary {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-bottom: 1px solid var(--accent-border);
+  }
+  .summary-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .summary-chevron {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    transition: transform 0.18s ease;
+    flex-shrink: 0;
+  }
+  details.excerpt-box[open] .summary-chevron { transform: rotate(90deg); }
+  .summary-badge {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-4);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .excerpt-content {
+    padding: 14px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .code-block {
+    border: 1px solid #263042;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #0f172a;
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 12px;
+    background: #1e293b;
+    border-bottom: 1px solid #334155;
+    font-size: 12px;
+    color: #cbd5e1;
+    flex-wrap: wrap;
+  }
+  .code-head code {
+    background: transparent;
+    border: none;
+    color: #93c5fd;
+    padding: 0;
+    font-size: 12px;
+  }
+  .code-lines {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .code-block pre {
+    margin: 0;
+    padding: 13px 14px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.62;
+    color: #e2e8f0;
+    tab-size: 2;
+  }
+
+  /* Leadership Recommendations Section */
+  .rec-grid {
+    padding: 18px 22px 22px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .rec-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rec-num {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .rec-title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.38;
+  }
+  .rec-body {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+  .rec-list {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  /* Footer */
+  .page-footer {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 18px 0;
+    font-size: 12px;
+    color: var(--ink-4);
+  }
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Lightbox Modal */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.82);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .lightbox.open { display: flex; }
+  .lb-dialog {
+    width: 100%;
+    max-width: 1240px;
+    max-height: 94vh;
+    background: var(--surface);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-pop);
+    display: flex;
+    flex-direction: column;
+  }
+  .lb-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-wrap: wrap;
+  }
+  .lb-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .lb-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .lb-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .lb-ab-switch {
+    display: inline-flex;
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .lb-ab-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+    transition: all 0.14s;
+  }
+  .lb-ab-btn.active.side-a {
+    background: var(--green-strong);
+    color: #fff;
+  }
+  .lb-ab-btn.active.side-b {
+    background: #475467;
+    color: #fff;
+  }
+  .lb-close {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink-2);
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    font-size: 18px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lb-close:hover { background: var(--surface-3); color: var(--ink); }
+  .lb-stage {
+    flex: 1;
+    min-height: 0;
+    background: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    overflow: hidden;
+  }
+  .lb-stage img {
+    max-width: 100%;
+    max-height: calc(92vh - 150px);
+    width: auto;
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    display: block;
+  }
+  .lb-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 12px;
+    color: var(--ink-3);
+    flex-wrap: wrap;
+  }
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-2);
+  }
+
+  /* Responsive Tweaks */
+  @media (max-width: 1120px) {
+    .conclusion-strip, .rec-grid { grid-template-columns: 1fr; }
+    .meta-bar { grid-template-columns: 1fr; }
+    .nav-hint { display: none; }
+  }
+  @media (max-width: 900px) {
+    .side-by-side { grid-template-columns: 1fr; }
+    .container { padding: 0 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="container">
+    <div class="hero-kicker">
+      <span class="pill blue">同题控制变量对照实验 · Stage 4</span>
+      <span class="pill green">A 组：M08 / O05 社区完整镜像</span>
+      <span class="pill slate">B 组：M08b 官方单包</span>
+      <span class="pill">纯离线汇报版 · 1440×900 实拍</span>
+    </div>
+    <h1>Kimi 社区镜像（M08 / O05）vs Kimi 官方单包（M08b）四形态控制变量对照</h1>
+    <p class="hero-sub">
+      严格锁定同一份业务数据（<code>sales-order-details.csv</code> · 1,500 笔订单 / 220 家客户 / 总营收 <strong>96,890.40 万元</strong> / 毛利率 <strong>38.14%</strong>）、同一套 4 条固定 Prompt 与同一底层画图引擎，仅放开<strong>“是否具备上层模板、设计规范与校验脚本”</strong>单一变量。
+    </p>
+
+    <div class="conclusion-strip">
+      <div class="metric-card">
+        <div class="metric-label"><span class="metric-dot blue"></span>控制变量验证</div>
+        <div class="metric-value"><code>build_infographic.py</code> 0 字节差异</div>
+        <div class="metric-note">经 <code>diff -u</code> 逐行核验，A/B 两组底层可视化脚本完全一致，排除了画图算法差异。</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label"><span class="metric-dot green"></span>唯一实验变量</div>
+        <div class="metric-value">封装资产完整度：13 Skills / 70 文件 vs 单包 3 文件</div>
+        <div class="metric-note">A 组叠加报告契约、10 套主题色板、UI 蓝图与瑞士 HTML 舞台母版/校验器；B 组仅单图脚本。</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label"><span class="metric-dot red"></span>四形态差距排序（由大到小）</div>
+        <div class="metric-value">
+          <span class="rank-chain">
+            <span class="rank-step r1">幻灯片</span><span class="rank-gt">&gt;</span>
+            <span class="rank-step r2">图文报告</span><span class="rank-gt">&gt;</span>
+            <span class="rank-step r3">数字大屏</span><span class="rank-gt">&gt;</span>
+            <span class="rank-step r4">数据看板</span>
+          </span>
+        </div>
+        <div class="metric-note">模板契约越具工程确定性（HTML 舞台+Lint &gt; 印刷契约 &gt; 主题色板），成片拉开幅度越大。</div>
+      </div>
+    </div>
+
+    <div class="exec-quote">
+      <div class="exec-quote-text">核心结论：底层画图脚本完全相同，但“有无规范与模板资产”决定了成片是“可直接上会 / 外发的专业交付物”，还是“通用卡片拼贴稿”。</div>
+      <div class="exec-quote-meta">点击任意截图可全屏放大并一键切换 A / B 对照</div>
+    </div>
+  </div>
+</header>
+
+<nav class="sticky-nav" aria-label="快速导航">
+  <div class="container sticky-nav-inner">
+    <div class="nav-links">
+      <a class="nav-link active" href="#overview">总览对照表</a>
+      <a class="nav-link" href="#report">图文报告 <span class="nav-rank-dot">#2</span></a>
+      <a class="nav-link" href="#dashboard">数据看板 <span class="nav-rank-dot">#4</span></a>
+      <a class="nav-link" href="#cockpit">数字大屏 <span class="nav-rank-dot">#3</span></a>
+      <a class="nav-link" href="#slides">幻灯片 <span class="nav-rank-dot">#1</span></a>
+      <a class="nav-link" href="#recommendations">管理层建议</a>
+    </div>
+    <div class="nav-hint">
+      <span class="legend-chip"><span class="legend-dot a"></span>A 组 · 有完整规范/模板</span>
+      <span class="legend-chip"><span class="legend-dot b"></span>B 组 · 仅官方单图脚本</span>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+
+  <!-- 一、四形态总览对比表 -->
+  <section id="overview" class="card">
+    <div class="card-head">
+      <div class="card-title-group">
+        <div class="card-title-row">
+          <span class="sec-num">一</span>
+          <h2 class="card-title">四形态总览对比表</h2>
+          <span class="pill">全量 8 张首屏缩略图 · 点击即开高清 Lightbox</span>
+        </div>
+        <p class="card-sub">从资产差异、生成影响机制到成片肉眼观感的一屏总览；点击交付形态名称可直达下方大尺寸对比与模板原文举证。</p>
+      </div>
+    </div>
+
+    <div class="overview-table-wrap">
+      <table class="overview-table">
+        <colgroup>
+          <col class="c-form" />
+          <col class="c-files" />
+          <col class="c-mech" />
+          <col class="c-diff" />
+          <col class="c-thumbs" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>交付形态</th>
+            <th>A 组多出的核心文件</th>
+            <th>模板与规范的影响机制</th>
+            <th>肉眼效果与体验核心对比</th>
+            <th>首屏对照截图（A 组 vs B 组）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- 图文报告 -->
+          <tr>
+            <td>
+              <a class="form-cell-title" href="#report">图文报告 ↓</a><br />
+              <span class="gap-badge tier2">差距 #2 · 出版物级</span>
+            </td>
+            <td>
+              <div class="file-tag-list">
+                <span class="file-tag">market-insight-report/references/style_contract.md <em>194行</em></span>
+                <span class="file-tag">structure_contract.md <em>225行</em></span>
+                <span class="file-tag">chart_creation_guide.md</span>
+                <span class="file-tag">analysis_framework.md</span>
+              </div>
+            </td>
+            <td>
+              用<strong>印刷排版契约</strong>锁定白底 + 深红 <code>#CC0000</code> + 三层页眉 + 红黑“图 X”标题 + 无竖线三线表；用<strong>叙事契约</strong>强制连续散文（论断→证据→解读→启示），禁用标签式脚手架。
+            </td>
+            <td>
+              <p class="ab-mini-line"><span class="tag-a">A 组</span>A4 纸张居中排版、深色视觉封面 + 白底红字标题 + 三层页眉 + 圆点目录 + 连续咨询散文 + 定制双轴/剪刀差图。</p>
+              <p class="ab-mini-line"><span class="tag-b">B 组</span>蓝渐变圆角 Banner + 6 张 KPI 卡片 + 分节白底卡片流 + 左侧彩条 Callout 框，无封面/目录/页眉。</p>
+            </td>
+            <td>
+              <div class="thumb-pair">
+                <button type="button" class="thumb-btn" data-lb-group="report" data-lb-side="a" aria-label="放大查看图文报告 A 组首屏截图">
+                  <img src="./screenshots/kimi-diff/m08-report.png" alt="M08 图文报告首屏" />
+                  <span class="thumb-zoom-hint" aria-hidden="true">+</span>
+                  <span class="thumb-cap a"><span>A 组 · M08</span><span>放大</span></span>
+                </button>
+                <button type="button" class="thumb-btn" data-lb-group="report" data-lb-side="b" aria-label="放大查看图文报告 B 组首屏截图">
+                  <img src="./screenshots/kimi-diff/m08b-report.png" alt="M08b 图文报告首屏" />
+                  <span class="thumb-zoom-hint" aria-hidden="true">+</span>
+                  <span class="thumb-cap b"><span>B 组 · M08b</span><span>放大</span></span>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <!-- 数据看板 -->
+          <tr>
+            <td>
+              <a class="form-cell-title" href="#dashboard">数据看板 ↓</a><br />
+              <span class="gap-badge tier4">差距 #4 · 主题与联动</span>
+            </td>
+            <td>
+              <div class="file-tag-list">
+                <span class="file-tag">theme-kit/themes/ocean-depths.md</span>
+                <span class="file-tag">ui-blueprint/assets/design-system.md</span>
+                <span class="file-tag">ui-blueprint/assets/vibe-design-template.md</span>
+              </div>
+            </td>
+            <td>
+              用<strong>主题色板</strong>统一深海藏蓝 <code>#1a2332</code> + 青碧 <code>#2d8b8b</code> + 浅海沫绿 <code>#a8dadc</code>；用<strong>组件与交互蓝图</strong>驱动粘性筛选栏、KPI 顶部色条、图内点击联动与悬浮 Tooltip。
+            </td>
+            <td>
+              <p class="ab-mini-line"><span class="tag-a">A 组</span>深海蓝顶栏、6 维粘性筛选、6 张 KPI 卡、月度营收柱+毛利率折线双轴、支持点击柱/环/图例反向联动筛选与表格排序。</p>
+              <p class="ab-mini-line"><span class="tag-b">B 组</span>浅灰白底 + 高饱和紫粉 <code>vibrant</code> 配色、5 维筛选、4 张 KPI 卡、仅下拉筛选+Tab 切换，下方硬贴静态 <code>build_infographic.py</code> 流程图。</p>
+            </td>
+            <td>
+              <div class="thumb-pair">
+                <button type="button" class="thumb-btn" data-lb-group="dashboard" data-lb-side="a" aria-label="放大查看数据看板 A 组首屏截图">
+                  <img src="./screenshots/kimi-diff/m08-dashboard.png" alt="M08 数据看板首屏" />
+                  <span class="thumb-zoom-hint" aria-hidden="true">+</span>
+                  <span class="thumb-cap a"><span>A 组 · M08</span><span>放大</span></span>
+                </button>
+                <button type="button" class="thumb-btn" data-lb-group="dashboard" data-lb-side="b" aria-label="放大查看数据看板 B 组首屏截图">
+                  <img src="./screenshots/kimi-diff/m08b-dashboard.png" alt="M08b 数据看板首屏" />
+                  <span class="thumb-zoom-hint" aria-hidden="true">+</span>
+                  <span class="thumb-cap b"><span>B 组 · M08b</span><span>放大</span></span>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <!-- 数字大屏 -->
+          <tr>
+            <td>
+              <a class="form-cell-title" href="#cockpit">数字大屏 ↓</a><br />
+              <span class="gap-badge tier3">差距 #3 · 统一指挥舱</span>
+            </td>
+            <td>
+              <div class="file-tag-list">
+                <span class="file-tag">theme-kit/themes/tech-innovation.md</span>
+                <span class="file-tag">ui-blueprint/assets/design-system.md</span>
+              </div>
+            </td>
+            <td>
+              用<strong>科技前沿主题</strong>锁定电光蓝 <code>#0066ff</code> + 霓虹青 <code>#00ffff</code> 暗色对比体系，约束整屏单色系发光层级与 <code>100vh</code> 指挥舱网格。
+            </td>
+            <td>
+              <p class="ab-mini-line"><span class="tag-a">A 组</span>全屏 100vw×100vh 指挥舱、顶部呼吸灯 + 全年/Q1–Q4 实时切换按钮、6 张 KPI、左中右三栏高密度均衡、全屏统一电光蓝/青色系。</p>
+              <p class="ab-mini-line"><span class="tag-b">B 组</span>纯静态无交互、4 张 KPI、直接嵌入多套 <code>build_infographic.py</code> 原生子图导致蓝青/紫粉/深紫三套色板撞色。</p>
+            </td>
+            <td>
+              <div class="thumb-pair">
+                <button type="button" class="thumb-btn" data-lb-group="cockpit" data-lb-side="a" aria-label="放大查看数字大屏 A 组首屏截图">
+                  <img src="./screenshots/kimi-diff/m08-cockpit.png" alt="M08 数字大屏首屏" />
+                  <span class="thumb-zoom-hint" aria-hidden="true">+</span>
+                  <span class="thumb-cap a"><span>A 组 · M08</span><span>放大</span></span>
+                </button>
+                <button type="button" class="thumb-btn" data-lb-group="cockpit" data-lb-side="b" aria-label="放大查看数字大屏 B 组首屏截图">
+                  <img src="./screenshots/kimi-diff/m08b-cockpit.png" alt="M08b 数字大屏首屏" />
+                  <span class="thumb-zoom-hint" aria-hidden="true">+</span>
+                  <span class="thumb-cap b"><span>B 组 · M08b</span><span>放大</span></span>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <!-- 幻灯片 -->
+          <tr>
+            <td>
+              <a class="form-cell-title" href="#slides">幻灯片 ↓</a><br />
+              <span class="gap-badge tier1">差距 #1 · 代差级</span>
+            </td>
+            <td>
+              <div class="file-tag-list">
+                <span class="file-tag">guizang-ppt-skill/assets/template-swiss.html <em>2,419行</em></span>
+                <span class="file-tag">scripts/validate-swiss-deck.mjs <em>110行</em></span>
+                <span class="file-tag">references/layouts-swiss.md · themes-swiss.md · swiss-layout-lock.md</span>
+              </div>
+            </td>
+            <td>
+              用 <strong>HTML/CSS/JS 舞台母版</strong>直接提供 100vw×100vh 横向 Deck、Carbon 8px 网格、克莱因蓝 IKB 主题、ASCII/WebGL 呼吸场、Motion One 动效与 <code>ESC</code> 缩略图索引；用<strong>校验脚本</strong>硬门禁拦截版式违规。
+            </td>
+            <td>
+              <p class="ab-mini-line"><span class="tag-a">A 组（O05）</span>10 页全屏瑞士国际主义风格、满屏克莱因蓝 + 动态 ASCII 点阵封面、<code>S01–S22</code> 差异化版式、平滑横移 + 滚轮/触摸/<code>ESC</code> 4 列缩略图索引/<code>B</code> 静默模式。</p>
+              <p class="ab-mini-line"><span class="tag-b">B 组</span>8 页居中圆角卡片盒、深蓝渐变封面 + 4 个半透明指标框、<code>display:none</code> 瞬间切页、内页直接塞入静态 SVG 信息图。</p>
+            </td>
+            <td>
+              <div class="thumb-pair">
+                <button type="button" class="thumb-btn" data-lb-group="slides" data-lb-side="a" aria-label="放大查看幻灯片 A 组首屏截图">
+                  <img src="./screenshots/kimi-diff/o05-slides.png" alt="O05 幻灯片首屏" />
+                  <span class="thumb-zoom-hint" aria-hidden="true">+</span>
+                  <span class="thumb-cap a"><span>A 组 · O05</span><span>放大</span></span>
+                </button>
+                <button type="button" class="thumb-btn" data-lb-group="slides" data-lb-side="b" aria-label="放大查看幻灯片 B 组首屏截图">
+                  <img src="./screenshots/kimi-diff/m08b-slides.png" alt="M08b 幻灯片首屏" />
+                  <span class="thumb-zoom-hint" aria-hidden="true">+</span>
+                  <span class="thumb-cap b"><span>B 组 · M08b</span><span>放大</span></span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 二-1 图文报告 -->
+  <section id="report" class="card compare-panel mode-side" data-panel="report">
+    <div class="card-head">
+      <div class="card-title-group">
+        <div class="card-title-row">
+          <span class="sec-num">01 / 图文报告</span>
+          <h2 class="card-title">咨询白皮书出版物级 vs 网页博客卡片流</h2>
+          <span class="pill amber">差距排序 #2</span>
+        </div>
+        <p class="card-sub"><code>M08-kimi/report.html</code> vs <code>M08b-kimi-data-viz-renderer/report.html</code> · 首屏 1440×900 离线实拍对照</p>
+      </div>
+      <div class="view-switch" role="tablist" aria-label="图文报告对比视图切换">
+        <button type="button" class="view-btn active" data-mode="side" role="tab" aria-selected="true">
+          <svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="5.5" height="11" rx="1.2"/><rect x="9" y="2.5" width="5.5" height="11" rx="1.2"/></svg>
+          并排大图对比
+        </button>
+        <button type="button" class="view-btn" data-mode="slider" role="tab" aria-selected="false">
+          <svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="1.2"/><line x1="8" y1="1.5" x2="8" y2="14.5"/><path d="M5.5 8H3.8M12.2 8H10.5"/></svg>
+          拖动卷帘对比
+        </button>
+      </div>
+    </div>
+
+    <div class="compare-body">
+      <!-- 并排大图 -->
+      <div class="side-by-side">
+        <div class="shot-card group-a">
+          <div class="shot-bar">
+            <span class="shot-label"><span class="shot-dot"></span>A 组 · M08 社区镜像（有印刷 / 叙事契约）</span>
+            <a class="ext-link" href="../stage3-m-batch/M08-kimi/report.html" target="_blank" rel="noopener">打开离线原页 ↗</a>
+          </div>
+          <button type="button" class="shot-frame" data-lb-group="report" data-lb-side="a">
+            <img src="./screenshots/kimi-diff/m08-report.png" alt="A 组 M08 图文报告首屏：深色视觉封面 + 白底红字标题 + 三层页眉 + 圆点目录" />
+            <span class="shot-zoom-pill">点击全屏放大 · 支持 A/B 切换</span>
+          </button>
+        </div>
+        <div class="shot-card group-b">
+          <div class="shot-bar">
+            <span class="shot-label"><span class="shot-dot"></span>B 组 · M08b 官方单包（无契约）</span>
+            <a class="ext-link" href="../stage3-m-batch/M08b-kimi-data-viz-renderer/report.html" target="_blank" rel="noopener">打开离线原页 ↗</a>
+          </div>
+          <button type="button" class="shot-frame" data-lb-group="report" data-lb-side="b">
+            <img src="./screenshots/kimi-diff/m08b-report.png" alt="B 组 M08b 图文报告首屏：蓝顶 Banner + 6 张 KPI 卡片流" />
+            <span class="shot-zoom-pill">点击全屏放大 · 支持 A/B 切换</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 拖动卷帘 -->
+      <div class="slider-wrap">
+        <div class="slider-stage" data-slider tabindex="0" role="slider" aria-label="图文报告 A 组与 B 组卷帘对比" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <img class="slider-img img-b" src="./screenshots/kimi-diff/m08b-report.png" alt="B 组 M08b 图文报告" />
+          <img class="slider-img img-a" src="./screenshots/kimi-diff/m08-report.png" alt="A 组 M08 图文报告" />
+          <span class="slider-badge left">A 组 · M08（印刷/叙事契约）</span>
+          <span class="slider-badge right">B 组 · M08b（无契约）</span>
+          <div class="slider-divider"><div class="slider-knob" aria-hidden="true"><svg viewBox="0 0 18 18" width="18" height="18"><path d="M6.5 5L2.5 9l4 4M11.5 5l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+        </div>
+        <div class="slider-toolbar">
+          <div class="slider-presets">
+            <button type="button" class="preset-btn" data-set-pos="100">完整看 A 组</button>
+            <button type="button" class="preset-btn" data-set-pos="50">50% 对半</button>
+            <button type="button" class="preset-btn" data-set-pos="0">完整看 B 组</button>
+            <span class="slider-pos-readout" data-pos-label>A 组占比 50%</span>
+          </div>
+          <div class="slider-links">
+            <a class="ext-link" href="../stage3-m-batch/M08-kimi/report.html" target="_blank" rel="noopener">A 组离线原页 ↗</a>
+            <a class="ext-link" href="../stage3-m-batch/M08b-kimi-data-viz-renderer/report.html" target="_blank" rel="noopener">B 组离线原页 ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 资产与影响机制 -->
+      <div class="meta-bar">
+        <div class="meta-box">
+          <div class="meta-box-title">A 组多出的核心文件（<code>market-insight-report</code> Skill）</div>
+          <div class="chip-wrap">
+            <span class="asset-chip">references/style_contract.md<b>194 行</b></span>
+            <span class="asset-chip">references/structure_contract.md<b>225 行</b></span>
+            <span class="asset-chip">references/chart_creation_guide.md</span>
+            <span class="asset-chip">references/analysis_framework.md</span>
+          </div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-box-title">模板与规范的影响机制</div>
+          <p class="mech-text">将“麦肯锡/贝恩式咨询白皮书”拆解为可执行的 Markdown 条款：印刷视觉契约锁定深红/黑/白三色、60%/40% 封面、三层页眉与三线表；叙事契约强制“论断→证据→解读→启示”连续散文，彻底禁用标签式分析脚手架。</p>
+        </div>
+      </div>
+
+      <!-- 肉眼与源码对照表 -->
+      <div class="diff-grid-wrap">
+        <table class="diff-table">
+          <colgroup><col class="d-dim"/><col class="d-a"/><col class="d-b"/></colgroup>
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th class="col-a">A 组 · M08-kimi/report.html（有印刷/叙事契约）</th>
+              <th class="col-b">B 组 · M08b-kimi-data-viz-renderer/report.html（无契约）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="dim-cell">版面结构</td>
+              <td class="a-cell">960px 纸张阴影容器（<code>.page-sheet</code>），完整呈现 <strong>深色主视觉封面 → 白底红字主标题 → 三层页眉 → 红色圆点目录 → 管理层摘要 → 4 大连续叙事章节 → 2026 路线图</strong>。</td>
+              <td>1040px 浅灰底容器，顶部一个蓝色圆角渐变 Banner（<code>.report-hero</code>），下方直接平铺 6 张 KPI 卡片 + 分节白底圆角卡片，<strong>无封面页、无目录、无三层页眉</strong>。</td>
+            </tr>
+            <tr>
+              <td class="dim-cell">配色体系</td>
+              <td class="a-cell">严格执行 <code>--red: #CC0000</code> + <code>--ink: #333333</code> + <code>--bg: #FFFFFF</code> 的咨询报告三色体系，克制且具权威感。</td>
+              <td>按模块轮换 <code>data-viz-gen</code> 内置色板（<code>corporate</code> 蓝、<code>ocean</code> 天蓝、<code>forest</code> 森林绿、<code>sunset</code> 橙红），整份报告出现 4 套色系，缺乏出版物统一感。</td>
+            </tr>
+            <tr>
+              <td class="dim-cell">图表标题与来源</td>
+              <td class="a-cell">全部采用<strong>结论先行式红黑编号标题</strong>（如 <code>图2：Q4营收较Q1增长75.8%，下半年贡献全年56.15%业绩</code>），每张图底部统一标注 <code>资料来源：...</code>。</td>
+              <td>仅在章节右侧标技术标签（<code>原生模块：comparison · ocean 配色</code>），图表内部使用中性描述标题，无连续“图 X”编号体系。</td>
+            </tr>
+            <tr>
+              <td class="dim-cell">表格样式</td>
+              <td class="a-cell">遵循 <code>style_contract.md</code>：红色 2px 顶线 + 浅灰水平线、无竖线、无斑马纹、高毛利单元格用红色粗体（<code>.highlight</code>）精准高亮。</td>
+              <td>通用网页圆角表格卡片，毛利率用青/蓝/红三色胶囊标签（<code>.badge hi/mid/lo</code>）装饰，偏向后台管理系统风格。</td>
+            </tr>
+            <tr>
+              <td class="dim-cell">正文叙事</td>
+              <td class="a-cell">严格落实连续咨询散文（<code>.narrative</code>），加粗关键数字并自然嵌入“（见图2、图3）”交叉引用，段间有“进一步下钻”“与之形成鲜明对照的是”过渡句。</td>
+              <td>以 <code>.prose-card</code> 和带左彩条的 <code>.callout</code> 框（“增长亮点”“波动风险”）切碎呈现，信息可读但偏“模块说明文字”，缺少长篇报告阅读流畅度。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 默认折叠：真实模板/契约原文摘录 -->
+      <details class="excerpt-box">
+        <summary>
+          <span class="summary-left">
+            <svg class="summary-chevron" viewBox="0 0 16 16"><polyline points="6 3.5 10.5 8 6 12.5"/></svg>
+            查看真实模板 / 契约原文摘录（什么叫「Markdown 印刷与叙事模板契约」）
+          </span>
+          <span class="summary-badge">2 段真实契约原文 · 点击展开举证</span>
+        </summary>
+        <div class="excerpt-content">
+          <div class="code-block">
+            <div class="code-head">
+              <span>摘录一（印刷视觉契约） · <code>market-insight-report/references/style_contract.md</code></span>
+              <span class="code-lines">第 40–68 行 &amp; 第 119–123 行</span>
+            </div>
+            <pre><code>### 主色调
+- **深红色**（强调色）：`#CC0000` -- 章节标题、图表强调色、页眉文字、图表标签、表格高亮单元格
+- **黑色**（主要文字）：`#333333`
+- **白色**（背景）：`#FFFFFF`
+
+### 页眉（所有内容页均有，封面、作者页和封底除外）
+参考文件在目录页起的每个内容页上使用**三层页眉系统**：
+1. **顶行**："[研究合作方] | [咨询公司]"（合作方名称）居中，**深红色**
+2. 红色文字下方的**水平分割线**（细线，跨越页面大部分宽度）
+3. **分割线下方**：报告副标题（如"[报告标题]"）居中，**黑色**
+
+### 图表编号
+- 格式："图 X："——"图 X"部分使用**深红色**，描述使用**黑色**
+- 全文连续编号：图1、图2、图3...</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-head">
+              <span>摘录二（咨询叙事契约） · <code>market-insight-report/references/structure_contract.md</code></span>
+              <span class="code-lines">第 57–88 行</span>
+            </div>
+            <pre><code>**关键要求：报告正文必须以流畅的散文叙事形式呈现，不得使用项目符号列表、数据表格或带标签的板块（洞察/驱动因素/建议）。结构化分析框架指导思考过程，但在最终输出中必须不可见——读者看到的是精炼的咨询叙事，而非分析脚手架。**
+
+每个分析段落遵循**"论断 → 证据 → 解读 → 启示"**的流程，以连续散文形式撰写：
+- **切勿孤立罗列数据**——每个数字都必须嵌入一个解释其意义的句子中
+- **行文中加粗关键数据**，**图表引用自然融入行文**（见图X）</code></pre>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 二-2 数据看板 -->
+  <section id="dashboard" class="card compare-panel mode-side" data-panel="dashboard">
+    <div class="card-head">
+      <div class="card-title-group">
+        <div class="card-title-row">
+          <span class="sec-num">02 / 数据看板</span>
+          <h2 class="card-title">主题化联动分析 BI vs 通用紫粉模板筛选</h2>
+          <span class="pill slate">差距排序 #4</span>
+        </div>
+        <p class="card-sub"><code>M08-kimi/dashboard.html</code> vs <code>M08b-kimi-data-viz-renderer/dashboard.html</code> · 首屏 1440×900 离线实拍对照</p>
+      </div>
+      <div class="view-switch" role="tablist" aria-label="数据看板对比视图切换">
+        <button type="button" class="view-btn active" data-mode="side" role="tab" aria-selected="true">
+          <svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="5.5" height="11" rx="1.2"/><rect x="9" y="2.5" width="5.5" height="11" rx="1.2"/></svg>
+          并排大图对比
+        </button>
+        <button type="button" class="view-btn" data-mode="slider" role="tab" aria-selected="false">
+          <svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="1.2"/><line x1="8" y1="1.5" x2="8" y2="14.5"/><path d="M5.5 8H3.8M12.2 8H10.5"/></svg>
+          拖动卷帘对比
+        </button>
+      </div>
+    </div>
+
+    <div class="compare-body">
+      <!-- 并排大图 -->
+      <div class="side-by-side">
+        <div class="shot-card group-a">
+          <div class="shot-bar">
+            <span class="shot-label"><span class="shot-dot"></span>A 组 · M08 社区镜像（Ocean Depths 主题 + UI 蓝图）</span>
+            <a class="ext-link" href="../stage3-m-batch/M08-kimi/dashboard.html" target="_blank" rel="noopener">打开离线原页 ↗</a>
+          </div>
+          <button type="button" class="shot-frame" data-lb-group="dashboard" data-lb-side="a">
+            <img src="./screenshots/kimi-diff/m08-dashboard.png" alt="A 组 M08 数据看板首屏：Ocean Depths 深海蓝顶栏 + 6 KPI + 双轴图与全图点击联动" />
+            <span class="shot-zoom-pill">点击全屏放大 · 支持 A/B 切换</span>
+          </button>
+        </div>
+        <div class="shot-card group-b">
+          <div class="shot-bar">
+            <span class="shot-label"><span class="shot-dot"></span>B 组 · M08b 官方单包（无主题 / UI 规范）</span>
+            <a class="ext-link" href="../stage3-m-batch/M08b-kimi-data-viz-renderer/dashboard.html" target="_blank" rel="noopener">打开离线原页 ↗</a>
+          </div>
+          <button type="button" class="shot-frame" data-lb-group="dashboard" data-lb-side="b">
+            <img src="./screenshots/kimi-diff/m08b-dashboard.png" alt="B 组 M08b 数据看板首屏：浅灰白底 + Vibrant 紫粉 + 4 KPI" />
+            <span class="shot-zoom-pill">点击全屏放大 · 支持 A/B 切换</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 拖动卷帘 -->
+      <div class="slider-wrap">
+        <div class="slider-stage" data-slider tabindex="0" role="slider" aria-label="数据看板 A 组与 B 组卷帘对比" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <img class="slider-img img-b" src="./screenshots/kimi-diff/m08b-dashboard.png" alt="B 组 M08b 数据看板" />
+          <img class="slider-img img-a" src="./screenshots/kimi-diff/m08-dashboard.png" alt="A 组 M08 数据看板" />
+          <span class="slider-badge left">A 组 · M08（Ocean Depths + 联动）</span>
+          <span class="slider-badge right">B 组 · M08b（默认 Vibrant）</span>
+          <div class="slider-divider"><div class="slider-knob" aria-hidden="true"><svg viewBox="0 0 18 18" width="18" height="18"><path d="M6.5 5L2.5 9l4 4M11.5 5l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+        </div>
+        <div class="slider-toolbar">
+          <div class="slider-presets">
+            <button type="button" class="preset-btn" data-set-pos="100">完整看 A 组</button>
+            <button type="button" class="preset-btn" data-set-pos="50">50% 对半</button>
+            <button type="button" class="preset-btn" data-set-pos="0">完整看 B 组</button>
+            <span class="slider-pos-readout" data-pos-label>A 组占比 50%</span>
+          </div>
+          <div class="slider-links">
+            <a class="ext-link" href="../stage3-m-batch/M08-kimi/dashboard.html" target="_blank" rel="noopener">A 组离线原页 ↗</a>
+            <a class="ext-link" href="../stage3-m-batch/M08b-kimi-data-viz-renderer/dashboard.html" target="_blank" rel="noopener">B 组离线原页 ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 资产与影响机制 -->
+      <div class="meta-bar">
+        <div class="meta-box">
+          <div class="meta-box-title">A 组多出的核心文件（<code>theme-kit</code> + <code>ui-blueprint</code>）</div>
+          <div class="chip-wrap">
+            <span class="asset-chip">theme-kit/themes/ocean-depths.md</span>
+            <span class="asset-chip">ui-blueprint/assets/design-system.md</span>
+            <span class="asset-chip">ui-blueprint/assets/vibe-design-template.md</span>
+          </div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-box-title">模板与规范的影响机制</div>
+          <p class="mech-text">两版都基于全量 1,500 笔订单实现实时筛选，但 A 组显式加载 <code>ocean-depths.md</code> 色板与组件设计蓝图，在色彩克制度、粘性筛选栏、柱折双轴和图内反向联动筛选上显著更成熟。</p>
+        </div>
+      </div>
+
+      <!-- 肉眼与交互对照表 -->
+      <div class="diff-grid-wrap">
+        <table class="diff-table">
+          <colgroup><col class="d-dim"/><col class="d-a"/><col class="d-b"/></colgroup>
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th class="col-a">A 组 · M08-kimi/dashboard.html（有主题与 UI 蓝图）</th>
+              <th class="col-b">B 组 · M08b-kimi-data-viz-renderer/dashboard.html（无规范）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="dim-cell">视觉与顶栏层次</td>
+              <td class="a-cell">深海藏蓝 <code>#1a2332</code> 全宽沉稳顶栏 + 青碧 <code>#2d8b8b</code> 底边，KPI 卡片采用顶部 3px 细色条 + 极浅冰蓝底 <code>#eef4fb</code>，企业 BI 专业感强。</td>
+              <td>默认浅灰底 <code>#f5f6fa</code> + <code>data-viz-gen</code> 高饱和紫粉 <code>vibrant</code> 配色（<code>#4361ee</code> 蓝 + <code>#f72585</code> 玫红），视觉偏消费级/演示级。</td>
+            </tr>
+            <tr>
+              <td class="dim-cell">筛选器与 KPI 密度</td>
+              <td class="a-cell"><strong>6 维粘性筛选栏</strong>（季度/月份/区域/板块/客户等级/客户属性，<code>position: sticky</code> 吸顶）+ <strong>6 张 KPI 卡</strong>（含客单价、折扣率及“较全司均值 pp 差值”）。</td>
+              <td><strong>5 维筛选</strong>（缺月份筛选，非吸顶）+ <strong>4 张 KPI 卡</strong>，下钻维度和经营指标信息密度偏低。</td>
+            </tr>
+            <tr>
+              <td class="dim-cell">图表深度与联动</td>
+              <td class="a-cell">月度图升级为<strong>营收柱状 + 毛利率折线双轴图</strong>；支持<strong>全图点击联动筛选</strong>（点击月份柱、客户等级环/图例、业务板块条、区域条均可触发 <code>toggleFilter()</code> 交叉筛选）+ 悬浮 Tooltip + 明细表列头排序。</td>
+              <td>月度图为分组双柱（营收+毛利），支持“按月份/按区域/按团队”3 个 Tab 切换，但<strong>无图内点击联动筛选</strong>；下半部硬贴 <code>build_infographic.py</code> 原生静态业务流转图，与交互区割裂。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 默认折叠：真实主题规范摘录 -->
+      <details class="excerpt-box">
+        <summary>
+          <span class="summary-left">
+            <svg class="summary-chevron" viewBox="0 0 16 16"><polyline points="6 3.5 10.5 8 6 12.5"/></svg>
+            查看真实主题规范原文摘录（<code>theme-kit/themes/ocean-depths.md</code>）
+          </span>
+          <span class="summary-badge">1 段主题色板规范 · 点击展开举证</span>
+        </summary>
+        <div class="excerpt-content">
+          <div class="code-block">
+            <div class="code-head">
+              <span>主题配色规范 · <code>theme-kit/themes/ocean-depths.md</code></span>
+              <span class="code-lines">第 5–11 行</span>
+            </div>
+            <pre><code>## 配色方案
+- **深海藏蓝**: `#1a2332` — 主背景色
+- **青碧**: `#2d8b8b` — 强调色，用于高亮和重点标注
+- **浅海沫绿**: `#a8dadc` — 辅助强调色，用于浅色元素
+- **米白**: `#f1faee` — 文字与浅色背景</code></pre>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 二-3 数字大屏 -->
+  <section id="cockpit" class="card compare-panel mode-side" data-panel="cockpit">
+    <div class="card-head">
+      <div class="card-title-group">
+        <div class="card-title-row">
+          <span class="sec-num">03 / 数字大屏</span>
+          <h2 class="card-title">统一电光蓝青指挥舱 vs 多套色板静态拼盘</h2>
+          <span class="pill blue">差距排序 #3</span>
+        </div>
+        <p class="card-sub"><code>M08-kimi/cockpit.html</code> vs <code>M08b-kimi-data-viz-renderer/cockpit.html</code> · 首屏 1440×900 离线实拍对照</p>
+      </div>
+      <div class="view-switch" role="tablist" aria-label="数字大屏对比视图切换">
+        <button type="button" class="view-btn active" data-mode="side" role="tab" aria-selected="true">
+          <svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="5.5" height="11" rx="1.2"/><rect x="9" y="2.5" width="5.5" height="11" rx="1.2"/></svg>
+          并排大图对比
+        </button>
+        <button type="button" class="view-btn" data-mode="slider" role="tab" aria-selected="false">
+          <svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="1.2"/><line x1="8" y1="1.5" x2="8" y2="14.5"/><path d="M5.5 8H3.8M12.2 8H10.5"/></svg>
+          拖动卷帘对比
+        </button>
+      </div>
+    </div>
+
+    <div class="compare-body">
+      <!-- 并排大图 -->
+      <div class="side-by-side">
+        <div class="shot-card group-a">
+          <div class="shot-bar">
+            <span class="shot-label"><span class="shot-dot"></span>A 组 · M08 社区镜像（Tech Innovation 主题 + 季度切换）</span>
+            <a class="ext-link" href="../stage3-m-batch/M08-kimi/cockpit.html" target="_blank" rel="noopener">打开离线原页 ↗</a>
+          </div>
+          <button type="button" class="shot-frame" data-lb-group="cockpit" data-lb-side="a">
+            <img src="./screenshots/kimi-diff/m08-cockpit.png" alt="A 组 M08 数字大屏首屏：电光蓝+霓虹青统一指挥舱与季度切换" />
+            <span class="shot-zoom-pill">点击全屏放大 · 支持 A/B 切换</span>
+          </button>
+        </div>
+        <div class="shot-card group-b">
+          <div class="shot-bar">
+            <span class="shot-label"><span class="shot-dot"></span>B 组 · M08b 官方单包（多套原生色板混杂 + 纯静态）</span>
+            <a class="ext-link" href="../stage3-m-batch/M08b-kimi-data-viz-renderer/cockpit.html" target="_blank" rel="noopener">打开离线原页 ↗</a>
+          </div>
+          <button type="button" class="shot-frame" data-lb-group="cockpit" data-lb-side="b">
+            <img src="./screenshots/kimi-diff/m08b-cockpit.png" alt="B 组 M08b 数字大屏首屏：多色子图拼盘与纯静态展示" />
+            <span class="shot-zoom-pill">点击全屏放大 · 支持 A/B 切换</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 拖动卷帘 -->
+      <div class="slider-wrap">
+        <div class="slider-stage" data-slider tabindex="0" role="slider" aria-label="数字大屏 A 组与 B 组卷帘对比" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <img class="slider-img img-b" src="./screenshots/kimi-diff/m08b-cockpit.png" alt="B 组 M08b 数字大屏" />
+          <img class="slider-img img-a" src="./screenshots/kimi-diff/m08-cockpit.png" alt="A 组 M08 数字大屏" />
+          <span class="slider-badge left">A 组 · M08（Tech Innovation 统一色系）</span>
+          <span class="slider-badge right">B 组 · M08b（多套默认色板撞色）</span>
+          <div class="slider-divider"><div class="slider-knob" aria-hidden="true"><svg viewBox="0 0 18 18" width="18" height="18"><path d="M6.5 5L2.5 9l4 4M11.5 5l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+        </div>
+        <div class="slider-toolbar">
+          <div class="slider-presets">
+            <button type="button" class="preset-btn" data-set-pos="100">完整看 A 组</button>
+            <button type="button" class="preset-btn" data-set-pos="50">50% 对半</button>
+            <button type="button" class="preset-btn" data-set-pos="0">完整看 B 组</button>
+            <span class="slider-pos-readout" data-pos-label>A 组占比 50%</span>
+          </div>
+          <div class="slider-links">
+            <a class="ext-link" href="../stage3-m-batch/M08-kimi/cockpit.html" target="_blank" rel="noopener">A 组离线原页 ↗</a>
+            <a class="ext-link" href="../stage3-m-batch/M08b-kimi-data-viz-renderer/cockpit.html" target="_blank" rel="noopener">B 组离线原页 ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 资产与影响机制 -->
+      <div class="meta-bar">
+        <div class="meta-box">
+          <div class="meta-box-title">A 组多出的核心文件（<code>theme-kit</code> 暗色科技规范）</div>
+          <div class="chip-wrap">
+            <span class="asset-chip">theme-kit/themes/tech-innovation.md</span>
+            <span class="asset-chip">ui-blueprint/assets/design-system.md</span>
+          </div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-box-title">模板与规范的影响机制</div>
+          <p class="mech-text">仅靠一份 20 行左右的主题规范，即彻底约束了整屏电光蓝 + 霓虹青的发光层级与 <code>100vh</code> 三栏指挥舱网格；缺少规范时，直接拼接 <code>build_infographic.py</code> 默认多色板子图会导致视觉割裂并丧失交互。</p>
+        </div>
+      </div>
+
+      <!-- 肉眼与交互对照表 -->
+      <div class="diff-grid-wrap">
+        <table class="diff-table">
+          <colgroup><col class="d-dim"/><col class="d-a"/><col class="d-b"/></colgroup>
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th class="col-a">A 组 · M08-kimi/cockpit.html（统一指挥舱）</th>
+              <th class="col-b">B 组 · M08b-kimi-data-viz-renderer/cockpit.html（静态拼盘）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="dim-cell">全局色彩一致性</td>
+              <td class="a-cell">整屏严格锁定<strong>电光蓝 <code>#0066ff</code> + 霓虹青 <code>#00ffff</code> + 深蓝黑径向渐变底</strong>，配卡片顶部青色装饰亮条（<code>.card::before</code>）与呼吸状态灯（<code>.pulse-dot</code>），6 个模块浑然一体。</td>
+              <td>外框手写深蓝底 <code>#0a1426</code>，但内部嵌套 <code>build_infographic.py</code> 多套原生色板：月度图用<strong>蓝青（<code>ocean</code>）</strong>、团队图用<strong>蓝紫+玫红（<code>vibrant</code>）</strong>、板块环图用<strong>纯紫（<code>berry</code>）</strong>，三套色系撞色；环图中心被强行缩写为 <code>96.9K Total</code>，需额外加括号补救说明。</td>
+            </tr>
+            <tr>
+              <td class="dim-cell">空间网格与交互</td>
+              <td class="a-cell">经典大屏<strong>“顶栏 + 6 KPI 条 + 左中右三栏（1.05fr : 1.55fr : 1.1fr）+ 底栏”</strong>满屏布局；右上角提供<strong>全年总览 / Q1 / Q2 / Q3 / Q4 实时切换 Tab</strong>，主图为柱折双轴，底部配季度进度高亮卡。</td>
+              <td>“4 KPI + 上二下三”两行拼贴布局，<strong>无任何交互控件</strong>；4 张 KPI 卡底部趋势文字偏小，左下团队分组柱图 X 轴标签在 1440×900 视口下显得局促。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 默认折叠：真实主题规范摘录 -->
+      <details class="excerpt-box">
+        <summary>
+          <span class="summary-left">
+            <svg class="summary-chevron" viewBox="0 0 16 16"><polyline points="6 3.5 10.5 8 6 12.5"/></svg>
+            查看真实主题规范原文摘录（<code>theme-kit/themes/tech-innovation.md</code>）
+          </span>
+          <span class="summary-badge">1 段科技暗色规范 · 点击展开举证</span>
+        </summary>
+        <div class="excerpt-content">
+          <div class="code-block">
+            <div class="code-head">
+              <span>主题配色规范 · <code>theme-kit/themes/tech-innovation.md</code></span>
+              <span class="code-lines">第 5–11 行</span>
+            </div>
+            <pre><code>## 配色方案
+- **电光蓝**: `#0066ff` — 鲜明的主强调色
+- **霓虹青**: `#00ffff` — 明亮的高亮色
+- **深灰**: `#1e1e1e` — 深色背景
+- **纯白**: `#ffffff` — 纯净的文字与对比色</code></pre>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 二-4 幻灯片 -->
+  <section id="slides" class="card compare-panel mode-side" data-panel="slides">
+    <div class="card-head">
+      <div class="card-title-group">
+        <div class="card-title-row">
+          <span class="sec-num">04 / 幻灯片</span>
+          <h2 class="card-title">设计工作室级瑞士网格舞台 vs 圆角卡片盒贴片</h2>
+          <span class="pill red">差距排序 #1 · 代差级</span>
+        </div>
+        <p class="card-sub"><code>O05-guizang-ppt-skill/slides.html</code>（即原 <code>M08/slides.html</code>）vs <code>M08b-kimi-data-viz-renderer/slides.html</code> · 首屏 1440×900 离线实拍对照</p>
+      </div>
+      <div class="view-switch" role="tablist" aria-label="幻灯片对比视图切换">
+        <button type="button" class="view-btn active" data-mode="side" role="tab" aria-selected="true">
+          <svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="5.5" height="11" rx="1.2"/><rect x="9" y="2.5" width="5.5" height="11" rx="1.2"/></svg>
+          并排大图对比
+        </button>
+        <button type="button" class="view-btn" data-mode="slider" role="tab" aria-selected="false">
+          <svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="1.2"/><line x1="8" y1="1.5" x2="8" y2="14.5"/><path d="M5.5 8H3.8M12.2 8H10.5"/></svg>
+          拖动卷帘对比
+        </button>
+      </div>
+    </div>
+
+    <div class="compare-body">
+      <!-- 并排大图 -->
+      <div class="side-by-side">
+        <div class="shot-card group-a">
+          <div class="shot-bar">
+            <span class="shot-label"><span class="shot-dot"></span>A 组 · O05 / M08（2,419 行瑞士 HTML 舞台母版 + 校验门禁）</span>
+            <a class="ext-link" href="../stage3-tier1-batch/O05-guizang-ppt-skill/slides.html" target="_blank" rel="noopener">打开离线原页 ↗</a>
+          </div>
+          <button type="button" class="shot-frame" data-lb-group="slides" data-lb-side="a">
+            <img src="./screenshots/kimi-diff/o05-slides.png" alt="A 组 O05 幻灯片首屏：满屏克莱因蓝 + ASCII 动态点阵 + 瑞士极简排版" />
+            <span class="shot-zoom-pill">点击全屏放大 · 支持 A/B 切换</span>
+          </button>
+        </div>
+        <div class="shot-card group-b">
+          <div class="shot-bar">
+            <span class="shot-label"><span class="shot-dot"></span>B 组 · M08b 官方单包（无舞台母版 / 无校验脚本）</span>
+            <a class="ext-link" href="../stage3-m-batch/M08b-kimi-data-viz-renderer/slides.html" target="_blank" rel="noopener">打开离线原页 ↗</a>
+          </div>
+          <button type="button" class="shot-frame" data-lb-group="slides" data-lb-side="b">
+            <img src="./screenshots/kimi-diff/m08b-slides.png" alt="B 组 M08b 幻灯片首屏：圆角渐变卡片盒 + 4 格指标 + 底部翻页条" />
+            <span class="shot-zoom-pill">点击全屏放大 · 支持 A/B 切换</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 拖动卷帘 -->
+      <div class="slider-wrap">
+        <div class="slider-stage" data-slider tabindex="0" role="slider" aria-label="幻灯片 A 组与 B 组卷帘对比" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <img class="slider-img img-b" src="./screenshots/kimi-diff/m08b-slides.png" alt="B 组 M08b 幻灯片" />
+          <img class="slider-img img-a" src="./screenshots/kimi-diff/o05-slides.png" alt="A 组 O05 幻灯片" />
+          <span class="slider-badge left">A 组 · O05（瑞士舞台母版 + Lint）</span>
+          <span class="slider-badge right">B 组 · M08b（圆角卡片盒）</span>
+          <div class="slider-divider"><div class="slider-knob" aria-hidden="true"><svg viewBox="0 0 18 18" width="18" height="18"><path d="M6.5 5L2.5 9l4 4M11.5 5l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+        </div>
+        <div class="slider-toolbar">
+          <div class="slider-presets">
+            <button type="button" class="preset-btn" data-set-pos="100">完整看 A 组</button>
+            <button type="button" class="preset-btn" data-set-pos="50">50% 对半</button>
+            <button type="button" class="preset-btn" data-set-pos="0">完整看 B 组</button>
+            <span class="slider-pos-readout" data-pos-label>A 组占比 50%</span>
+          </div>
+          <div class="slider-links">
+            <a class="ext-link" href="../stage3-tier1-batch/O05-guizang-ppt-skill/slides.html" target="_blank" rel="noopener">A 组离线原页 ↗</a>
+            <a class="ext-link" href="../stage3-m-batch/M08b-kimi-data-viz-renderer/slides.html" target="_blank" rel="noopener">B 组离线原页 ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 资产与影响机制 -->
+      <div class="meta-bar">
+        <div class="meta-box">
+          <div class="meta-box-title">A 组多出的工程级资产（<code>guizang-ppt-skill</code>）</div>
+          <div class="chip-wrap">
+            <span class="asset-chip">assets/template-swiss.html<b>2,419 行</b></span>
+            <span class="asset-chip">scripts/validate-swiss-deck.mjs<b>110 行</b></span>
+            <span class="asset-chip">references/layouts-swiss.md</span>
+            <span class="asset-chip">references/themes-swiss.md</span>
+            <span class="asset-chip">references/swiss-layout-lock.md</span>
+          </div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-box-title">模板与规范的影响机制</div>
+          <p class="mech-text">幻灯片是代差最大的形态：代码级 HTML 舞台母版直接提供 Carbon 2x Grid、克莱因蓝 IKB 主题、ASCII/WebGL 呼吸场、Motion One 动效与 <code>ESC</code> 缩略图索引，再由 <code>validate-swiss-deck.mjs</code> 在发版前自动拦截版式违规。</p>
+        </div>
+      </div>
+
+      <!-- 视觉与翻页体验对照表 -->
+      <div class="diff-grid-wrap">
+        <table class="diff-table">
+          <colgroup><col class="d-dim"/><col class="d-a"/><col class="d-b"/></colgroup>
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th class="col-a">A 组 · O05-guizang-ppt-skill/slides.html（即原 M08/slides.html）</th>
+              <th class="col-b">B 组 · M08b-kimi-data-viz-renderer/slides.html</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="dim-cell">视觉美学与舞台感</td>
+              <td class="a-cell">全屏 100vw×100vh 无边框出血舞台；封面采用满屏<strong>克莱因蓝 <code>#002FA7</code> + 动态 ASCII 点阵呼吸场 + 极细字重超大标题（斜体强调“9.69亿”）</strong>；10 页在 <code>accent / light / dark / grey</code> 间按节奏交替，调用 10 种无重复瑞士版式（<code>SWISS-COVER-ASCII / S06 / S03 / S07 / S08 / S20 / S04 / S18 / S11 / SWISS-CLOSING-ASCII</code>）。</td>
+              <td>深灰背景 <code>#111827</code> 中央放一个 <code>max-width: 1280px</code> 圆角白/蓝卡片盒；封面为常规蓝渐变 + 4 个半透明圆角框；8 页结构高度雷同（顶部标签 + 标题 + 左蓝条 Takeaway + 中间塞一张 <code>build_infographic.py</code> 信息图），像“分页版网页报告”。</td>
+            </tr>
+            <tr>
+              <td class="dim-cell">文字与图表协同</td>
+              <td class="a-cell">受 <code>validate-swiss-deck.mjs</code> 硬约束，SVG 仅负责几何图形，数据标签全部由 HTML 网格承载，字号清晰锐利，绝不因缩放发糊或重叠。</td>
+              <td>直接内联 <code>build_infographic.py</code> 生成的固定 viewBox SVG（内含小号 <code>&lt;text&gt;</code>），缩放后字体比例与正文脱节。</td>
+            </tr>
+            <tr>
+              <td class="dim-cell">翻页与演讲交互</td>
+              <td class="a-cell">支持<strong>平滑横向滑动转场</strong>（<code>cubic-bezier(.77,0,.175,1)</code>）、方向键/空格/Home/End、<strong>鼠标滚轮累加翻页</strong>、<strong>移动端触摸滑动</strong>、<code>ESC</code> <strong>四列缩略图全局索引视图</strong>、<code>B</code> <strong>键低功耗静默模式</strong>、URL 参数 <code>?slide=N</code> 直达及 Motion One 逐元素入场动效。</td>
+              <td>仅支持 <code>display:none / flex</code> 瞬间切换（无过渡动画），交互限于底部“上一页/下一页/圆点”按钮和基础方向键，<strong>无滚轮翻页、无缩略图总览、无入场动效</strong>。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 默认折叠：真实舞台模板与自动化校验代码摘录 -->
+      <details class="excerpt-box">
+        <summary>
+          <span class="summary-left">
+            <svg class="summary-chevron" viewBox="0 0 16 16"><polyline points="6 3.5 10.5 8 6 12.5"/></svg>
+            查看真实 HTML 舞台模板与自动化校验门禁代码摘录
+          </span>
+          <span class="summary-badge">2 段真实工程源码 · 点击展开举证</span>
+        </summary>
+        <div class="excerpt-content">
+          <div class="code-block">
+            <div class="code-head">
+              <span>摘录一（HTML 舞台、Carbon 网格 Token 与封面骨架） · <code>guizang-ppt-skill/assets/template-swiss.html</code></span>
+              <span class="code-lines">第 15–55 行 &amp; 第 1245–1266 行</span>
+            </div>
+            <pre><code>&lt;!-- CSS Design Tokens + 横向视口舞台 --&gt;
+&lt;style&gt;
+  :root{
+    --paper:#fafaf8;          /* 主底色: 高级灰白 */
+    --ink:#0a0a0a;            /* 文字主色: 近黑 */
+    --accent:#002FA7;         /* 高亮色: 克莱因蓝 IKB */
+    --sp-3:8px; --sp-5:16px; --sp-6:24px; --sp-7:32px; --sp-10:64px; /* Carbon 2x Grid */
+    --nav-safe-bottom:8vh;    /* 底部分页安全区 */
+  }
+  #deck{position:fixed;inset:0;width:10000vw;height:100vh;display:flex;flex-wrap:nowrap;
+        transition:transform .9s cubic-bezier(.77,0,.175,1);z-index:10;will-change:transform}
+  .slide{width:100vw;height:100vh;flex:0 0 100vw;padding:5.5vh 5vw 7vh 5vw;overflow:hidden}
+&lt;/style&gt;
+
+&lt;!-- 封面母版：满屏 IKB 克莱因蓝 + ASCII 动态呼吸场 + 双约束大标题 --&gt;
+&lt;section class="slide accent" data-animate="hero"&gt;
+  &lt;div class="canvas-card"&gt;
+    &lt;canvas class="ascii-bg" aria-hidden="true"&gt;&lt;/canvas&gt;
+    &lt;div class="chrome-min"&gt;
+      &lt;div class="l"&gt;[必填] Deck 标题 · Issue/Field Note 编号&lt;/div&gt;
+      &lt;div class="r"&gt;SS · 25.05.10 · 01 / NN&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div style="flex:1;padding:0;display:grid;grid-template-rows:auto 1fr auto;gap:2.6vh"&gt;
+      &lt;div data-anim="kicker" class="t-meta"&gt;[必填] 章节英文 / Section En&lt;/div&gt;
+      &lt;h1 data-anim="title" style="font-weight:200;font-size:min(11.6vw,19vh);color:#fff"&gt;
+        [必填] 中文主标题
+      &lt;/h1&gt;
+      ...
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-head">
+              <span>摘录二（自动化版式门禁校验脚本） · <code>guizang-ppt-skill/scripts/validate-swiss-deck.mjs</code></span>
+              <span class="code-lines">第 30–61 行</span>
+            </div>
+            <pre><code>slides.forEach((slide) =&gt; {
+  const layout = slide.tag.match(/\bdata-layout="([^"]+)"/)?.[1];
+  if (!layout || !allowedLayouts.has(layout)) {
+    errors.push(`Slide ${slide.idx}: data-layout="${layout}" is not registered in swiss-layout-lock.md.`);
+  }
+  const isStatement = layout === 'S03' || layout === 'S09' || layout === 'S10'
+    || layout === 'SWISS-COVER-ASCII' || layout === 'SWISS-CLOSING-ASCII';
+  const topChunk = slide.html.slice(0, 1800);
+  if (!isStatement &amp;&amp; /text-align\s*:\s*center/i.test(topChunk)) {
+    errors.push(`Slide ${slide.idx}: top title area contains text-align:center. Swiss body titles should stay left aligned.`);
+  }
+  if (/&lt;svg\b[\s\S]*?&lt;text\b/i.test(slide.html)) {
+    errors.push(`Slide ${slide.idx}: SVG contains visible &lt;text&gt;. Put labels in HTML grid/captions, keep SVG for geometry only.`);
+  }
+});</code></pre>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 三、管理层落地建议 -->
+  <section id="recommendations" class="card">
+    <div class="card-head">
+      <div class="card-title-group">
+        <div class="card-title-row">
+          <span class="sec-num">三</span>
+          <h2 class="card-title">对产品化落地的管理层建议</h2>
+          <span class="pill blue">架构与投入优先级</span>
+        </div>
+        <p class="card-sub">将实验结论转化为清晰的产品建设路径：数据确定性交给渲染内核，交付级质感交给上层母版与校验门禁。</p>
+      </div>
+    </div>
+
+    <div class="rec-grid">
+      <div class="rec-card">
+        <span class="rec-num">01 / 核心认知</span>
+        <h3 class="rec-title">“单图工具脚本”只解决数据画对，不解决交付级质感</h3>
+        <p class="rec-body"><code>M08</code> 与 <code>M08b</code> 共用完全相同的 <code>build_infographic.py</code>（0 字节差异），证明高水准分析交付物的瓶颈不在图表绘制算法，而在<strong>版面母版、视觉色板、叙事契约与质量门禁</strong>。</p>
+      </div>
+      <div class="rec-card">
+        <span class="rec-num">02 / 资产 ROI 分层</span>
+        <h3 class="rec-title">三类模板资产投入产出比清晰分层</h3>
+        <ul class="rec-list">
+          <li><strong>代码级舞台母版 + Lint 校验</strong>（如 <code>template-swiss.html</code> + <code>validate-swiss-deck.mjs</code>）：确定性最高，直接拉升至路演级，最值得优先沉淀。</li>
+          <li><strong>Markdown 印刷与叙事契约</strong>（如 <code>style_contract.md</code> + <code>structure_contract.md</code>）：零代码成本即可把卡片拼贴升级为咨询白皮书。</li>
+          <li><strong>轻量主题色板规范</strong>（如 <code>theme-kit/*.md</code>）：仅 20 行即可根治看板/大屏多图撞色，性价比极高。</li>
+        </ul>
+      </div>
+      <div class="rec-card">
+        <span class="rec-num">03 / 官方架构方向</span>
+        <h3 class="rec-title">底层确定性内核 + 上层四形态母版挂载</h3>
+        <p class="rec-body">底层保留统一、离线、确定性的可视化渲染内核；上层按<strong>图文报告 / 数据看板 / 数字大屏 / 幻灯片</strong>四形态分别挂载<strong>官方母版 + 主题 Token + 自动化验收脚本</strong>，实现“数据零幻觉”与“视觉高下限”的双重保障。</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="page-footer">
+  <div class="container footer-inner">
+    <span>数据源：<code>sales-order-details.csv</code>（1,500 笔订单 / 96,890.40 万元营收 / 38.14% 毛利率） · 所有截图由无头 Chrome 在 1440×900 离线采集</span>
+    <span>纯离线单文件 · 零外部依赖 · 双击即开</span>
+  </div>
+</footer>
+
+<!-- 全屏高清 Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title" aria-hidden="true">
+  <div class="lb-dialog">
+    <div class="lb-header">
+      <div class="lb-title-wrap">
+        <span class="pill green" id="lb-group-pill">A 组</span>
+        <span class="lb-title" id="lb-title">首屏高清对比</span>
+      </div>
+      <div class="lb-controls">
+        <div class="lb-ab-switch" role="group" aria-label="Lightbox A/B 组切换">
+          <button type="button" class="lb-ab-btn side-a" id="lb-btn-a">A 组（有规范/模板）</button>
+          <button type="button" class="lb-ab-btn side-b" id="lb-btn-b">B 组（官方单包）</button>
+        </div>
+        <a class="ext-link" id="lb-open-link" href="#" target="_blank" rel="noopener">打开离线原页 ↗</a>
+        <button type="button" class="lb-close" id="lb-close" aria-label="关闭大图预览">×</button>
+      </div>
+    </div>
+    <div class="lb-stage">
+      <img id="lb-img" src="./screenshots/kimi-diff/m08-report.png" alt="放大预览" />
+    </div>
+    <div class="lb-footer">
+      <span id="lb-caption">1440×900 离线实拍</span>
+      <span>快捷键：<span class="kbd">A</span> / <span class="kbd">B</span> 或 <span class="kbd">←</span> / <span class="kbd">→</span> 切换对照 · <span class="kbd">ESC</span> 关闭</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DATA = {
+    report: {
+      name: '图文报告',
+      a: {
+        pill: 'A 组 · M08 社区镜像',
+        title: '图文报告 · A 组（M08：印刷与叙事契约 · 咨询白皮书）',
+        src: './screenshots/kimi-diff/m08-report.png',
+        href: '../stage3-m-batch/M08-kimi/report.html',
+        caption: 'A4 纸张居中排版 · 深色视觉封面 + 白底红字标题 + 三层页眉 + 圆点目录 + 连续咨询散文'
+      },
+      b: {
+        pill: 'B 组 · M08b 官方单包',
+        title: '图文报告 · B 组（M08b：无契约 · 蓝顶 Banner 卡片流）',
+        src: './screenshots/kimi-diff/m08b-report.png',
+        href: '../stage3-m-batch/M08b-kimi-data-viz-renderer/report.html',
+        caption: '蓝色圆角渐变 Banner + 6 张 KPI 卡片 + 分节白底卡片流 + 4 套轮换色板，无封面/目录/页眉'
+      }
+    },
+    dashboard: {
+      name: '数据看板',
+      a: {
+        pill: 'A 组 · M08 社区镜像',
+        title: '数据看板 · A 组（M08：Ocean Depths 主题 + 6 KPI + 双轴与全图联动）',
+        src: './screenshots/kimi-diff/m08-dashboard.png',
+        href: '../stage3-m-batch/M08-kimi/dashboard.html',
+        caption: '深海藏蓝顶栏 + 6 维粘性筛选 + 6 张 KPI 卡 + 柱折双轴 + 点击图表反向联动筛选'
+      },
+      b: {
+        pill: 'B 组 · M08b 官方单包',
+        title: '数据看板 · B 组（M08b：默认浅灰 + Vibrant 紫粉 + 4 KPI）',
+        src: './screenshots/kimi-diff/m08b-dashboard.png',
+        href: '../stage3-m-batch/M08b-kimi-data-viz-renderer/dashboard.html',
+        caption: '浅灰白底 + 高饱和紫粉配色 + 5 维筛选 + 4 张 KPI 卡 + 下方硬贴静态流程图'
+      }
+    },
+    cockpit: {
+      name: '数字大屏',
+      a: {
+        pill: 'A 组 · M08 社区镜像',
+        title: '数字大屏 · A 组（M08：Tech Innovation 统一蓝青指挥舱 + 季度切换）',
+        src: './screenshots/kimi-diff/m08-cockpit.png',
+        href: '../stage3-m-batch/M08-kimi/cockpit.html',
+        caption: '100vw×100vh 三栏指挥舱 · 电光蓝/霓虹青统一发光层级 · 呼吸灯 + 全年/Q1–Q4 实时切换'
+      },
+      b: {
+        pill: 'B 组 · M08b 官方单包',
+        title: '数字大屏 · B 组（M08b：多套原生色板混杂 + 纯静态拼盘）',
+        src: './screenshots/kimi-diff/m08b-cockpit.png',
+        href: '../stage3-m-batch/M08b-kimi-data-viz-renderer/cockpit.html',
+        caption: '纯静态无交互 · 4 张 KPI · ocean/vibrant/berry 三套默认色板同屏撞色'
+      }
+    },
+    slides: {
+      name: '幻灯片',
+      a: {
+        pill: 'A 组 · O05 / M08',
+        title: '幻灯片 · A 组（O05：满屏克莱因蓝 + ASCII 动态点阵 + 瑞士舞台母版）',
+        src: './screenshots/kimi-diff/o05-slides.png',
+        href: '../stage3-tier1-batch/O05-guizang-ppt-skill/slides.html',
+        caption: '100vw×100vh 瑞士国际主义全屏舞台 · 10 种差异化版式 · 平滑横移 + ESC 四列缩略图总览'
+      },
+      b: {
+        pill: 'B 组 · M08b 官方单包',
+        title: '幻灯片 · B 组（M08b：圆角渐变卡片盒 + 4 格指标 + 底部翻页条）',
+        src: './screenshots/kimi-diff/m08b-slides.png',
+        href: '../stage3-m-batch/M08b-kimi-data-viz-renderer/slides.html',
+        caption: '居中圆角卡片盒 + display:none 瞬间切页 + 8 页高度雷同结构 + 内联静态 SVG'
+      }
+    }
+  };
+
+  /* 1. Side-by-Side / Slider Mode Switcher */
+  document.querySelectorAll('.compare-panel').forEach(function (panel) {
+    var btns = panel.querySelectorAll('.view-btn');
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var mode = btn.getAttribute('data-mode');
+        panel.classList.toggle('mode-side', mode === 'side');
+        panel.classList.toggle('mode-slider', mode === 'slider');
+        btns.forEach(function (b) {
+          var isActive = b === btn;
+          b.classList.toggle('active', isActive);
+          b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+      });
+    });
+  });
+
+  /* 2. Before/After Curtain Sliders */
+  document.querySelectorAll('.slider-wrap').forEach(function (wrap) {
+    var stage = wrap.querySelector('[data-slider]');
+    var readout = wrap.querySelector('[data-pos-label]');
+    var currentPos = 50;
+
+    function setPos(pct) {
+      currentPos = Math.max(0, Math.min(100, Math.round(pct * 10) / 10));
+      stage.style.setProperty('--pos', currentPos + '%');
+      stage.setAttribute('aria-valuenow', String(Math.round(currentPos)));
+      if (readout) {
+        readout.textContent = 'A 组占比 ' + Math.round(currentPos) + '%';
+      }
+    }
+
+    function updateFromClientX(clientX) {
+      var rect = stage.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      var pct = ((clientX - rect.left) / rect.width) * 100;
+      setPos(pct);
+    }
+
+    var dragging = false;
+    stage.addEventListener('pointerdown', function (e) {
+      dragging = true;
+      if (stage.setPointerCapture) {
+        try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      updateFromClientX(e.clientX);
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      updateFromClientX(e.clientX);
+    });
+    stage.addEventListener('pointerup', function () { dragging = false; });
+    stage.addEventListener('pointercancel', function () { dragging = false; });
+
+    stage.addEventListener('keydown', function (e) {
+      var step = e.shiftKey ? 10 : 5;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); setPos(currentPos - step); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); setPos(currentPos + step); }
+      else if (e.key === 'Home') { e.preventDefault(); setPos(0); }
+      else if (e.key === 'End') { e.preventDefault(); setPos(100); }
+    });
+
+    wrap.querySelectorAll('[data-set-pos]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setPos(Number(btn.getAttribute('data-set-pos')));
+      });
+    });
+
+    setPos(50);
+  });
+
+  /* 3. High-Res Lightbox with A/B One-Click Toggle */
+  var lb = document.getElementById('lightbox');
+  var lbPill = document.getElementById('lb-group-pill');
+  var lbTitle = document.getElementById('lb-title');
+  var lbImg = document.getElementById('lb-img');
+  var lbCaption = document.getElementById('lb-caption');
+  var lbOpenLink = document.getElementById('lb-open-link');
+  var lbBtnA = document.getElementById('lb-btn-a');
+  var lbBtnB = document.getElementById('lb-btn-b');
+  var lbClose = document.getElementById('lb-close');
+
+  var lbState = { group: 'report', side: 'a', lastTrigger: null };
+
+  function renderLightbox() {
+    var groupObj = DATA[lbState.group];
+    if (!groupObj) return;
+    var item = groupObj[lbState.side];
+    lbPill.textContent = item.pill;
+    lbPill.className = 'pill ' + (lbState.side === 'a' ? 'green' : 'slate');
+    lbTitle.textContent = item.title;
+    lbImg.src = item.src;
+    lbImg.alt = item.title;
+    lbCaption.textContent = item.caption;
+    lbOpenLink.href = item.href;
+    lbBtnA.classList.toggle('active', lbState.side === 'a');
+    lbBtnB.classList.toggle('active', lbState.side === 'b');
+  }
+
+  function openLightbox(group, side, trigger) {
+    lbState.group = group;
+    lbState.side = side === 'b' ? 'b' : 'a';
+    lbState.lastTrigger = trigger || null;
+    renderLightbox();
+    lb.classList.add('open');
+    lb.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    lbClose.focus();
+  }
+
+  function closeLightbox() {
+    if (!lb.classList.contains('open')) return;
+    lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (lbState.lastTrigger && typeof lbState.lastTrigger.focus === 'function') {
+      lbState.lastTrigger.focus();
+    }
+  }
+
+  document.querySelectorAll('[data-lb-group]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      openLightbox(el.getAttribute('data-lb-group'), el.getAttribute('data-lb-side'), el);
+    });
+  });
+
+  lbBtnA.addEventListener('click', function () { lbState.side = 'a'; renderLightbox(); });
+  lbBtnB.addEventListener('click', function () { lbState.side = 'b'; renderLightbox(); });
+  lbClose.addEventListener('click', closeLightbox);
+  lb.addEventListener('click', function (e) {
+    if (e.target === lb) closeLightbox();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeLightbox(); }
+    else if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') { e.preventDefault(); lbState.side = 'a'; renderLightbox(); }
+    else if (e.key === 'b' || e.key === 'B' || e.key === 'ArrowRight') { e.preventDefault(); lbState.side = 'b'; renderLightbox(); }
+  });
+
+  /* 4. Sticky Nav Active Highlight on Scroll */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.sticky-nav .nav-link'));
+  var sections = navLinks.map(function (a) {
+    var id = (a.getAttribute('href') || '').replace(/^#/, '');
+    return { link: a, el: document.getElementById(id) };
+  }).filter(function (item) { return !!item.el; });
+
+  function updateActiveNav() {
+    var scrollY = window.scrollY + 140;
+    var active = sections[0];
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].el.offsetTop <= scrollY) {
+        active = sections[i];
+      }
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+      active = sections[sections.length - 1];
+    }
+    sections.forEach(function (s) {
+      s.link.classList.toggle('active', s === active);
+    });
+  }
+  window.addEventListener('scroll', updateActiveNav, { passive: true });
+  updateActiveNav();
+})();
+</script>
+</body>
+</html>

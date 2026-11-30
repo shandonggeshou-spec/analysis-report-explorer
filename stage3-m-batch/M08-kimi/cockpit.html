@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2025年度销售经营管理驾驶舱 · Tech Innovation</title>
+<style>
+  /* Theme tokens from Kimi theme-kit/themes/tech-innovation.md (#0066ff, #00ffff, #1e1e1e, #ffffff) */
+  :root {
+    --bg-deep: #0b1120;
+    --bg-panel: #131c31;
+    --bg-card: #1a2640;
+    --border: rgba(0, 255, 255, 0.16);
+    --border-hi: rgba(0, 102, 255, 0.55);
+    --electric: #0066ff;
+    --cyan: #00ffff;
+    --teal: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --white: #ffffff;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: radial-gradient(circle at 50% 0%, #162344 0%, #0b1120 65%);
+    color: var(--white);
+    font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow: hidden;
+  }
+  .cockpit {
+    height: 100vh;
+    width: 100vw;
+    display: grid;
+    grid-template-rows: 58px 86px 1fr 28px;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+  /* Top Command Header */
+  .cmd-header {
+    background: linear-gradient(90deg, rgba(0,102,255,0.22) 0%, rgba(19,28,49,0.92) 50%, rgba(0,255,255,0.14) 100%);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cmd-left { display: flex; align-items: center; gap: 12px; }
+  .pulse-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+  }
+  .cmd-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    background: linear-gradient(90deg, #ffffff 0%, #a5f3fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .cmd-sub { font-size: 11.5px; color: var(--muted); letter-spacing: 0.08em; }
+  .q-tabs { display: flex; gap: 6px; }
+  .q-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 5px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .q-btn.active, .q-btn:hover {
+    background: var(--electric);
+    border-color: var(--cyan);
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(0,102,255,0.45);
+  }
+
+  /* KPI Strip */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+  }
+  .kpi-box {
+    background: linear-gradient(180deg, rgba(26,38,64,0.92) 0%, rgba(19,28,49,0.95) 100%);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--electric);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .kpi-box.cyan { border-top-color: var(--cyan); }
+  .kpi-top { display: flex; justify-content: space-between; align-items: center; }
+  .kpi-name { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .kpi-ico { color: var(--cyan); opacity: 0.85; }
+  .kpi-num {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+  }
+  .kpi-box.cyan .kpi-num { color: var(--cyan); }
+  .kpi-foot { font-size: 11px; color: var(--muted); }
+  .kpi-foot b { color: #67e8f9; }
+
+  /* Main 3-column Body */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.55fr 1.1fr;
+    gap: 10px;
+    min-height: 0;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+  .card {
+    background: rgba(19, 28, 49, 0.88);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    position: relative;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 12px; width: 36px; height: 2px;
+    background: var(--cyan);
+  }
+  .card-hd {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+  }
+  .card-title { font-size: 13.5px; font-weight: 700; color: #f8fafc; letter-spacing: 0.03em; }
+  .card-tag { font-size: 11px; color: var(--cyan); background: rgba(0,255,255,0.1); padding: 2px 8px; border-radius: 4px; }
+  .card-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+
+  /* Rank list */
+  .rank-list { display: flex; flex-direction: column; gap: 6px; }
+  .rank-row {
+    display: grid;
+    grid-template-columns: 20px 84px 1fr 78px 50px;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .rk-idx {
+    width: 18px; height: 18px; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10.5px; font-weight: 800;
+    background: rgba(255,255,255,0.08); color: var(--muted);
+  }
+  .rk-idx.top { background: var(--electric); color: #ffffff; }
+  .rk-name { color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  .rk-track { height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+  .rk-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--electric), var(--cyan)); }
+  .rk-val { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: #ffffff; }
+  .rk-gm { text-align: right; font-size: 11px; font-weight: 700; color: #34d399; }
+
+  /* Quarter progress cards */
+  .q-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .q-card {
+    background: rgba(26,38,64,0.75);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .q-card.hi { border-color: var(--cyan); background: rgba(0,102,255,0.18); }
+  .q-lbl { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+  .q-val { font-size: 16px; font-weight: 800; margin: 3px 0; color: #ffffff; font-variant-numeric: tabular-nums; }
+  .q-bar { height: 5px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
+  .q-bar-fill { height: 100%; background: linear-gradient(90deg, var(--electric), var(--cyan)); }
+
+  /* Segment dual rows */
+  .seg-list { display: flex; flex-direction: column; gap: 7px; }
+  .seg-row { display: flex; flex-direction: column; gap: 3px; }
+  .seg-meta { display: flex; justify-content: space-between; font-size: 11.5px; }
+  .seg-meta .nm { font-weight: 700; color: #f1f5f9; }
+  .seg-meta .dt { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .seg-meta .dt b { color: var(--cyan); }
+  .seg-bars { display: grid; grid-template-columns: 1fr; gap: 2px; }
+  .seg-track { height: 6px; background: rgba(255,255,255,0.07); border-radius: 3px; overflow: hidden; }
+  .seg-r { height: 100%; background: var(--electric); border-radius: 3px; }
+  .seg-g { height: 100%; background: var(--cyan); border-radius: 3px; }
+
+  /* Footer bar */
+  .cmd-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 8px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  @media (max-width: 1180px) {
+    html, body { overflow: auto; }
+    .cockpit { height: auto; grid-template-rows: auto auto auto auto; }
+    .kpi-strip { grid-template-columns: repeat(3, 1fr); }
+    .main-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="cockpit">
+  <!-- Header -->
+  <header class="cmd-header">
+    <div class="cmd-left">
+      <span class="pulse-dot"></span>
+      <div>
+        <div class="cmd-title">2025年度销售经营管理驾驶舱</div>
+        <div class="cmd-sub">ANNUAL SALES COMMAND CENTER · 全量 1,500 笔订单实时总览</div>
+      </div>
+    </div>
+    <div class="q-tabs" role="tablist" aria-label="季度切换">
+      <button class="q-btn active" data-q="ALL" type="button">全年总览</button>
+      <button class="q-btn" data-q="Q1" type="button">Q1</button>
+      <button class="q-btn" data-q="Q2" type="button">Q2</button>
+      <button class="q-btn" data-q="Q3" type="button">Q3</button>
+      <button class="q-btn" data-q="Q4" type="button">Q4</button>
+    </div>
+  </header>
+
+  <!-- KPI Strip -->
+  <section class="kpi-strip">
+    <div class="kpi-box">
+      <div class="kpi-top"><span class="kpi-name">营业总收入</span><span class="kpi-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg></span></div>
+      <div class="kpi-num" id="cRev">--</div>
+      <div class="kpi-foot" id="cRevSub">全年目标口径</div>
+    </div>
+    <div class="kpi-box cyan">
+      <div class="kpi-top"><span class="kpi-name">毛利总额</span><span class="kpi-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6z"/></svg></span></div>
+      <div class="kpi-num" id="cGp">--</div>
+      <div class="kpi-foot" id="cGpSub">高质量盈利贡献</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-top"><span class="kpi-name">综合毛利率</span><span class="kpi-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7.5 11C9.43 11 11 9.43 11 7.5S9.43 4 7.5 4 4 5.57 4 7.5 5.57 11 7.5 11zm0-5C8.33 6 9 6.67 9 7.5S8.33 9 7.5 9 6 8.33 6 7.5 6.67 6 7.5 6zM4.81 20L20 4.81 18.19 3 3 18.19 4.81 20zM16.5 13c-1.93 0-3.5 1.57-3.5 3.5s1.57 3.5 3.5 3.5 3.5-1.57 3.5-3.5-1.57-3.5-3.5-3.5zm0 5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></span></div>
+      <div class="kpi-num" id="cGm">--</div>
+      <div class="kpi-foot">软件 <b>65.8%</b> · 服务 <b>55.0%</b></div>
+    </div>
+    <div class="kpi-box cyan">
+      <div class="kpi-top"><span class="kpi-name">成交订单量</span><span class="kpi-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg></span></div>
+      <div class="kpi-num" id="cCnt">--</div>
+      <div class="kpi-foot" id="cCustSub">活跃客户 -- 家</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-top"><span class="kpi-name">平均客单价</span><span class="kpi-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.5"/></svg></span></div>
+      <div class="kpi-num" id="cAov">--</div>
+      <div class="kpi-foot">产线均单 <b>476.8万</b></div>
+    </div>
+    <div class="kpi-box cyan">
+      <div class="kpi-top"><span class="kpi-name">平均折扣率</span><span class="kpi-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></span></div>
+      <div class="kpi-num" id="cDisc">--</div>
+      <div class="kpi-foot">华东最优 <b>5.92%</b></div>
+    </div>
+  </section>
+
+  <!-- 3-Column Command Body -->
+  <section class="main-grid">
+    <!-- Left Column: Region + Team Rankings -->
+    <div class="col">
+      <div class="card" style="flex: 0.9;">
+        <div class="card-hd">
+          <div class="card-title">五大区域业绩排行</div>
+          <div class="card-tag">华东占 61.9%</div>
+        </div>
+        <div class="card-body">
+          <div class="rank-list" id="regionRank"></div>
+        </div>
+      </div>
+      <div class="card" style="flex: 1.1;">
+        <div class="card-hd">
+          <div class="card-title">七大销售团队排行</div>
+          <div class="card-tag">KA团队 39.0%</div>
+        </div>
+        <div class="card-body">
+          <div class="rank-list" id="teamRank"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Column: Monthly Dual-Axis Trend + Quarterly Achievement -->
+    <div class="col">
+      <div class="card" style="flex: 1.45;">
+        <div class="card-hd">
+          <div class="card-title">月度营收与综合毛利率走势</div>
+          <div class="card-tag">蓝柱: 销售额(万) · 青线: 毛利率(%)</div>
+        </div>
+        <div class="card-body" id="monthlyChartWrap"></div>
+      </div>
+      <div class="card" style="flex: 0.55;">
+        <div class="card-hd">
+          <div class="card-title">季度经营节奏总览</div>
+          <div class="card-tag">Q4 较 Q1 +75.8%</div>
+        </div>
+        <div class="card-body">
+          <div class="q-grid" id="quarterGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Segment Structure + Customer/Industry Monitor -->
+    <div class="col">
+      <div class="card" style="flex: 1.25;">
+        <div class="card-hd">
+          <div class="card-title">业务板块结构（营收 vs 毛利）</div>
+          <div class="card-tag">软服传感30%收→43%利</div>
+        </div>
+        <div class="card-body">
+          <div class="seg-list" id="segmentList"></div>
+        </div>
+      </div>
+      <div class="card" style="flex: 0.75;">
+        <div class="card-hd">
+          <div class="card-title">客户等级与重点行业监控</div>
+          <div class="card-tag">Top4行业占84.5%</div>
+        </div>
+        <div class="card-body" id="gradeIndustryWrap"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="cmd-footer">
+    <div>数据来源：2025年销售订单明细（sales-order-details.csv · N=1,500）</div>
+    <div>基于 Kimi Skills (`data-viz-gen` 图标/可视化规范 + `theme-kit` Tech Innovation 深色主题) 构建 · 离线单文件</div>
+  </footer>
+</div>
+
+<script>
+const DATA = {"ALL": {"rev": 96890.4, "gp": 36952.1, "gm": 38.14, "cnt": 1500, "cust": 220, "aov": 64.59, "disc": 6.03, "regions": [{"name": "华东", "rev": 59972.4, "gp": 22547.3, "cnt": 909, "gm": 37.6}, {"name": "华南", "rev": 14205.6, "gp": 5344.5, "cnt": 201, "gm": 37.62}, {"name": "华北", "rev": 10356.0, "gp": 4204.0, "cnt": 196, "gm": 40.59}, {"name": "华中", "rev": 8090.6, "gp": 3029.8, "cnt": 106, "gm": 37.45}, {"name": "西南", "rev": 4265.8, "gp": 1826.5, "cnt": 88, "gm": 42.82}], "teams": [{"name": "大客户KA团队", "rev": 37755.2, "gp": 14310.3, "cnt": 575, "gm": 37.9}, {"name": "华南大区", "rev": 14205.6, "gp": 5344.5, "cnt": 201, "gm": 37.62}, {"name": "华东一队", "rev": 11436.5, "gp": 4263.3, "cnt": 174, "gm": 37.28}, {"name": "华东二队", "rev": 10780.7, "gp": 3973.7, "cnt": 160, "gm": 36.86}, {"name": "华北大区", "rev": 10356.0, "gp": 4204.0, "cnt": 196, "gm": 40.59}, {"name": "华中大区", "rev": 8090.6, "gp": 3029.8, "cnt": 106, "gm": 37.45}, {"name": "西南大区", "rev": 4265.8, "gp": 1826.5, "cnt": 88, "gm": 42.82}], "segments": [{"name": "工业机器人", "rev": 28202.9, "gp": 9623.1, "cnt": 216, "gm": 34.12}, {"name": "数控机床", "rev": 26258.6, "gp": 7755.3, "cnt": 146, "gm": 29.53}, {"name": "自动化产线", "rev": 13349.2, "gp": 3558.5, "cnt": 28, "gm": 26.66}, {"name": "智能传感器", "rev": 11519.4, "gp": 5393.3, "cnt": 464, "gm": 46.82}, {"name": "工业软件", "rev": 8901.4, "gp": 5858.4, "cnt": 216, "gm": 65.81}, {"name": "售后服务", "rev": 8658.9, "gp": 4763.5, "cnt": 430, "gm": 55.01}], "grades": [{"name": "B", "rev": 50473.6, "gp": 18894.0, "cnt": 704, "gm": 37.43}, {"name": "A", "rev": 27584.8, "gp": 10714.6, "cnt": 311, "gm": 38.84}, {"name": "C", "rev": 18832.0, "gp": 7343.5, "cnt": 485, "gm": 38.99}], "industries": [{"name": "汽车及零部件", "rev": 25430.3, "gp": 9887.9, "cnt": 339, "gm": 38.88}, {"name": "新能源", "rev": 21095.9, "gp": 7850.7, "cnt": 230, "gm": 37.21}, {"name": "3C电子", "rev": 18048.2, "gp": 6969.5, "cnt": 296, "gm": 38.62}, {"name": "通用机械", "rev": 17289.6, "gp": 6365.5, "cnt": 271, "gm": 36.82}, {"name": "家电", "rev": 6207.0, "gp": 2399.0, "cnt": 153, "gm": 38.65}], "months": [{"m": 1, "rev": 5026.8, "gp": 1954.0, "cnt": 94, "gm": 38.87}, {"m": 2, "rev": 4891.9, "gp": 1842.6, "cnt": 74, "gm": 37.67}, {"m": 3, "rev": 7339.9, "gp": 2931.5, "cnt": 125, "gm": 39.94}, {"m": 4, "rev": 7598.9, "gp": 2901.0, "cnt": 121, "gm": 38.18}, {"m": 5, "rev": 9594.3, "gp": 3696.2, "cnt": 146, "gm": 38.52}, {"m": 6, "rev": 8038.3, "gp": 3231.5, "cnt": 139, "gm": 40.2}, {"m": 7, "rev": 10044.9, "gp": 3590.0, "cnt": 126, "gm": 35.74}, {"m": 8, "rev": 5781.1, "gp": 2215.5, "cnt": 111, "gm": 38.32}, {"m": 9, "rev": 8237.2, "gp": 3049.9, "cnt": 131, "gm": 37.03}, {"m": 10, "rev": 9125.5, "gp": 3514.8, "cnt": 145, "gm": 38.52}, {"m": 11, "rev": 9770.0, "gp": 3636.2, "cnt": 134, "gm": 37.22}, {"m": 12, "rev": 11441.6, "gp": 4388.9, "cnt": 154, "gm": 38.36}], "quarters": [{"q": "Q1", "rev": 17258.6, "gp": 6728.1, "gm": 38.98}, {"q": "Q2", "rev": 25231.5, "gp": 9828.7, "gm": 38.95}, {"q": "Q3", "rev": 24063.2, "gp": 8855.4, "gm": 36.8}, {"q": "Q4", "rev": 30337.1, "gp": 11539.9, "gm": 38.04}]}, "Q1": {"rev": 17258.6, "gp": 6728.1, "gm": 38.98, "cnt": 293, "cust": 156, "aov": 58.9, "disc": 5.96, "regions": [{"name": "华东", "rev": 8572.0, "gp": 3443.7, "cnt": 167, "gm": 40.17}, {"name": "华南", "rev": 3483.9, "gp": 1343.1, "cnt": 45, "gm": 38.55}, {"name": "华北", "rev": 2184.6, "gp": 814.4, "cnt": 40, "gm": 37.28}, {"name": "华中", "rev": 2151.1, "gp": 762.8, "cnt": 22, "gm": 35.46}, {"name": "西南", "rev": 867.0, "gp": 364.1, "cnt": 19, "gm": 42.0}], "teams": [{"name": "大客户KA团队", "rev": 5430.2, "gp": 2170.2, "cnt": 104, "gm": 39.97}, {"name": "华南大区", "rev": 3483.9, "gp": 1343.1, "cnt": 45, "gm": 38.55}, {"name": "华北大区", "rev": 2184.6, "gp": 814.4, "cnt": 40, "gm": 37.28}, {"name": "华中大区", "rev": 2151.1, "gp": 762.8, "cnt": 22, "gm": 35.46}, {"name": "华东一队", "rev": 2068.3, "gp": 771.6, "cnt": 33, "gm": 37.31}, {"name": "华东二队", "rev": 1073.5, "gp": 501.9, "cnt": 30, "gm": 46.75}, {"name": "西南大区", "rev": 867.0, "gp": 364.1, "cnt": 19, "gm": 42.0}], "segments": [{"name": "工业机器人", "rev": 5370.9, "gp": 1862.8, "cnt": 40, "gm": 34.68}, {"name": "数控机床", "rev": 4247.7, "gp": 1261.2, "cnt": 26, "gm": 29.69}, {"name": "智能传感器", "rev": 2534.4, "gp": 1180.2, "cnt": 102, "gm": 46.57}, {"name": "自动化产线", "rev": 2003.6, "gp": 569.6, "cnt": 5, "gm": 28.43}, {"name": "售后服务", "rev": 1715.9, "gp": 948.0, "cnt": 83, "gm": 55.25}, {"name": "工业软件", "rev": 1386.1, "gp": 906.3, "cnt": 37, "gm": 65.38}], "grades": [{"name": "B", "rev": 8215.0, "gp": 3156.1, "cnt": 126, "gm": 38.42}, {"name": "A", "rev": 4875.8, "gp": 1995.6, "cnt": 69, "gm": 40.93}, {"name": "C", "rev": 4167.8, "gp": 1576.4, "cnt": 98, "gm": 37.82}], "industries": [{"name": "新能源", "rev": 3724.7, "gp": 1453.3, "cnt": 40, "gm": 39.02}, {"name": "3C电子", "rev": 3719.0, "gp": 1412.3, "cnt": 61, "gm": 37.98}, {"name": "汽车及零部件", "rev": 3715.3, "gp": 1418.7, "cnt": 56, "gm": 38.19}, {"name": "通用机械", "rev": 3303.3, "gp": 1296.4, "cnt": 58, "gm": 39.25}, {"name": "家电", "rev": 1221.7, "gp": 502.8, "cnt": 35, "gm": 41.16}], "months": [{"m": 1, "rev": 5026.8, "gp": 1954.0, "cnt": 94, "gm": 38.87}, {"m": 2, "rev": 4891.9, "gp": 1842.6, "cnt": 74, "gm": 37.67}, {"m": 3, "rev": 7339.9, "gp": 2931.5, "cnt": 125, "gm": 39.94}, {"m": 4, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 5, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 6, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 7, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 8, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 9, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 10, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 11, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 12, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}], "quarters": [{"q": "Q1", "rev": 17258.6, "gp": 6728.1, "gm": 38.98}, {"q": "Q2", "rev": 0, "gp": 0, "gm": 0}, {"q": "Q3", "rev": 0, "gp": 0, "gm": 0}, {"q": "Q4", "rev": 0, "gp": 0, "gm": 0}]}, "Q2": {"rev": 25231.5, "gp": 9828.7, "gm": 38.95, "cnt": 406, "cust": 184, "aov": 62.15, "disc": 6.19, "regions": [{"name": "华东", "rev": 16762.5, "gp": 6300.6, "cnt": 249, "gm": 37.59}, {"name": "华南", "rev": 2958.2, "gp": 1159.2, "cnt": 51, "gm": 39.19}, {"name": "华北", "rev": 2287.3, "gp": 1017.1, "cnt": 54, "gm": 44.47}, {"name": "华中", "rev": 1886.4, "gp": 794.7, "cnt": 30, "gm": 42.13}, {"name": "西南", "rev": 1337.1, "gp": 557.1, "cnt": 22, "gm": 41.66}], "teams": [{"name": "大客户KA团队", "rev": 10379.0, "gp": 3948.9, "cnt": 164, "gm": 38.05}, {"name": "华东一队", "rev": 3695.7, "gp": 1393.6, "cnt": 48, "gm": 37.71}, {"name": "华南大区", "rev": 2958.2, "gp": 1159.2, "cnt": 51, "gm": 39.19}, {"name": "华东二队", "rev": 2687.8, "gp": 958.1, "cnt": 37, "gm": 35.65}, {"name": "华北大区", "rev": 2287.3, "gp": 1017.1, "cnt": 54, "gm": 44.47}, {"name": "华中大区", "rev": 1886.4, "gp": 794.7, "cnt": 30, "gm": 42.13}, {"name": "西南大区", "rev": 1337.1, "gp": 557.1, "cnt": 22, "gm": 41.66}], "segments": [{"name": "工业机器人", "rev": 7901.9, "gp": 2668.9, "cnt": 61, "gm": 33.78}, {"name": "数控机床", "rev": 5389.8, "gp": 1587.1, "cnt": 29, "gm": 29.45}, {"name": "自动化产线", "rev": 3427.5, "gp": 872.1, "cnt": 8, "gm": 25.44}, {"name": "智能传感器", "rev": 3329.8, "gp": 1569.5, "cnt": 129, "gm": 47.13}, {"name": "工业软件", "rev": 2740.1, "gp": 1796.4, "cnt": 63, "gm": 65.56}, {"name": "售后服务", "rev": 2442.4, "gp": 1334.7, "cnt": 116, "gm": 54.65}], "grades": [{"name": "B", "rev": 13504.3, "gp": 5088.8, "cnt": 192, "gm": 37.68}, {"name": "A", "rev": 7604.6, "gp": 3110.4, "cnt": 98, "gm": 40.9}, {"name": "C", "rev": 4122.6, "gp": 1629.5, "cnt": 116, "gm": 39.53}], "industries": [{"name": "汽车及零部件", "rev": 6382.6, "gp": 2699.3, "cnt": 99, "gm": 42.29}, {"name": "3C电子", "rev": 5280.5, "gp": 2044.1, "cnt": 82, "gm": 38.71}, {"name": "新能源", "rev": 4724.9, "gp": 1872.5, "cnt": 69, "gm": 39.63}, {"name": "通用机械", "rev": 4719.9, "gp": 1667.9, "cnt": 63, "gm": 35.34}, {"name": "家电", "rev": 1708.8, "gp": 609.2, "cnt": 36, "gm": 35.65}], "months": [{"m": 1, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 2, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 3, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 4, "rev": 7598.9, "gp": 2901.0, "cnt": 121, "gm": 38.18}, {"m": 5, "rev": 9594.3, "gp": 3696.2, "cnt": 146, "gm": 38.52}, {"m": 6, "rev": 8038.3, "gp": 3231.5, "cnt": 139, "gm": 40.2}, {"m": 7, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 8, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 9, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 10, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 11, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 12, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}], "quarters": [{"q": "Q1", "rev": 0, "gp": 0, "gm": 0}, {"q": "Q2", "rev": 25231.5, "gp": 9828.7, "gm": 38.95}, {"q": "Q3", "rev": 0, "gp": 0, "gm": 0}, {"q": "Q4", "rev": 0, "gp": 0, "gm": 0}]}, "Q3": {"rev": 24063.2, "gp": 8855.4, "gm": 36.8, "cnt": 368, "cust": 175, "aov": 65.39, "disc": 5.92, "regions": [{"name": "华东", "rev": 14084.8, "gp": 5216.0, "cnt": 222, "gm": 37.03}, {"name": "华南", "rev": 3538.4, "gp": 1171.0, "cnt": 45, "gm": 33.09}, {"name": "华北", "rev": 2714.9, "gp": 1063.0, "cnt": 45, "gm": 39.15}, {"name": "华中", "rev": 2268.8, "gp": 817.7, "cnt": 29, "gm": 36.04}, {"name": "西南", "rev": 1456.3, "gp": 587.7, "cnt": 27, "gm": 40.36}], "teams": [{"name": "大客户KA团队", "rev": 8408.6, "gp": 3169.0, "cnt": 135, "gm": 37.69}, {"name": "华南大区", "rev": 3538.4, "gp": 1171.0, "cnt": 45, "gm": 33.09}, {"name": "华东二队", "rev": 2857.4, "gp": 963.9, "cnt": 37, "gm": 33.73}, {"name": "华东一队", "rev": 2818.8, "gp": 1083.1, "cnt": 50, "gm": 38.42}, {"name": "华北大区", "rev": 2714.9, "gp": 1063.0, "cnt": 45, "gm": 39.15}, {"name": "华中大区", "rev": 2268.8, "gp": 817.7, "cnt": 29, "gm": 36.04}, {"name": "西南大区", "rev": 1456.3, "gp": 587.7, "cnt": 27, "gm": 40.36}], "segments": [{"name": "工业机器人", "rev": 7027.8, "gp": 2372.9, "cnt": 54, "gm": 33.76}, {"name": "数控机床", "rev": 6784.0, "gp": 1983.4, "cnt": 42, "gm": 29.24}, {"name": "自动化产线", "rev": 3904.8, "gp": 995.0, "cnt": 7, "gm": 25.48}, {"name": "智能传感器", "rev": 2550.3, "gp": 1203.4, "cnt": 112, "gm": 47.19}, {"name": "工业软件", "rev": 1916.1, "gp": 1258.4, "cnt": 52, "gm": 65.68}, {"name": "售后服务", "rev": 1880.2, "gp": 1042.3, "cnt": 101, "gm": 55.44}], "grades": [{"name": "B", "rev": 13718.3, "gp": 4891.7, "cnt": 185, "gm": 35.66}, {"name": "A", "rev": 5834.6, "gp": 2190.7, "cnt": 58, "gm": 37.55}, {"name": "C", "rev": 4510.3, "gp": 1773.0, "cnt": 125, "gm": 39.31}], "industries": [{"name": "汽车及零部件", "rev": 7435.7, "gp": 2606.2, "cnt": 89, "gm": 35.05}, {"name": "新能源", "rev": 6293.4, "gp": 2177.5, "cnt": 59, "gm": 34.6}, {"name": "3C电子", "rev": 3451.2, "gp": 1330.9, "cnt": 60, "gm": 38.56}, {"name": "通用机械", "rev": 3155.1, "gp": 1223.7, "cnt": 64, "gm": 38.78}, {"name": "食品饮料", "rev": 1630.2, "gp": 643.8, "cnt": 37, "gm": 39.49}], "months": [{"m": 1, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 2, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 3, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 4, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 5, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 6, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 7, "rev": 10044.9, "gp": 3590.0, "cnt": 126, "gm": 35.74}, {"m": 8, "rev": 5781.1, "gp": 2215.5, "cnt": 111, "gm": 38.32}, {"m": 9, "rev": 8237.2, "gp": 3049.9, "cnt": 131, "gm": 37.03}, {"m": 10, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 11, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 12, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}], "quarters": [{"q": "Q1", "rev": 0, "gp": 0, "gm": 0}, {"q": "Q2", "rev": 0, "gp": 0, "gm": 0}, {"q": "Q3", "rev": 24063.2, "gp": 8855.4, "gm": 36.8}, {"q": "Q4", "rev": 0, "gp": 0, "gm": 0}]}, "Q4": {"rev": 30337.1, "gp": 11539.9, "gm": 38.04, "cnt": 433, "cust": 184, "aov": 70.06, "disc": 6.04, "regions": [{"name": "华东", "rev": 20553.1, "gp": 7587.0, "cnt": 271, "gm": 36.91}, {"name": "华南", "rev": 4225.1, "gp": 1671.2, "cnt": 60, "gm": 39.55}, {"name": "华北", "rev": 3169.2, "gp": 1309.5, "cnt": 57, "gm": 41.32}, {"name": "华中", "rev": 1784.3, "gp": 654.6, "cnt": 25, "gm": 36.69}, {"name": "西南", "rev": 605.4, "gp": 317.6, "cnt": 20, "gm": 52.46}], "teams": [{"name": "大客户KA团队", "rev": 13537.4, "gp": 5022.2, "cnt": 172, "gm": 37.1}, {"name": "华南大区", "rev": 4225.1, "gp": 1671.2, "cnt": 60, "gm": 39.55}, {"name": "华东二队", "rev": 4162.0, "gp": 1549.8, "cnt": 56, "gm": 37.24}, {"name": "华北大区", "rev": 3169.2, "gp": 1309.5, "cnt": 57, "gm": 41.32}, {"name": "华东一队", "rev": 2853.7, "gp": 1015.0, "cnt": 43, "gm": 35.57}, {"name": "华中大区", "rev": 1784.3, "gp": 654.6, "cnt": 25, "gm": 36.69}, {"name": "西南大区", "rev": 605.4, "gp": 317.6, "cnt": 20, "gm": 52.46}], "segments": [{"name": "数控机床", "rev": 9837.1, "gp": 2923.6, "cnt": 49, "gm": 29.72}, {"name": "工业机器人", "rev": 7902.3, "gp": 2718.5, "cnt": 61, "gm": 34.4}, {"name": "自动化产线", "rev": 4013.3, "gp": 1121.8, "cnt": 8, "gm": 27.95}, {"name": "智能传感器", "rev": 3104.9, "gp": 1440.2, "cnt": 121, "gm": 46.38}, {"name": "工业软件", "rev": 2859.1, "gp": 1897.3, "cnt": 64, "gm": 66.36}, {"name": "售后服务", "rev": 2620.4, "gp": 1438.5, "cnt": 130, "gm": 54.9}], "grades": [{"name": "B", "rev": 15036.0, "gp": 5757.4, "cnt": 201, "gm": 38.29}, {"name": "A", "rev": 9269.8, "gp": 3417.9, "cnt": 86, "gm": 36.87}, {"name": "C", "rev": 6031.3, "gp": 2364.6, "cnt": 146, "gm": 39.21}], "industries": [{"name": "汽车及零部件", "rev": 7896.7, "gp": 3163.7, "cnt": 95, "gm": 40.06}, {"name": "新能源", "rev": 6352.9, "gp": 2347.4, "cnt": 62, "gm": 36.95}, {"name": "通用机械", "rev": 6111.3, "gp": 2177.5, "cnt": 86, "gm": 35.63}, {"name": "3C电子", "rev": 5597.5, "gp": 2182.2, "cnt": 93, "gm": 38.99}, {"name": "家电", "rev": 2060.4, "gp": 774.2, "cnt": 42, "gm": 37.58}], "months": [{"m": 1, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 2, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 3, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 4, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 5, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 6, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 7, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 8, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 9, "rev": 0, "gp": 0, "cnt": 0, "gm": 0}, {"m": 10, "rev": 9125.5, "gp": 3514.8, "cnt": 145, "gm": 38.52}, {"m": 11, "rev": 9770.0, "gp": 3636.2, "cnt": 134, "gm": 37.22}, {"m": 12, "rev": 11441.6, "gp": 4388.9, "cnt": 154, "gm": 38.36}], "quarters": [{"q": "Q1", "rev": 0, "gp": 0, "gm": 0}, {"q": "Q2", "rev": 0, "gp": 0, "gm": 0}, {"q": "Q3", "rev": 0, "gp": 0, "gm": 0}, {"q": "Q4", "rev": 30337.1, "gp": 11539.9, "gm": 38.04}]}};
+const fmt = (n, d=1) => n.toLocaleString("zh-CN", {minimumFractionDigits:d, maximumFractionDigits:d});
+
+function render(qKey) {
+  const d = DATA[qKey];
+  document.getElementById("cRev").textContent = "¥" + fmt(d.rev, 1) + "万";
+  document.getElementById("cRevSub").innerHTML = qKey==="ALL" ? "折合 <b>9.69亿元</b>" : `占全年 <b>${(d.rev/DATA.ALL.rev*100).toFixed(1)}%</b>`;
+  document.getElementById("cGp").textContent = "¥" + fmt(d.gp, 1) + "万";
+  document.getElementById("cGpSub").innerHTML = qKey==="ALL" ? "折合 <b>3.70亿元</b>" : `占全年毛利 <b>${(d.gp/DATA.ALL.gp*100).toFixed(1)}%</b>`;
+  document.getElementById("cGm").textContent = d.gm.toFixed(2) + "%";
+  document.getElementById("cCnt").textContent = d.cnt.toLocaleString() + " 笔";
+  document.getElementById("cCustSub").innerHTML = `覆盖活跃客户 <b>${d.cust}</b> 家`;
+  document.getElementById("cAov").textContent = "¥" + fmt(d.aov, 1) + "万";
+  document.getElementById("cDisc").textContent = d.disc.toFixed(2) + "%";
+
+  // Region Rank
+  const maxReg = Math.max(1, ...d.regions.map(x => x.rev));
+  document.getElementById("regionRank").innerHTML = d.regions.map((x, i) => `
+    <div class="rank-row">
+      <span class="rk-idx ${i<2?'top':''}">${i+1}</span>
+      <span class="rk-name">${x.name}大区</span>
+      <div class="rk-track"><div class="rk-fill" style="width:${(x.rev/maxReg*100).toFixed(1)}%"></div></div>
+      <span class="rk-val">${fmt(x.rev,0)}万</span>
+      <span class="rk-gm">${x.gm.toFixed(1)}%</span>
+    </div>`).join("");
+
+  // Team Rank
+  const maxTeam = Math.max(1, ...d.teams.map(x => x.rev));
+  document.getElementById("teamRank").innerHTML = d.teams.map((x, i) => `
+    <div class="rank-row">
+      <span class="rk-idx ${i<3?'top':''}">${i+1}</span>
+      <span class="rk-name">${x.name}</span>
+      <div class="rk-track"><div class="rk-fill" style="width:${(x.rev/maxTeam*100).toFixed(1)}%"></div></div>
+      <span class="rk-val">${fmt(x.rev,0)}万</span>
+      <span class="rk-gm">${x.gm.toFixed(1)}%</span>
+    </div>`).join("");
+
+  // Monthly SVG
+  const ms = d.months;
+  const W = 680, H = 250, pl = 44, pr = 38, pt = 24, pb = 28;
+  const pw = W - pl - pr, ph = H - pt - pb;
+  const maxR = Math.max(1000, ...ms.map(x => x.rev)) * 1.15;
+  const minG = 32, maxG = 44;
+  const step = pw / 12, bw = step * 0.54;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;max-height:285px;display:block">
+    <defs><linearGradient id="bGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00ffff" stop-opacity="0.95"/><stop offset="100%" stop-color="#0066ff" stop-opacity="0.75"/></linearGradient></defs>`;
+  for (let i = 0; i <= 4; i++) {
+    const v = maxR * i / 4;
+    const y = pt + ph - (v / maxR) * ph;
+    svg += `<line x1="${pl}" y1="${y.toFixed(1)}" x2="${W-pr}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-dasharray="3,3"/>`;
+    svg += `<text x="${pl-6}" y="${(y+3).toFixed(1)}" text-anchor="end" font-size="10" fill="#94a3b8">${Math.round(v/1000)}k</text>`;
+    const gv = minG + (maxG - minG) * i / 4;
+    svg += `<text x="${W-pr+5}" y="${(y+3).toFixed(1)}" font-size="10" fill="#00ffff">${gv.toFixed(0)}%</text>`;
+  }
+  const pts = [];
+  ms.forEach((m, i) => {
+    const cx = pl + i * step + step / 2;
+    const bh = (m.rev / maxR) * ph;
+    const by = pt + ph - bh;
+    if (m.rev > 0) {
+      svg += `<rect x="${(cx-bw/2).toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="url(#bGrad)"/>`;
+      svg += `<text x="${cx.toFixed(1)}" y="${(by-5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#e2e8f0">${(m.rev/1000).toFixed(1)}k</text>`;
+      const gy = pt + ph - ((Math.max(minG, Math.min(maxG, m.gm)) - minG) / (maxG - minG)) * ph;
+      pts.push([cx, gy, m.gm]);
+    }
+    svg += `<text x="${cx.toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="10.5" fill="#94a3b8">${m.m}月</text>`;
+  });
+  if (pts.length > 1) {
+    const pStr = pts.map((p, i) => (i===0?"M":"L") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+    svg += `<path d="${pStr}" fill="none" stroke="#00ffff" stroke-width="2.2"/>`;
+  }
+  pts.forEach(p => {
+    svg += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="#0b1120" stroke="#00ffff" stroke-width="2"/>`;
+  });
+  svg += `</svg>`;
+  document.getElementById("monthlyChartWrap").innerHTML = svg;
+
+  // Quarter Cards (always show all 4 quarters, highlight active)
+  const qs = DATA.ALL.quarters;
+  const totQ = DATA.ALL.rev;
+  document.getElementById("quarterGrid").innerHTML = qs.map(q => `
+    <div class="q-card ${qKey===q.q || (qKey==='ALL'&&q.q==='Q4')?'hi':''}">
+      <div class="q-lbl"><span>${q.q}</span><span>${(q.rev/totQ*100).toFixed(1)}%</span></div>
+      <div class="q-val">${fmt(q.rev,0)}万</div>
+      <div class="q-bar"><div class="q-bar-fill" style="width:${(q.rev/31000*100).toFixed(0)}%"></div></div>
+      <div style="font-size:10.5px;color:#67e8f9;margin-top:4px;">毛利率 ${q.gm.toFixed(1)}%</div>
+    </div>`).join("");
+
+  // Segments
+  const maxSeg = Math.max(1, ...d.segments.map(x => x.rev));
+  document.getElementById("segmentList").innerHTML = d.segments.map(x => `
+    <div class="seg-row">
+      <div class="seg-meta">
+        <span class="nm">${x.name}</span>
+        <span class="dt">营收 ${fmt(x.rev,0)}万 · 毛利 <b>${fmt(x.gp,0)}万 (${x.gm.toFixed(1)}%)</b></span>
+      </div>
+      <div class="seg-bars">
+        <div class="seg-track"><div class="seg-r" style="width:${(x.rev/maxSeg*100).toFixed(1)}%"></div></div>
+        <div class="seg-track"><div class="seg-g" style="width:${(x.gp/maxSeg*100).toFixed(1)}%"></div></div>
+      </div>
+    </div>`).join("");
+
+  // Grade & Top Industries compact dual block
+  const gHtml = d.grades.map(g => `
+    <div style="flex:1;background:rgba(26,38,64,0.75);border:1px solid rgba(0,255,255,0.14);border-radius:6px;padding:7px 8px;text-align:center;">
+      <div style="font-size:11px;color:#94a3b8;">${g.name}级客户</div>
+      <div style="font-size:15px;font-weight:800;color:#ffffff;">${(g.rev/d.rev*100).toFixed(1)}%</div>
+      <div style="font-size:10.5px;color:#00ffff;">毛利 ${g.gm.toFixed(1)}%</div>
+    </div>`).join("");
+  const indHtml = d.industries.slice(0,4).map(x => `
+    <div style="display:flex;justify-content:space-between;font-size:11.5px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+      <span style="color:#e2e8f0;font-weight:600;">${x.name}</span>
+      <span style="color:#94a3b8;">${fmt(x.rev,0)}万 <b style="color:#34d399;">(${x.gm.toFixed(1)}%)</b></span>
+    </div>`).join("");
+  document.getElementById("gradeIndustryWrap").innerHTML = `
+    <div style="display:flex;gap:7px;margin-bottom:8px;">${gHtml}</div>
+    <div>${indHtml}</div>`;
+}
+
+document.querySelectorAll(".q-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".q-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    render(btn.dataset.q);
+  });
+});
+render("ALL");
+</script>
+</body>
+</html>

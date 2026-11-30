@@ -1,0 +1,2602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2025 年度销售经营复盘 — 增长质量与结构跃迁</title>
+
+    <style>
+        /* ===========================================
+           SIGNAL THEME TOKENS (1920×1080 FIXED STAGE)
+           Translated from bold-template-pack/templates/signal/design.md
+           Zero external network requests: local editorial serif/sans/mono stacks
+           =========================================== */
+        :root {
+            /* Dual-surface Signal palette */
+            --c-navy: #1C2644;
+            --c-navy-alt: #232F55;
+            --c-cream: #F0ECE3;
+            --c-cream-alt: #E6E0D4;
+            --c-text-warm: #E2DCD0;
+            --c-text-muted-dark: #8A96A8;
+            --c-text-hint-dark: #5B6982;
+            --c-ink: #1A2030;
+            --c-text-muted-light: #5A6270;
+            --c-text-hint-light: #8A909A;
+            --c-gold: #C8A870;
+            --c-border-dark: #2E3D5C;
+            --c-border-light: #CAC4B4;
+
+            /* Stage chrome */
+            --stage-bg: #0E1322;
+            --slide-bg: #1C2644;
+
+            /* Typography stacks (CJK-aware per Signal CJK guide) */
+            --font-display: 'Source Serif 4', 'Noto Serif Display', 'Noto Serif', 'Songti SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'WenQuanYi Micro Hei', Georgia, serif;
+            --font-num: 'Source Serif 4', 'Noto Serif Display', 'Noto Serif', 'Liberation Serif', Georgia, serif;
+            --font-body: 'DM Sans', 'Source Sans 3', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Micro Hei', sans-serif;
+            --font-mono: 'IBM Plex Mono', 'JetBrains Mono', 'Noto Mono', 'DejaVu Sans Mono', monospace;
+
+            /* Fixed 1920×1080 spacing coordinates */
+            --pad-x: 132px;
+            --pad-y: 56px;
+            --gap-lg: 40px;
+            --gap-md: 24px;
+            --gap-sm: 12px;
+
+            /* Animation curves (Signal + Frontend Slides) */
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-normal: 0.55s;
+        }
+
+        /* ===========================================
+           BASE RESET
+           =========================================== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ===========================================
+           FIXED 16:9 STAGE: MANDATORY BASE STYLES
+           Include this ENTIRE file in every presentation.
+           Slides are authored at 1920×1080 and scaled as a whole.
+           =========================================== */
+
+        /* 1. Lock the browser viewport */
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        /* 2. Full-window deck viewport */
+        .deck-viewport {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        /* 3. Fixed 16:9 design canvas.
+           JavaScript sets transform: translate(...) scale(...). */
+        .deck-stage {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            transform-origin: 0 0;
+            background: var(--slide-bg, #fff);
+        }
+
+        /* 4. Slides stack inside the fixed stage.
+           Content must be laid out at 1920×1080, not reflowed per device. */
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            display: block;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            background: var(--slide-bg, #fff);
+        }
+
+        .slide.active,
+        .slide.visible {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 1;
+        }
+
+        /* 5. Keep media inside authored slide bounds */
+        img,
+        video,
+        canvas,
+        svg {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        /* 6. Presentation chrome stays outside the slide design system */
+        .deck-controls {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+
+        /* 7. Print one fixed-size slide per page */
+        @media print {
+            html,
+            body {
+                width: 1920px;
+                height: auto;
+                overflow: visible;
+                background: #fff;
+            }
+
+            .deck-viewport {
+                position: static;
+                overflow: visible;
+                background: #fff;
+            }
+
+            .deck-stage {
+                position: static;
+                width: auto;
+                height: auto;
+                transform: none !important;
+                background: none;
+            }
+
+            .slide {
+                position: relative;
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                pointer-events: auto !important;
+                width: 1920px;
+                height: 1080px;
+                break-after: page;
+                page-break-after: always;
+            }
+
+            .slide:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+
+            .deck-controls {
+                display: none !important;
+            }
+        }
+
+        /* 8. Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+
+        /* ===========================================
+           SIGNAL SURFACE SYSTEM (NAVY DARK / CREAM LIGHT)
+           =========================================== */
+        .slide {
+            font-family: var(--font-body);
+            transition: opacity 0.35s ease;
+        }
+
+        .slide.dark {
+            background: var(--c-navy);
+            color: var(--c-text-warm);
+            --surface-bg: var(--c-navy);
+            --surface-alt: var(--c-navy-alt);
+            --fg-primary: var(--c-text-warm);
+            --fg-secondary: var(--c-text-muted-dark);
+            --fg-hint: var(--c-text-hint-dark);
+            --hairline: var(--c-border-dark);
+            --bar-muted: #4E5A6E;
+        }
+
+        /* Signature 80px grid texture fingerprint on every dark slide */
+        .slide.dark::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 80px 80px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .slide.light {
+            background: var(--c-cream);
+            color: var(--c-ink);
+            --surface-bg: var(--c-cream);
+            --surface-alt: var(--c-cream-alt);
+            --fg-primary: var(--c-ink);
+            --fg-secondary: var(--c-text-muted-light);
+            --fg-hint: var(--c-text-hint-light);
+            --hairline: var(--c-border-light);
+            --bar-muted: #9AA2AE;
+        }
+
+        /* Inner layout wrapper: preserves .slide display:block from viewport-base.css */
+        .slide-frame {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            padding: var(--pad-y) var(--pad-x);
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 0;
+        }
+
+        .slide-frame.chromeless {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 84px var(--pad-x);
+        }
+
+        /* ===========================================
+           SIGNAL CHROME & FOOT BARS
+           =========================================== */
+        .chrome-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--hairline);
+            padding-bottom: 14px;
+            margin-bottom: 28px;
+        }
+
+        .foot-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--hairline);
+            padding-top: 14px;
+            margin-top: 24px;
+        }
+
+        .mono-meta {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--fg-secondary);
+        }
+
+        .mono-meta.cjk {
+            letter-spacing: 0.02em;
+            text-transform: none;
+        }
+
+        .kicker {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--c-gold);
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .kicker .zh {
+            font-family: var(--font-body);
+            letter-spacing: 0;
+            text-transform: none;
+            font-weight: 600;
+        }
+
+        .rule-short {
+            width: 36px;
+            height: 1px;
+            background: var(--c-gold);
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .rule-full {
+            width: 100%;
+            height: 1px;
+            background: var(--hairline);
+        }
+
+        .tag-gold {
+            display: inline-block;
+            border: 1px solid var(--c-gold);
+            color: var(--c-gold);
+            padding: 4px 12px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        /* ===========================================
+           SIGNAL TYPOGRAPHY (CJK + LATIN)
+           =========================================== */
+        .display-title {
+            font-family: var(--font-display);
+            font-size: 92px;
+            font-weight: 700;
+            line-height: 1.18;
+            letter-spacing: 0;
+            color: var(--fg-primary);
+        }
+
+        .h1-title {
+            font-family: var(--font-display);
+            font-size: 72px;
+            font-weight: 600;
+            line-height: 1.2;
+            letter-spacing: 0;
+            color: var(--fg-primary);
+        }
+
+        .h2-title {
+            font-family: var(--font-display);
+            font-size: 46px;
+            font-weight: 600;
+            line-height: 1.24;
+            letter-spacing: 0;
+            color: var(--fg-primary);
+        }
+
+        .h3-title {
+            font-family: var(--font-display);
+            font-size: 28px;
+            font-weight: 600;
+            line-height: 1.3;
+            letter-spacing: 0;
+            color: var(--fg-primary);
+        }
+
+        /* Signal Moment: CJK emphasis is gold color-only (no oblique distortion); Latin/num keeps italic */
+        em {
+            font-style: normal;
+            color: var(--c-gold);
+        }
+
+        em.latin {
+            font-family: var(--font-num);
+            font-style: italic;
+            color: var(--c-gold);
+        }
+
+        .lead-copy {
+            font-family: var(--font-body);
+            font-size: 22px;
+            font-weight: 400;
+            line-height: 1.65;
+            color: var(--fg-secondary);
+            margin-top: 12px;
+        }
+
+        .body-copy {
+            font-family: var(--font-body);
+            font-size: 18px;
+            font-weight: 400;
+            line-height: 1.72;
+            color: var(--fg-secondary);
+        }
+
+        .caption-copy {
+            font-family: var(--font-body);
+            font-size: 15px;
+            font-weight: 400;
+            line-height: 1.55;
+            color: var(--fg-secondary);
+        }
+
+        .stat-num {
+            font-family: var(--font-num);
+            font-size: 76px;
+            font-weight: 600;
+            line-height: 1.02;
+            letter-spacing: -0.02em;
+            color: var(--c-gold);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-num.sm {
+            font-size: 52px;
+        }
+
+        .stat-num.xs {
+            font-size: 38px;
+        }
+
+        .stat-unit {
+            font-family: var(--font-body);
+            font-size: 20px;
+            font-weight: 400;
+            color: var(--fg-secondary);
+            margin-left: 6px;
+            letter-spacing: 0;
+        }
+
+        /* ===========================================
+           SIGNAL STRUCTURAL COMPONENTS
+           =========================================== */
+        .slide-body {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .slide-header {
+            margin-bottom: 28px;
+        }
+
+        .slide-header .header-kicker-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        /* Stat Cards: flat + top 1px hairline */
+        .stat-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 36px;
+        }
+
+        .stat-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        .stat-tile {
+            border-top: 1px solid var(--hairline);
+            padding: 24px 16px 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stat-label {
+            font-size: 19px;
+            font-weight: 500;
+            color: var(--fg-primary);
+            margin-top: 4px;
+        }
+
+        .stat-note {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            color: var(--fg-secondary);
+            letter-spacing: 0.04em;
+        }
+
+        /* Editorial two-column layout with 1px hairline divider */
+        .split-2 {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 0;
+            flex: 1;
+            min-height: 0;
+            align-items: stretch;
+        }
+
+        .split-2.even {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .split-2.wide-left {
+            grid-template-columns: 1.5fr 1fr;
+        }
+
+        .split-2.wide-right {
+            grid-template-columns: 0.92fr 1.28fr;
+        }
+
+        .col-left {
+            padding-right: 44px;
+            border-right: 1px solid var(--hairline);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
+        }
+
+        .col-right {
+            padding-left: 44px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
+        }
+
+        /* Mono gold em-dash bullets */
+        .signal-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .signal-list li {
+            display: grid;
+            grid-template-columns: 26px 1fr;
+            gap: 10px;
+            font-size: 19px;
+            line-height: 1.65;
+            color: var(--fg-primary);
+        }
+
+        .signal-list li::before {
+            content: '—';
+            color: var(--c-gold);
+            font-family: var(--font-mono);
+            font-weight: 600;
+        }
+
+        .signal-list li .muted {
+            color: var(--fg-secondary);
+            font-size: 17px;
+            display: block;
+            margin-top: 2px;
+        }
+
+        /* Editorial hairline tables */
+        .signal-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 17px;
+        }
+
+        .signal-table th {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--fg-secondary);
+            text-align: left;
+            padding: 10px 10px 12px 0;
+            border-bottom: 1px solid var(--hairline);
+        }
+
+        .signal-table th.num,
+        .signal-table td.num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .signal-table td {
+            padding: 13px 10px 13px 0;
+            border-bottom: 1px solid var(--hairline);
+            color: var(--fg-primary);
+            vertical-align: middle;
+        }
+
+        .signal-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .signal-table td.gold {
+            color: var(--c-gold);
+            font-family: var(--font-num);
+            font-weight: 600;
+            font-size: 20px;
+        }
+
+        .signal-table tr.highlight td:first-child {
+            color: var(--c-gold);
+            font-weight: 600;
+        }
+
+        /* Signal Pyramid Bands (Slide 9) */
+        .pyramid-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            width: 100%;
+        }
+
+        .pyramid-band {
+            border-left: 3px solid var(--c-gold);
+            padding: 20px 26px;
+            display: grid;
+            grid-template-columns: 110px 1fr auto;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .pyramid-band.tier-a {
+            width: 76%;
+            background: rgba(200, 168, 112, 0.24);
+        }
+
+        .pyramid-band.tier-b {
+            width: 100%;
+            background: rgba(200, 168, 112, 0.14);
+        }
+
+        .pyramid-band.tier-c {
+            width: 88%;
+            background: rgba(200, 168, 112, 0.07);
+        }
+
+        /* Signal Cycle Steps (Slide 11) */
+        .cycle-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 28px;
+            flex: 1;
+            align-items: center;
+        }
+
+        .cycle-step {
+            border-top: 2px solid var(--c-gold);
+            border-bottom: 1px solid var(--hairline);
+            padding: 28px 0 24px 0;
+            min-height: 410px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .cycle-num {
+            font-family: var(--font-num);
+            font-size: 46px;
+            font-weight: 600;
+            color: var(--c-gold);
+            line-height: 1;
+            margin-bottom: 14px;
+        }
+
+        .cycle-target {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid var(--hairline);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            color: var(--c-gold);
+            letter-spacing: 0.04em;
+        }
+
+        /* Chart containers */
+        .chart-box {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chart-legend {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            color: var(--fg-secondary);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .swatch {
+            width: 12px;
+            height: 12px;
+            display: inline-block;
+            border-radius: 2px;
+        }
+
+        /* ===========================================
+           ENTRANCE ANIMATIONS (FRONTEND SLIDES)
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-28px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+
+        .slide.visible .reveal,
+        .slide.visible .reveal-left {
+            opacity: 1;
+            transform: translate(0, 0);
+        }
+
+        .delay-1 { transition-delay: 0.06s; }
+        .delay-2 { transition-delay: 0.14s; }
+        .delay-3 { transition-delay: 0.22s; }
+        .delay-4 { transition-delay: 0.30s; }
+        .delay-5 { transition-delay: 0.38s; }
+
+        /* ===========================================
+           OUTSIDE-STAGE DECK CONTROLS & PROGRESS
+           =========================================== */
+        .deck-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: rgba(14, 19, 34, 0.88);
+            border: 1px solid rgba(200, 168, 112, 0.35);
+            color: #E2DCD0;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            user-select: none;
+            backdrop-filter: blur(6px);
+        }
+
+        .ctrl-btn {
+            appearance: none;
+            background: transparent;
+            border: 1px solid transparent;
+            color: #E2DCD0;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            transition: border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .ctrl-btn:hover:not(:disabled) {
+            color: var(--c-gold);
+            border-color: rgba(200, 168, 112, 0.5);
+        }
+
+        .ctrl-btn:disabled {
+            opacity: 0.3;
+            cursor: default;
+        }
+
+        .ctrl-counter {
+            min-width: 56px;
+            text-align: center;
+            letter-spacing: 0.1em;
+            color: var(--c-gold);
+        }
+
+        .ctrl-progress-track {
+            width: 120px;
+            height: 2px;
+            background: rgba(226, 220, 208, 0.2);
+            position: relative;
+            margin: 0 6px;
+        }
+
+        .ctrl-progress-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            background: var(--c-gold);
+            width: 8.33%;
+            transition: width 0.3s var(--ease-out-expo);
+        }
+
+        .ctrl-hint {
+            font-size: 11px;
+            color: #8A96A8;
+            margin-left: 6px;
+            padding-left: 10px;
+            border-left: 1px solid rgba(226, 220, 208, 0.2);
+            letter-spacing: 0.06em;
+        }
+
+        /* ===========================================
+           INLINE EDITING AFFORDANCE (JS HOVER GRACE)
+           =========================================== */
+        .edit-hotzone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 80px;
+            z-index: 10000;
+            cursor: pointer;
+        }
+
+        .edit-toggle {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            z-index: 10001;
+            background: rgba(14, 19, 34, 0.92);
+            color: var(--c-gold);
+            border: 1px solid var(--c-gold);
+            padding: 6px 12px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+        }
+
+        .edit-toggle.show,
+        .edit-toggle.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .edit-toggle.active {
+            background: var(--c-gold);
+            color: #1A2030;
+        }
+
+        body.edit-mode [contenteditable="true"] {
+            outline: 1px dashed rgba(200, 168, 112, 0.7);
+            outline-offset: 3px;
+        }
+
+        @media print {
+            .edit-hotzone,
+            .edit-toggle {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Inline Edit Mode Affordance (Hover top-left or press E) -->
+    <div class="edit-hotzone" aria-hidden="true"></div>
+    <button class="edit-toggle" id="editToggle" type="button" title="切换文本编辑模式 (E)">EDIT (E)</button>
+
+    <!-- Fixed 16:9 Stage Viewport -->
+    <div class="deck-viewport">
+        <main class="deck-stage" id="deckStage" aria-label="2025年度销售经营复盘演示幻灯片">
+
+            <!-- ===================================================
+                 SLIDE 01: COVER (DARK NAVY · CHROMELESS)
+                 =================================================== -->
+            <section class="slide dark active visible" data-slide-index="0" aria-label="封面">
+                <div class="slide-frame chromeless">
+                    <div class="reveal delay-1" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--hairline); padding-bottom:20px;">
+                        <span class="kicker"><span class="rule-short"></span> ANNUAL BUSINESS REVIEW · FY 2025</span>
+                        <span class="tag-gold">EXECUTIVE BRIEFING</span>
+                    </div>
+
+                    <div style="margin: auto 0; max-width: 1480px;">
+                        <div class="reveal delay-2" style="display:flex; align-items:center; gap:18px; margin-bottom:28px;">
+                            <span class="rule-short" style="width:56px;"></span>
+                            <span class="mono-meta cjk" style="color:var(--c-gold); font-size:16px;">2025 年度销售经营复盘汇报</span>
+                        </div>
+                        <h1 class="display-title reveal delay-3">
+                            近十亿规模底座下的<br><em>增长质量与结构跃迁</em>
+                        </h1>
+                        <p class="lead-copy reveal delay-4" style="max-width: 1120px; font-size:25px; margin-top:32px;">
+                            基于 2025 年全年 1,500 笔销售订单明细的全景复盘：拆解 <em class="latin">9.69 亿元</em> 营收、<em class="latin">38.14%</em> 加权毛利率背后的区域、板块、组织与定价结构，明确 2026 年高质量盈利增长路径。
+                        </p>
+                    </div>
+
+                    <div class="reveal delay-5" style="display:grid; grid-template-columns: repeat(4, 1fr); gap:28px; border-top:1px solid var(--hairline); padding-top:24px;">
+                        <div>
+                            <div class="mono-meta" style="color:var(--c-gold); margin-bottom:6px;">DATA SCOPE</div>
+                            <div class="caption-copy" style="color:var(--fg-primary);">2025.01.01 — 2025.12.28</div>
+                        </div>
+                        <div>
+                            <div class="mono-meta" style="color:var(--c-gold); margin-bottom:6px;">SAMPLE SIZE</div>
+                            <div class="caption-copy" style="color:var(--fg-primary);">1,500 笔订单 · 4,723 台/套</div>
+                        </div>
+                        <div>
+                            <div class="mono-meta" style="color:var(--c-gold); margin-bottom:6px;">COVERAGE</div>
+                            <div class="caption-copy" style="color:var(--fg-primary);">5 大区域 · 7 支团队 · 45 名销售</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="mono-meta" style="color:var(--c-gold); margin-bottom:6px;">ACTIVE ACCOUNTS</div>
+                            <div class="caption-copy" style="color:var(--fg-primary);">220 家活跃客户 · 7 大行业</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 02: EXECUTIVE OVERVIEW (CREAM · CHROMED)
+                 =================================================== -->
+            <section class="slide light" data-slide-index="1" aria-label="全年大盘总览">
+                <div class="slide-frame">
+                    <header class="chrome-bar">
+                        <span class="mono-meta">01 · EXECUTIVE SUMMARY <span style="opacity:0.45; margin:0 8px;">/</span> <span class="cjk">全年大盘总览</span></span>
+                        <span class="mono-meta">02 / 12</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <div class="slide-header reveal delay-1">
+                            <div class="header-kicker-row">
+                                <span class="rule-short"></span>
+                                <span class="kicker">CORE FINDING 01 <span class="zh">· 全年大盘</span></span>
+                            </div>
+                            <h2 class="h2-title">全年营收逼近十亿，<em>38.14%</em> 毛利率构筑稳健盈利底座</h2>
+                            <p class="lead-copy">2025 年累计成交 1,500 笔订单，规模与毛利同步兑现；高单价装备撑起基本盘，老客复购稳定在三分之二。</p>
+                        </div>
+
+                        <div class="stat-grid-4 reveal delay-2" style="margin-top:10px;">
+                            <div class="stat-tile">
+                                <div class="stat-num">9.69<span class="stat-unit">亿元</span></div>
+                                <div class="stat-label">全年总销售额</div>
+                                <div class="stat-note">精确值 96,890.4 万元</div>
+                            </div>
+                            <div class="stat-tile">
+                                <div class="stat-num">3.70<span class="stat-unit">亿元</span></div>
+                                <div class="stat-label">全年总毛利额</div>
+                                <div class="stat-note">精确值 36,952.1 万元</div>
+                            </div>
+                            <div class="stat-tile">
+                                <div class="stat-num">38.14<span class="stat-unit">%</span></div>
+                                <div class="stat-label">加权综合毛利率</div>
+                                <div class="stat-note">订单均毛利率 48.05%</div>
+                            </div>
+                            <div class="stat-tile">
+                                <div class="stat-num">64.59<span class="stat-unit">万元</span></div>
+                                <div class="stat-label">平均订单单价</div>
+                                <div class="stat-note">1,500 笔 · 4,723 台/套</div>
+                            </div>
+                        </div>
+
+                        <div class="split-2 even reveal delay-3" style="margin-top:36px; border-top:1px solid var(--hairline); padding-top:28px;">
+                            <div class="col-left" style="justify-content:flex-start;">
+                                <div class="mono-meta" style="color:var(--c-gold); margin-bottom:14px;">SCALE &amp; QUALITY · 经营质量拆解</div>
+                                <ul class="signal-list">
+                                    <li><div><strong>单价与毛利的结构剪刀差</strong><span class="muted">订单简单平均毛利率 48.05%，高于加权毛利率 9.91 个百分点，反映大额重装备订单拉低整体毛利率。</span></div></li>
+                                    <li><div><strong>老客基本盘与新客增量均衡</strong><span class="muted">老客户复购贡献 64,488.6 万元（66.56%），新客户首购 32,401.8 万元（33.44%），拓展活力充足。</span></div></li>
+                                </ul>
+                            </div>
+                            <div class="col-right" style="justify-content:flex-start;">
+                                <div class="mono-meta" style="color:var(--c-gold); margin-bottom:14px;">RISK SIGNALS · 三大结构待破局</div>
+                                <ul class="signal-list">
+                                    <li><div><strong>区域与头部骨干高度集中</strong><span class="muted">华东单区占 61.90%，Top 10 销售贡献 50.43% 营收，外埠大区与腰尾部产能亟待释放。</span></div></li>
+                                    <li><div><strong>折扣让利效率偏低</strong><span class="muted">全年加权折扣率 6.08%，9–12% 高折扣区单均额反低于 3–6% 区间，存在无谓让利空间。</span></div></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="foot-bar">
+                        <span class="mono-meta cjk">数据来源：2025 年销售订单明细（N = 1,500）</span>
+                        <span class="mono-meta">FY2025 OVERVIEW</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 03: SEASONALITY & MONTHLY TREND (DARK NAVY)
+                 =================================================== -->
+            <section class="slide dark" data-slide-index="2" aria-label="季节与月度节奏">
+                <div class="slide-frame">
+                    <header class="chrome-bar">
+                        <span class="mono-meta">02 · TEMPORAL CADENCE <span style="opacity:0.45; margin:0 8px;">/</span> <span class="cjk">月度与季度节奏</span></span>
+                        <span class="mono-meta">03 / 12</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <div class="slide-header reveal delay-1">
+                            <div class="header-kicker-row">
+                                <span class="rule-short"></span>
+                                <span class="kicker">CORE FINDING 02 <span class="zh">· 季节波动</span></span>
+                            </div>
+                            <h2 class="h2-title">下半年贡献 <em>56.15%</em> 营收，Q4 冲刺达 Q1 的 <em>1.76 倍</em></h2>
+                            <p class="lead-copy">12 月单月 1.14 亿元创全年峰值（2 月低谷的 2.34 倍）；但 8 月出现明显断崖（5,781 万元），7 月大额产线交付拉低毛利率至 35.74%。</p>
+                        </div>
+
+                        <div class="split-2 wide-left reveal delay-2">
+                            <div class="col-left">
+                                <div class="chart-box">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <span class="mono-meta" style="color:var(--c-gold);">MONTHLY REVENUE (万元) &amp; GROSS MARGIN (%)</span>
+                                        <div class="chart-legend">
+                                            <span class="legend-item"><span class="swatch" style="background:#4E5A6E;"></span>1–9月营收</span>
+                                            <span class="legend-item"><span class="swatch" style="background:#C8A870;"></span>Q4 冲刺营收</span>
+                                            <span class="legend-item"><span class="swatch" style="background:#E2DCD0; height:2px;"></span>毛利率走势</span>
+                                        </div>
+                                    </div>
+                                    <div id="chart-monthly" style="width:100%; height:440px;"></div>
+                                </div>
+                            </div>
+
+                            <div class="col-right" style="justify-content:space-between;">
+                                <div>
+                                    <div class="mono-meta" style="color:var(--c-gold); margin-bottom:14px;">QUARTERLY BREAKDOWN · 季度拆解</div>
+                                    <table class="signal-table">
+                                        <thead>
+                                            <tr>
+                                                <th>季度</th>
+                                                <th class="num">订单数</th>
+                                                <th class="num">营收(万)</th>
+                                                <th class="num">占比</th>
+                                                <th class="num">毛利率</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Q1 淡季筑底</td>
+                                                <td class="num">293</td>
+                                                <td class="num">17,258.6</td>
+                                                <td class="num">17.8%</td>
+                                                <td class="num">38.98%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Q2 放量爬坡</td>
+                                                <td class="num">406</td>
+                                                <td class="num">25,231.5</td>
+                                                <td class="num">26.0%</td>
+                                                <td class="num">38.95%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Q3 震荡承压</td>
+                                                <td class="num">368</td>
+                                                <td class="num">24,063.2</td>
+                                                <td class="num">24.8%</td>
+                                                <td class="num">36.80%</td>
+                                            </tr>
+                                            <tr class="highlight">
+                                                <td>Q4 年末冲刺</td>
+                                                <td class="num">433</td>
+                                                <td class="num gold">30,337.1</td>
+                                                <td class="num gold">31.3%</td>
+                                                <td class="num">38.04%</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div style="border-top:1px solid var(--hairline); padding-top:18px; margin-top:16px;">
+                                    <ul class="signal-list" style="gap:12px;">
+                                        <li><div><strong>上半场 vs 下半场</strong><span class="muted">H1 营收 42,490.1 万（43.85%，毛利率 38.97%）；H2 升至 54,400.3 万（56.15%，单均额由 60.8 万跃升至 67.9 万）。</span></div></li>
+                                        <li><div><strong>8 月断崖与 7 月低毛利预警</strong><span class="muted">8 月环比大降 42.4%，需在 2026 年建立暑期大单排产与预签机制，平滑三季度波动。</span></div></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="foot-bar">
+                        <span class="mono-meta cjk">注：毛利率为当月/当季总毛利 ÷ 总营收之加权毛利率</span>
+                        <span class="mono-meta">H1 43.9% vs H2 56.1%</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 04: BUSINESS LINE SCISSORS (CREAM · CHROMED)
+                 =================================================== -->
+            <section class="slide light" data-slide-index="3" aria-label="业务板块结构">
+                <div class="slide-frame">
+                    <header class="chrome-bar">
+                        <span class="mono-meta">03 · PRODUCT PORTFOLIO <span style="opacity:0.45; margin:0 8px;">/</span> <span class="cjk">业务板块结构</span></span>
+                        <span class="mono-meta">04 / 12</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <div class="slide-header reveal delay-1">
+                            <div class="header-kicker-row">
+                                <span class="rule-short"></span>
+                                <span class="kicker">CORE FINDING 03 <span class="zh">· 盈利剪刀差</span></span>
+                            </div>
+                            <h2 class="h2-title">硬装备撑起 <em>56.2%</em> 规模，软服务以 <em>18.1%</em> 营收撬动 <em>28.8%</em> 毛利</h2>
+                            <p class="lead-copy">工业软件（65.81%）与售后服务（55.01%）是绝对利润引擎；自动化产线单笔高达 476.8 万元，但毛利率仅 26.66%。</p>
+                        </div>
+
+                        <div class="split-2 wide-left reveal delay-2">
+                            <div class="col-left">
+                                <div class="chart-box">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <span class="mono-meta" style="color:var(--c-gold);">REVENUE SHARE vs GROSS PROFIT SHARE (%)</span>
+                                        <div class="chart-legend">
+                                            <span class="legend-item"><span class="swatch" style="background:#1C2644;"></span>营收占比</span>
+                                            <span class="legend-item"><span class="swatch" style="background:#C8A870;"></span>毛利占比</span>
+                                        </div>
+                                    </div>
+                                    <div id="chart-bizline" style="width:100%; height:440px;"></div>
+                                </div>
+                            </div>
+
+                            <div class="col-right" style="justify-content:space-between;">
+                                <div class="stat-tile" style="padding:18px 0;">
+                                    <div class="mono-meta" style="color:var(--c-gold);">PROFIT ENGINE · 工业软件 + 售后服务</div>
+                                    <div style="display:flex; align-items:baseline; gap:24px; margin-top:6px;">
+                                        <div class="stat-num sm">60.49<span class="stat-unit">% 毛利率</span></div>
+                                    </div>
+                                    <div class="caption-copy">合计 646 单 · 营收 17,560.3 万（18.12%）· 毛利 10,621.9 万（28.75%）。高毛利、高复购，是拉升大盘盈利的核心杠杆。</div>
+                                </div>
+
+                                <div class="stat-tile" style="padding:18px 0;">
+                                    <div class="mono-meta" style="color:var(--fg-secondary);">SCALE CORE · 工业机器人 + 数控机床</div>
+                                    <div style="display:flex; align-items:baseline; gap:24px; margin-top:6px;">
+                                        <div class="stat-num sm" style="color:var(--c-ink);">31.91<span class="stat-unit">% 毛利率</span></div>
+                                    </div>
+                                    <div class="caption-copy">合计 362 单 · 营收 54,461.5 万（56.21%）· 毛利 17,378.4 万（47.03%）。单均额 131–180 万，应强制绑定维保与软件打包。</div>
+                                </div>
+
+                                <div class="stat-tile" style="padding:18px 0;">
+                                    <div class="mono-meta" style="color:var(--fg-secondary);">WATCH LIST · 自动化产线（28 单）</div>
+                                    <div class="caption-copy" style="margin-top:6px;">单均额 <strong>476.76 万元</strong>（全场最高），但加权毛利率仅 <strong>26.66%</strong>（全场最低），需严控交付成本与方案报价底线。</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="foot-bar">
+                        <span class="mono-meta cjk">智能传感器表现均衡：464 单（最多）、营收 11,519.4 万（11.89%）、毛利率 46.82%</span>
+                        <span class="mono-meta">6 BUSINESS LINES</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 05: REGIONAL DISTRIBUTION (DARK NAVY · CHROMED)
+                 =================================================== -->
+            <section class="slide dark" data-slide-index="4" aria-label="区域格局">
+                <div class="slide-frame">
+                    <header class="chrome-bar">
+                        <span class="mono-meta">04 · REGIONAL FOOTPRINT <span style="opacity:0.45; margin:0 8px;">/</span> <span class="cjk">区域市场格局</span></span>
+                        <span class="mono-meta">05 / 12</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <div class="slide-header reveal delay-1">
+                            <div class="header-kicker-row">
+                                <span class="rule-short"></span>
+                                <span class="kicker">CORE FINDING 04 <span class="zh">· 区域失衡与利润洼地</span></span>
+                            </div>
+                            <h2 class="h2-title">华东一家独大占 <em>61.90%</em>，西南毛利率 <em>42.82%</em> 居全区之首</h2>
+                            <p class="lead-copy">营收高度依赖华东（5.997 亿元，涵盖 KA 团队与华东两队）；西南、华北虽规模较小，但毛利率高出大盘 2.5–4.7 个百分点。</p>
+                        </div>
+
+                        <div class="split-2 wide-right reveal delay-2">
+                            <div class="col-left" style="align-items:center;">
+                                <div id="chart-region-donut" style="width:100%; height:440px; display:flex; align-items:center; justify-content:center;"></div>
+                            </div>
+
+                            <div class="col-right" style="justify-content:space-between;">
+                                <div>
+                                    <div class="mono-meta" style="color:var(--c-gold); margin-bottom:14px;">FIVE REGIONS SCORECARD · 五大区域经营矩阵</div>
+                                    <table class="signal-table">
+                                        <thead>
+                                            <tr>
+                                                <th>区域</th>
+                                                <th class="num">营收(万)</th>
+                                                <th class="num">占比</th>
+                                                <th class="num">毛利率</th>
+                                                <th class="num">单均额(万)</th>
+                                                <th class="num">人数</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr class="highlight">
+                                                <td>华东（含KA）</td>
+                                                <td class="num gold">59,972.4</td>
+                                                <td class="num gold">61.90%</td>
+                                                <td class="num">37.60%</td>
+                                                <td class="num">65.98</td>
+                                                <td class="num">22</td>
+                                            </tr>
+                                            <tr>
+                                                <td>华南</td>
+                                                <td class="num">14,205.6</td>
+                                                <td class="num">14.66%</td>
+                                                <td class="num">37.62%</td>
+                                                <td class="num">70.67</td>
+                                                <td class="num">8</td>
+                                            </tr>
+                                            <tr>
+                                                <td>华北</td>
+                                                <td class="num">10,356.0</td>
+                                                <td class="num">10.69%</td>
+                                                <td class="num" style="color:var(--c-gold);">40.59%</td>
+                                                <td class="num">52.84</td>
+                                                <td class="num">6</td>
+                                            </tr>
+                                            <tr>
+                                                <td>华中</td>
+                                                <td class="num">8,090.6</td>
+                                                <td class="num">8.35%</td>
+                                                <td class="num">37.45%</td>
+                                                <td class="num">76.33</td>
+                                                <td class="num">5</td>
+                                            </tr>
+                                            <tr>
+                                                <td>西南</td>
+                                                <td class="num">4,265.8</td>
+                                                <td class="num">4.40%</td>
+                                                <td class="num" style="color:var(--c-gold);">42.82%</td>
+                                                <td class="num">48.48</td>
+                                                <td class="num">4</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div style="border-top:1px solid var(--hairline); padding-top:18px; margin-top:18px;">
+                                    <ul class="signal-list" style="gap:12px;">
+                                        <li><div><strong>华中大单能力突出</strong><span class="muted">单均额 76.33 万元位居五大区第一，但仅 5 名销售、覆盖 50 家客户，具备扩编条件。</span></div></li>
+                                        <li><div><strong>西南与华北呈“高毛利、低份额”特征</strong><span class="muted">两区合计毛利率超 41%，但仅占 15.1% 营收，2026 年可作为高毛利软件与传感器重点渗透区。</span></div></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="foot-bar">
+                        <span class="mono-meta cjk">注：华东区包含大客户 KA 团队（37,755.2 万）、华东一队（11,436.5 万）及华东二队（10,780.7 万）</span>
+                        <span class="mono-meta">5 REGIONS</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 06: TEAM EFFICIENCY (CREAM · CHROMED)
+                 =================================================== -->
+            <section class="slide light" data-slide-index="5" aria-label="销售团队效能">
+                <div class="slide-frame">
+                    <header class="chrome-bar">
+                        <span class="mono-meta">05 · TEAM PRODUCTIVITY <span style="opacity:0.45; margin:0 8px;">/</span> <span class="cjk">销售团队效能</span></span>
+                        <span class="mono-meta">06 / 12</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <div class="slide-header reveal delay-1">
+                            <div class="header-kicker-row">
+                                <span class="rule-short"></span>
+                                <span class="kicker">CORE FINDING 05 <span class="zh">· 团队人效鸿沟</span></span>
+                            </div>
+                            <h2 class="h2-title">大客户 KA 团队人均创收 <em>5,394 万元</em>，达其余团队均值的 <em>3.47 倍</em></h2>
+                            <p class="lead-copy">KA 团队仅以 7 名编制（15.6% 人力）贡献 38.97% 营收与 38.73% 毛利；区域团队人效集中在 1,067–1,776 万元区间。</p>
+                        </div>
+
+                        <div class="split-2 wide-left reveal delay-2">
+                            <div class="col-left">
+                                <div class="chart-box">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <span class="mono-meta" style="color:var(--c-gold);">REVENUE PER REP BY TEAM (万元 / 人)</span>
+                                        <span class="mono-meta">7 SALES TEAMS · 45 REPS</span>
+                                    </div>
+                                    <div id="chart-team-eff" style="width:100%; height:440px;"></div>
+                                </div>
+                            </div>
+
+                            <div class="col-right" style="justify-content:space-between;">
+                                <div class="stat-tile" style="padding:18px 0;">
+                                    <div class="mono-meta" style="color:var(--c-gold);">KA BENCHMARK · 7 人大客户团队</div>
+                                    <div class="stat-num sm">2,044.3<span class="stat-unit">万 / 人</span></div>
+                                    <div class="stat-label">人均毛利贡献（总营收 37,755.2 万）</div>
+                                    <div class="stat-note">覆盖 143 家客户 · 575 单 · 折扣率仅 5.91%</div>
+                                </div>
+
+                                <div style="border-top:1px solid var(--hairline); padding-top:20px;">
+                                    <div class="mono-meta" style="color:var(--fg-secondary); margin-bottom:14px;">DIAGNOSIS · 区域团队效能诊断</div>
+                                    <ul class="signal-list" style="gap:14px;">
+                                        <li><div><strong>华南与华北领跑区域队</strong><span class="muted">华南人均 1,775.7 万（8 人）、华北人均 1,726.0 万（6 人，人均毛利 700.7 万居区域第一）。</span></div></li>
+                                        <li><div><strong>华东一/二队人效偏低</strong><span class="muted">同处华东腹地，一队（1,429.6 万/人）与二队（1,540.1 万/人）反落后华南、华北，存在与 KA 客户边界划分优化空间。</span></div></li>
+                                        <li><div><strong>西南大区亟待赋能</strong><span class="muted">4 人团队人均仅 1,066.5 万，但毛利率达 42.82%，需补强线索与大单支持。</span></div></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="foot-bar">
+                        <span class="mono-meta cjk">注：非 KA 其余 6 支区域团队共 38 人，合计营收 59,135.2 万元，平均人效 1,556.2 万元/人</span>
+                        <span class="mono-meta">KA 3.47× MULTIPLIER</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 07: SALES REP CONCENTRATION (DARK NAVY)
+                 =================================================== -->
+            <section class="slide dark" data-slide-index="6" aria-label="核心骨干集中度">
+                <div class="slide-frame">
+                    <header class="chrome-bar">
+                        <span class="mono-meta">06 · TALENT CONCENTRATION <span style="opacity:0.45; margin:0 8px;">/</span> <span class="cjk">组织梯队与集中度</span></span>
+                        <span class="mono-meta">07 / 12</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <div class="slide-header reveal delay-1">
+                            <div class="header-kicker-row">
+                                <span class="rule-short"></span>
+                                <span class="kicker">CORE FINDING 06 <span class="zh">· 骨干依赖与尾部断层</span></span>
+                            </div>
+                            <h2 class="h2-title">Top 10 销售贡献 <em>50.43%</em> 营收，尾部 5 人合计仅占 <em>1.62%</em></h2>
+                            <p class="lead-copy">45 名销售呈现显著二八分化：Top 8 中 7 席归属 KA 团队（杜艳 7,958.6 万夺冠）；王静（华北）以 4,726.3 万位列区域销冠。</p>
+                        </div>
+
+                        <div class="split-2 wide-left reveal delay-2">
+                            <div class="col-left">
+                                <div class="chart-box">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <span class="mono-meta" style="color:var(--c-gold);">TOP 8 SALES REPS REVENUE (万元) &amp; GM%</span>
+                                        <div class="chart-legend">
+                                            <span class="legend-item"><span class="swatch" style="background:#C8A870;"></span>KA 团队</span>
+                                            <span class="legend-item"><span class="swatch" style="background:#7A8CA8;"></span>区域团队</span>
+                                        </div>
+                                    </div>
+                                    <div id="chart-top-reps" style="width:100%; height:440px;"></div>
+                                </div>
+                            </div>
+
+                            <div class="col-right" style="justify-content:space-between;">
+                                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px;">
+                                    <div class="stat-tile" style="padding:18px 0;">
+                                        <div class="mono-meta" style="color:var(--c-gold);">TOP 10 REPS</div>
+                                        <div class="stat-num sm">50.43<span class="stat-unit">%</span></div>
+                                        <div class="stat-note">48,866.6 万元（22% 人力）</div>
+                                    </div>
+                                    <div class="stat-tile" style="padding:18px 0;">
+                                        <div class="mono-meta" style="color:var(--fg-secondary);">BOTTOM 5 REPS</div>
+                                        <div class="stat-num sm" style="color:var(--fg-secondary);">1.62<span class="stat-unit">%</span></div>
+                                        <div class="stat-note">1,565.4 万元（11% 人力）</div>
+                                    </div>
+                                </div>
+
+                                <div style="border-top:1px solid var(--hairline); padding-top:20px;">
+                                    <div class="mono-meta" style="color:var(--c-gold); margin-bottom:14px;">TALENT INSIGHTS · 梯队结构洞察</div>
+                                    <ul class="signal-list" style="gap:14px;">
+                                        <li><div><strong>KA 标杆兼具规模与利润</strong><span class="muted">孙超（41.17% 毛利率、5.27% 折扣）与高峰（42.12% 毛利率、5.19% 折扣）是“控折保利”最佳实践范本。</span></div></li>
+                                        <li><div><strong>尾部 5 人全部来自华东一/二队</strong><span class="muted">梁静、曾力、谢辉、彭莉、沈晨全年产出在 48.9–491.0 万之间，但多为高毛利小单（45–51%），需明确辅导或转岗机制。</span></div></li>
+                                        <li><div><strong>降低单点流失风险</strong><span class="muted">Top 5 销售合计占比 31.91%，须通过 CRM 客户资产沉淀与团队协同跟单降低个人绑定风险。</span></div></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="foot-bar">
+                        <span class="mono-meta cjk">腰部 30 名销售（第 11–40 名）贡献 46,458.4 万元（47.95%），人均 1,548.6 万元</span>
+                        <span class="mono-meta">45 ACTIVE REPS</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 08: INDUSTRY & TOP CUSTOMERS (CREAM · CHROMED)
+                 =================================================== -->
+            <section class="slide light" data-slide-index="7" aria-label="行业与大客户结构">
+                <div class="slide-frame">
+                    <header class="chrome-bar">
+                        <span class="mono-meta">07 · INDUSTRY &amp; ACCOUNTS <span style="opacity:0.45; margin:0 8px;">/</span> <span class="cjk">行业结构与客户集中度</span></span>
+                        <span class="mono-meta">08 / 12</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <div class="slide-header reveal delay-1">
+                            <div class="header-kicker-row">
+                                <span class="rule-short"></span>
+                                <span class="kicker">CORE FINDING 07 <span class="zh">· 行业聚焦、客户健康分散</span></span>
+                            </div>
+                            <h2 class="h2-title">四大制造行业贡献 <em>84.49%</em> 营收，Top 10 客户仅占 <em>16.56%</em></h2>
+                            <p class="lead-copy">汽车及零部件与新能源合计占 48.02%（新能源单均额 91.7 万最高）；单一大客户最高占比仅 2.17%，抗单一客户流失能力极强。</p>
+                        </div>
+
+                        <div class="split-2 wide-left reveal delay-2">
+                            <div class="col-left">
+                                <div class="chart-box">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <span class="mono-meta" style="color:var(--c-gold);">REVENUE BY INDUSTRY (万元) · AOV &amp; GM%</span>
+                                        <span class="mono-meta">7 VERTICALS</span>
+                                    </div>
+                                    <div id="chart-industry" style="width:100%; height:440px;"></div>
+                                </div>
+                            </div>
+
+                            <div class="col-right" style="justify-content:space-between;">
+                                <div>
+                                    <div class="mono-meta" style="color:var(--c-gold); margin-bottom:12px;">TOP 6 ACCOUNTS · 头部客户贡献（总占比 10.7%）</div>
+                                    <table class="signal-table">
+                                        <thead>
+                                            <tr>
+                                                <th>客户名称</th>
+                                                <th>等级</th>
+                                                <th class="num">营收(万)</th>
+                                                <th class="num">占比</th>
+                                                <th class="num">毛利率</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr class="highlight">
+                                                <td>捷成汽车制造</td>
+                                                <td>B</td>
+                                                <td class="num gold">2,099.6</td>
+                                                <td class="num">2.17%</td>
+                                                <td class="num">29.2%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>格力达新能源 (C2125)</td>
+                                                <td>A</td>
+                                                <td class="num">1,927.1</td>
+                                                <td class="num">1.99%</td>
+                                                <td class="num">34.3%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>泰盛新能源</td>
+                                                <td>B</td>
+                                                <td class="num">1,664.3</td>
+                                                <td class="num">1.72%</td>
+                                                <td class="num">31.8%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>格力达新能源 (C2070)</td>
+                                                <td>A</td>
+                                                <td class="num">1,650.5</td>
+                                                <td class="num">1.70%</td>
+                                                <td class="num">32.4%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>泰盛汽车制造</td>
+                                                <td>B</td>
+                                                <td class="num">1,524.7</td>
+                                                <td class="num">1.57%</td>
+                                                <td class="num">38.1%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>东方红机械制造</td>
+                                                <td>A</td>
+                                                <td class="num">1,521.9</td>
+                                                <td class="num">1.57%</td>
+                                                <td class="num">31.9%</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div style="border-top:1px solid var(--hairline); padding-top:16px; margin-top:14px;">
+                                    <ul class="signal-list" style="gap:10px;">
+                                        <li><div><strong>高毛利长尾赛道待放大</strong><span class="muted">医疗器械（40.33%）与食品饮料（39.00%）毛利率居前，但合计仅占 9.1%，适合以软件+传感器切入。</span></div></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="foot-bar">
+                        <span class="mono-meta cjk">Top 20 客户累计营收 26,961.6 万元（占 27.83%），整体客户结构高度健康</span>
+                        <span class="mono-meta">220 ACCOUNTS</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 09: CUSTOMER TIER PYRAMID & ACQUISITION (DARK NAVY)
+                 =================================================== -->
+            <section class="slide dark" data-slide-index="8" aria-label="客户分级与新老客">
+                <div class="slide-frame">
+                    <header class="chrome-bar">
+                        <span class="mono-meta">08 · CUSTOMER TIERS &amp; RETENTION <span style="opacity:0.45; margin:0 8px;">/</span> <span class="cjk">客户分级与获客结构</span></span>
+                        <span class="mono-meta">09 / 12</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <div class="slide-header reveal delay-1">
+                            <div class="header-kicker-row">
+                                <span class="rule-short"></span>
+                                <span class="kicker">CORE FINDING 08 <span class="zh">· 客户价值分层</span></span>
+                            </div>
+                            <h2 class="h2-title">B 级腰部扛起 <em>52.09%</em> 半壁江山，A 级单客产值达 <em>656.8 万</em></h2>
+                            <p class="lead-copy">老客复购贡献 66.56% 稳定底座，新客首购单均额（65.33 万）反超老客（64.23 万），获客质量优异。</p>
+                        </div>
+
+                        <div class="split-2 wide-left reveal delay-2">
+                            <div class="col-left" style="justify-content:center;">
+                                <div class="mono-meta" style="color:var(--c-gold); margin-bottom:20px;">CUSTOMER TIER PYRAMID · A / B / C 级客户产值结构</div>
+                                <div class="pyramid-stack">
+                                    <div class="pyramid-band tier-a">
+                                        <div>
+                                            <div class="mono-meta" style="color:var(--c-gold);">TIER A</div>
+                                            <div class="h3-title" style="margin-top:4px;">42 家</div>
+                                        </div>
+                                        <div>
+                                            <div class="body-copy" style="color:var(--fg-primary);">营收 <strong>27,584.8 万元</strong> · 占比 <strong>28.47%</strong></div>
+                                            <div class="caption-copy">311 单 · 单均额 88.70 万 · 毛利率 38.84%</div>
+                                        </div>
+                                        <div style="text-align:right;">
+                                            <div class="stat-num xs">656.8</div>
+                                            <div class="mono-meta">万 / 客</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="pyramid-band tier-b">
+                                        <div>
+                                            <div class="mono-meta" style="color:var(--c-gold);">TIER B</div>
+                                            <div class="h3-title" style="margin-top:4px;">105 家</div>
+                                        </div>
+                                        <div>
+                                            <div class="body-copy" style="color:var(--fg-primary);">营收 <strong>50,473.6 万元</strong> · 占比 <strong>52.09%</strong></div>
+                                            <div class="caption-copy">704 单 · 单均额 71.70 万 · 毛利率 37.43%</div>
+                                        </div>
+                                        <div style="text-align:right;">
+                                            <div class="stat-num xs">480.7</div>
+                                            <div class="mono-meta">万 / 客</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="pyramid-band tier-c">
+                                        <div>
+                                            <div class="mono-meta" style="color:var(--c-gold);">TIER C</div>
+                                            <div class="h3-title" style="margin-top:4px;">73 家</div>
+                                        </div>
+                                        <div>
+                                            <div class="body-copy" style="color:var(--fg-primary);">营收 <strong>18,832.0 万元</strong> · 占比 <strong>19.44%</strong></div>
+                                            <div class="caption-copy">485 单 · 单均额 38.83 万 · 毛利率 38.99%</div>
+                                        </div>
+                                        <div style="text-align:right;">
+                                            <div class="stat-num xs">258.0</div>
+                                            <div class="mono-meta">万 / 客</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-right" style="justify-content:space-between;">
+                                <div>
+                                    <div class="mono-meta" style="color:var(--c-gold); margin-bottom:18px;">RETENTION vs ACQUISITION · 新老客对比</div>
+                                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+                                        <div class="stat-tile" style="padding:18px 0;">
+                                            <div class="mono-meta" style="color:var(--c-gold);">老客户复购</div>
+                                            <div class="stat-num sm">66.56<span class="stat-unit">%</span></div>
+                                            <div class="caption-copy" style="color:var(--fg-primary); margin-top:4px;">64,488.6 万元</div>
+                                            <div class="stat-note">1,004 单 · 毛利率 38.38%</div>
+                                        </div>
+                                        <div class="stat-tile" style="padding:18px 0;">
+                                            <div class="mono-meta" style="color:var(--fg-secondary);">新客户首购</div>
+                                            <div class="stat-num sm" style="color:var(--fg-primary);">33.44<span class="stat-unit">%</span></div>
+                                            <div class="caption-copy" style="color:var(--fg-primary); margin-top:4px;">32,401.8 万元</div>
+                                            <div class="stat-note">496 单 · 毛利率 37.65%</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style="border-top:1px solid var(--hairline); padding-top:20px;">
+                                    <ul class="signal-list" style="gap:14px;">
+                                        <li><div><strong>B 升 A 是最确定的增长金矿</strong><span class="muted">105 家 B 级客户已有 480.7 万单客产值，若其中 20 家升级至 A 级水准，即可新增约 3,500 万营收。</span></div></li>
+                                        <li><div><strong>C 级客户高毛利、高折扣并存</strong><span class="muted">C 级毛利率 38.99% 居三档之首，但平均折扣 6.24% 亦最高，需防止过度让利侵蚀小单利润。</span></div></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="foot-bar">
+                        <span class="mono-meta cjk">A 级单客产值（656.8 万）为 B 级的 1.37 倍、C 级的 2.55 倍</span>
+                        <span class="mono-meta">B-TIER 52.1% CORE</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 10: DISCOUNT & PAYMENT GOVERNANCE (CREAM)
+                 =================================================== -->
+            <section class="slide light" data-slide-index="9" aria-label="折扣与付款结构">
+                <div class="slide-frame">
+                    <header class="chrome-bar">
+                        <span class="mono-meta">09 · PRICING &amp; CASH TERMS <span style="opacity:0.45; margin:0 8px;">/</span> <span class="cjk">折扣效率与回款结构</span></span>
+                        <span class="mono-meta">10 / 12</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <div class="slide-header reveal delay-1">
+                            <div class="header-kicker-row">
+                                <span class="rule-short"></span>
+                                <span class="kicker">CORE FINDING 09 <span class="zh">· 定价纪律与现金流质量</span></span>
+                            </div>
+                            <h2 class="h2-title">高折扣并未换来高单价，<em>79.27%</em> 订单实现全款或分期回款</h2>
+                            <p class="lead-copy">9–12% 高折扣区单均额仅 63.3 万，反低于 3–6% 温和折扣区（72.5 万）；账期订单占比控制在 20.73% 且毛利率高达 39.53%。</p>
+                        </div>
+
+                        <div class="split-2 wide-left reveal delay-2">
+                            <div class="col-left">
+                                <div class="chart-box">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <span class="mono-meta" style="color:var(--c-gold);">DISCOUNT TIER: REVENUE (万元) vs AOV (万元)</span>
+                                        <div class="chart-legend">
+                                            <span class="legend-item"><span class="swatch" style="background:#1C2644;"></span>区间营收</span>
+                                            <span class="legend-item"><span class="swatch" style="background:#C8A870;"></span>单均额 (AOV)</span>
+                                        </div>
+                                    </div>
+                                    <div id="chart-discount" style="width:100%; height:440px;"></div>
+                                </div>
+                            </div>
+
+                            <div class="col-right" style="justify-content:space-between;">
+                                <div>
+                                    <div class="mono-meta" style="color:var(--c-gold); margin-bottom:14px;">PAYMENT STRUCTURE · 付款方式占比（万元）</div>
+                                    <!-- Stacked bar -->
+                                    <div style="display:flex; width:100%; height:36px; margin-bottom:18px; border:1px solid var(--hairline);">
+                                        <div style="width:40.88%; background:#1C2644; display:flex; align-items:center; justify-content:center; color:#E2DCD0; font-family:var(--font-mono); font-size:13px;">40.9%</div>
+                                        <div style="width:38.39%; background:#5A6984; display:flex; align-items:center; justify-content:center; color:#F0ECE3; font-family:var(--font-mono); font-size:13px;">38.4%</div>
+                                        <div style="width:20.73%; background:#C8A870; display:flex; align-items:center; justify-content:center; color:#1A2030; font-family:var(--font-mono); font-size:13px; font-weight:600;">20.7%</div>
+                                    </div>
+
+                                    <table class="signal-table">
+                                        <thead>
+                                            <tr>
+                                                <th>付款方式</th>
+                                                <th class="num">订单数</th>
+                                                <th class="num">营收(万)</th>
+                                                <th class="num">单均额</th>
+                                                <th class="num">毛利率</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>全款结算</td>
+                                                <td class="num">607</td>
+                                                <td class="num">39,608.3</td>
+                                                <td class="num">65.25万</td>
+                                                <td class="num">37.70%</td>
+                                            </tr>
+                                            <tr>
+                                                <td>分期结算</td>
+                                                <td class="num">550</td>
+                                                <td class="num">37,197.1</td>
+                                                <td class="num">67.63万</td>
+                                                <td class="num">37.85%</td>
+                                            </tr>
+                                            <tr class="highlight">
+                                                <td>账期结算</td>
+                                                <td class="num">343</td>
+                                                <td class="num gold">20,085.0</td>
+                                                <td class="num">58.56万</td>
+                                                <td class="num gold">39.53%</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div style="border-top:1px solid var(--hairline); padding-top:16px; margin-top:14px;">
+                                    <ul class="signal-list" style="gap:10px;">
+                                        <li><div><strong>收紧 9% 以上折扣审批红线</strong><span class="muted">386 笔 ≥9% 折扣订单贡献 2.45 亿元，但未体现规模溢价；若平均折扣压降 1.5pct，可直增毛利超 350 万元。</span></div></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="foot-bar">
+                        <span class="mono-meta cjk">全年平均折扣 6.03%（加权 6.08%），仅 3 笔订单触及 12% 折扣上限</span>
+                        <span class="mono-meta">CASH QUALITY 79.3%</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 11: 2026 ACTION ROADMAP (DARK NAVY · CHROMED)
+                 =================================================== -->
+            <section class="slide dark" data-slide-index="10" aria-label="2026经营行动路线图">
+                <div class="slide-frame">
+                    <header class="chrome-bar">
+                        <span class="mono-meta">10 · 2026 STRATEGIC PLAYBOOK <span style="opacity:0.45; margin:0 8px;">/</span> <span class="cjk">2026 经营改进路线图</span></span>
+                        <span class="mono-meta">11 / 12</span>
+                    </header>
+
+                    <div class="slide-body">
+                        <div class="slide-header reveal delay-1">
+                            <div class="header-kicker-row">
+                                <span class="rule-short"></span>
+                                <span class="kicker">CORE FINDING 10 <span class="zh">· 四大盈利增长杠杆</span></span>
+                            </div>
+                            <h2 class="h2-title">以四大结构杠杆驱动 2026 营收冲刺 <em>11.5 亿</em>、毛利率突破 <em>40%</em></h2>
+                            <p class="lead-copy">不靠盲目扩编与低价冲量，围绕“软服提比、外埠扩容、方法复制、折扣治理”实现高质量增长。</p>
+                        </div>
+
+                        <div class="cycle-grid reveal delay-2">
+                            <div class="cycle-step">
+                                <div>
+                                    <div class="cycle-num">01</div>
+                                    <h3 class="h3-title" style="margin-bottom:16px;">产品结构升级</h3>
+                                    <ul class="signal-list" style="gap:12px;">
+                                        <li style="font-size:17px;"><div>机器人/机床大单强制绑定工业软件与首年维保包</div></li>
+                                        <li style="font-size:17px;"><div>自动化产线设立 28% 毛利率报价底线与成本复核</div></li>
+                                    </ul>
+                                </div>
+                                <div class="cycle-target">TARGET · 软服营收占比 18.1% → 24%+</div>
+                            </div>
+
+                            <div class="cycle-step">
+                                <div>
+                                    <div class="cycle-num">02</div>
+                                    <h3 class="h3-title" style="margin-bottom:16px;">高毛利区域扩容</h3>
+                                    <ul class="signal-list" style="gap:12px;">
+                                        <li style="font-size:17px;"><div>西南（42.8% 毛利）与华北（40.6%）定向增配行业方案专家</div></li>
+                                        <li style="font-size:17px;"><div>华中扩编承接 76 万+ 大单需求，降低华东单一依赖</div></li>
+                                    </ul>
+                                </div>
+                                <div class="cycle-target">TARGET · 非华东营收占比 38.1% → 45%</div>
+                            </div>
+
+                            <div class="cycle-step">
+                                <div>
+                                    <div class="cycle-num">03</div>
+                                    <h3 class="h3-title" style="margin-bottom:16px;">KA 赋能与 B 升 A</h3>
+                                    <ul class="signal-list" style="gap:12px;">
+                                        <li style="font-size:17px;"><div>将 KA 控折打法下沉至华东一/二队，建立 90 天尾部帮扶</div></li>
+                                        <li style="font-size:17px;"><div>从 105 家 B 级客户遴选 30 家潜力户启动年度升级计划</div></li>
+                                    </ul>
+                                </div>
+                                <div class="cycle-target">TARGET · 区域人效 1,556 万 → 1,900 万</div>
+                            </div>
+
+                            <div class="cycle-step">
+                                <div>
+                                    <div class="cycle-num">04</div>
+                                    <h3 class="h3-title" style="margin-bottom:16px;">定价与节奏治理</h3>
+                                    <ul class="signal-list" style="gap:12px;">
+                                        <li style="font-size:17px;"><div>9% 以上折扣须挂钩 ≥100 万订单或全款结算审批</div></li>
+                                        <li style="font-size:17px;"><div>Q1 启动续约预签、7–8 月提前锁定暑期交付平滑波动</div></li>
+                                    </ul>
+                                </div>
+                                <div class="cycle-target">TARGET · 综合毛利率 38.14% → 40.2%+</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="foot-bar">
+                        <span class="mono-meta cjk">2026 年度经营核心抓手 · Q1 即可落地的四项组织与定价机制</span>
+                        <span class="mono-meta">ACTION PLAN 2026</span>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 12: CLOSING STATEMENT (DARK NAVY · CHROMELESS)
+                 =================================================== -->
+            <section class="slide dark" data-slide-index="11" aria-label="结语">
+                <div class="slide-frame chromeless">
+                    <div class="reveal delay-1" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--hairline); padding-bottom:20px;">
+                        <span class="kicker"><span class="rule-short"></span> CLOSING THESIS · FY 2025 → FY 2026</span>
+                        <span class="mono-meta">12 / 12</span>
+                    </div>
+
+                    <div style="margin: auto 0; max-width: 1460px;">
+                        <div class="rule-short reveal delay-1" style="width:64px; margin-bottom:32px;"></div>
+                        <h1 class="h1-title reveal delay-2" style="font-size:78px; line-height:1.22;">
+                            以结构升级穿越规模周期<br>从十亿营收迈向<em>高质量盈利</em>
+                        </h1>
+                        <p class="lead-copy reveal delay-3" style="max-width: 1080px; font-size:24px; margin-top:32px;">
+                            2025 年我们用 <em class="latin">9.69 亿元</em> 验证了产品竞争力与客户基本盘；2026 年的胜负手在于将高毛利软服占比、外埠大区产能与定价纪律全面转化为可持续的利润护城河。
+                        </p>
+                    </div>
+
+                    <div class="reveal delay-4" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--hairline); padding-top:24px;">
+                        <span class="mono-meta cjk" style="color:var(--c-gold);">感谢聆听 · 欢迎管理层讨论与指正</span>
+                        <span class="mono-meta">FY 2025 ANNUAL SALES REVIEW · Q&amp;A</span>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Outside-Stage Navigation & Progress Controls -->
+    <nav class="deck-controls" aria-label="幻灯片导航控制">
+        <button class="ctrl-btn" id="btnPrev" type="button" aria-label="上一页" title="上一页 (←)">←</button>
+        <span class="ctrl-counter" id="slideCounter" aria-live="polite">01 / 12</span>
+        <div class="ctrl-progress-track" aria-hidden="true">
+            <div class="ctrl-progress-fill" id="progressFill"></div>
+        </div>
+        <button class="ctrl-btn" id="btnNext" type="button" aria-label="下一页" title="下一页 (→ / Space)">→</button>
+        <span class="ctrl-hint">← → 翻页 · R 返回首页 · E 编辑</span>
+    </nav>
+
+    <script>
+        /* ===========================================
+           INLINE SVG DATA VISUALIZATION RENDERER
+           100% offline, zero external dependencies, exact CSV figures
+           =========================================== */
+        (function renderCharts() {
+            const SVG_NS = 'http://www.w3.org/2000/svg';
+            function el(tag, attrs = {}, text = '') {
+                const node = document.createElementNS(SVG_NS, tag);
+                for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+                if (text !== '') node.textContent = text;
+                return node;
+            }
+
+            /* -----------------------------------------
+               CHART 1: MONTHLY REVENUE + GM% LINE (SLIDE 03)
+               ----------------------------------------- */
+            (function buildMonthly() {
+                const container = document.getElementById('chart-monthly');
+                if (!container) return;
+                const data = [
+                    { m: '1月', rev: 5026.8, gm: 38.87 },
+                    { m: '2月', rev: 4891.9, gm: 37.67 },
+                    { m: '3月', rev: 7339.9, gm: 39.94 },
+                    { m: '4月', rev: 7598.9, gm: 38.18 },
+                    { m: '5月', rev: 9594.3, gm: 38.52 },
+                    { m: '6月', rev: 8038.3, gm: 40.20 },
+                    { m: '7月', rev: 10044.9, gm: 35.74 },
+                    { m: '8月', rev: 5781.1, gm: 38.32 },
+                    { m: '9月', rev: 8237.2, gm: 37.03 },
+                    { m: '10月', rev: 9125.5, gm: 38.52, q4: true },
+                    { m: '11月', rev: 9770.0, gm: 37.22, q4: true },
+                    { m: '12月', rev: 11441.6, gm: 38.36, q4: true }
+                ];
+
+                const W = 940, H = 430;
+                const pad = { top: 44, right: 56, bottom: 48, left: 62 };
+                const plotW = W - pad.left - pad.right;
+                const plotH = H - pad.top - pad.bottom;
+                const maxRev = 12800;
+                const gmMin = 28, gmMax = 42;
+
+                const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: '100%' });
+
+                // Horizontal dashed gridlines
+                [0, 3000, 6000, 9000, 12000].forEach(val => {
+                    const y = pad.top + plotH * (1 - val / maxRev);
+                    svg.appendChild(el('line', {
+                        x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+                        stroke: '#2E3D5C', 'stroke-width': 1, 'stroke-dasharray': val === 0 ? '' : '4 4'
+                    }));
+                    svg.appendChild(el('text', {
+                        x: pad.left - 12, y: y + 4, 'text-anchor': 'end',
+                        fill: '#8A96A8', 'font-family': 'IBM Plex Mono, JetBrains Mono, monospace', 'font-size': 12
+                    }, val === 0 ? '0' : (val / 1000).toFixed(0) + 'k'));
+                });
+
+                // Right axis labels for GM%
+                [35, 38, 41].forEach(gm => {
+                    const y = pad.top + plotH * (1 - (gm - gmMin) / (gmMax - gmMin));
+                    svg.appendChild(el('text', {
+                        x: W - pad.right + 10, y: y + 4, 'text-anchor': 'start',
+                        fill: '#C8A870', 'font-family': 'IBM Plex Mono, JetBrains Mono, monospace', 'font-size': 12
+                    }, gm + '%'));
+                });
+
+                const step = plotW / data.length;
+                const barW = step * 0.56;
+                const linePts = [];
+
+                data.forEach((d, i) => {
+                    const cx = pad.left + step * i + step / 2;
+                    const barH = (d.rev / maxRev) * plotH;
+                    const y = pad.top + plotH - barH;
+                    const isPeak = d.m === '12月';
+                    const isDip = d.m === '8月';
+
+                    svg.appendChild(el('rect', {
+                        x: cx - barW / 2, y, width: barW, height: barH,
+                        fill: d.q4 ? '#C8A870' : (isDip ? '#34415E' : '#4E5A6E'),
+                        stroke: isDip ? '#C8A870' : 'none',
+                        'stroke-width': isDip ? 1 : 0,
+                        'stroke-dasharray': isDip ? '3 2' : ''
+                    }));
+
+                    // Value label neatly inside top of bar so it never collides with GM% line
+                    svg.appendChild(el('text', {
+                        x: cx, y: y + 18, 'text-anchor': 'middle',
+                        fill: d.q4 ? '#1A2030' : '#E2DCD0',
+                        'font-family': 'IBM Plex Mono, JetBrains Mono, monospace',
+                        'font-size': isPeak ? 12 : 11,
+                        'font-weight': d.q4 ? '700' : '500'
+                    }, (d.rev / 1000).toFixed(1) + 'k'));
+
+                    // X axis month
+                    svg.appendChild(el('text', {
+                        x: cx, y: H - 16, 'text-anchor': 'middle',
+                        fill: d.q4 ? '#C8A870' : '#8A96A8',
+                        'font-family': 'DM Sans, Noto Sans SC, sans-serif',
+                        'font-size': 13
+                    }, d.m));
+
+                    const gmY = pad.top + plotH * (1 - (d.gm - gmMin) / (gmMax - gmMin));
+                    linePts.push(`${cx},${gmY}`);
+                });
+
+                // GM% polyline
+                svg.appendChild(el('polyline', {
+                    points: linePts.join(' '),
+                    fill: 'none', stroke: '#E2DCD0', 'stroke-width': 2
+                }));
+
+                // GM% dots + callout for 6月 high & 7月 low
+                data.forEach((d, i) => {
+                    const cx = pad.left + step * i + step / 2;
+                    const gmY = pad.top + plotH * (1 - (d.gm - gmMin) / (gmMax - gmMin));
+                    svg.appendChild(el('circle', {
+                        cx, cy: gmY, r: 4,
+                        fill: '#1C2644', stroke: '#E2DCD0', 'stroke-width': 2
+                    }));
+                    if (d.m === '6月' || d.m === '7月') {
+                        svg.appendChild(el('text', {
+                            x: cx, y: d.m === '6月' ? gmY - 12 : gmY + 18,
+                            'text-anchor': 'middle',
+                            fill: '#E2DCD0',
+                            'font-family': 'IBM Plex Mono, monospace',
+                            'font-size': 11
+                        }, d.gm.toFixed(1) + '%'));
+                    }
+                });
+
+                container.appendChild(svg);
+            })();
+
+            /* -----------------------------------------
+               CHART 2: BUSINESS LINES PAIRED BARS (SLIDE 04)
+               ----------------------------------------- */
+            (function buildBizLine() {
+                const container = document.getElementById('chart-bizline');
+                if (!container) return;
+                const data = [
+                    { name: '工业机器人', rev: 29.11, gp: 26.04, gm: '34.1%', hi: false },
+                    { name: '数控机床', rev: 27.10, gp: 20.99, gm: '29.5%', hi: false },
+                    { name: '自动化产线', rev: 13.78, gp: 9.63, gm: '26.7%', hi: false },
+                    { name: '智能传感器', rev: 11.89, gp: 14.60, gm: '46.8%', hi: false },
+                    { name: '工业软件', rev: 9.19, gp: 15.85, gm: '65.8%', hi: true },
+                    { name: '售后服务', rev: 8.94, gp: 12.89, gm: '55.0%', hi: true }
+                ];
+
+                const W = 920, H = 430;
+                const pad = { top: 20, right: 120, bottom: 32, left: 130 };
+                const plotW = W - pad.left - pad.right;
+                const plotH = H - pad.top - pad.bottom;
+                const maxVal = 32;
+                const rowH = plotH / data.length;
+
+                const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: '100%' });
+
+                // Vertical gridlines
+                [0, 10, 20, 30].forEach(v => {
+                    const x = pad.left + (v / maxVal) * plotW;
+                    svg.appendChild(el('line', {
+                        x1: x, y1: pad.top, x2: x, y2: H - pad.bottom,
+                        stroke: '#CAC4B4', 'stroke-width': 1, 'stroke-dasharray': v === 0 ? '' : '4 4'
+                    }));
+                    svg.appendChild(el('text', {
+                        x, y: H - 10, 'text-anchor': 'middle',
+                        fill: '#5A6270', 'font-family': 'IBM Plex Mono, monospace', 'font-size': 12
+                    }, v + '%'));
+                });
+
+                data.forEach((d, i) => {
+                    const y0 = pad.top + i * rowH;
+                    const midY = y0 + rowH / 2;
+                    const bH = 16;
+
+                    // Category label
+                    svg.appendChild(el('text', {
+                        x: pad.left - 16, y: midY + 5, 'text-anchor': 'end',
+                        fill: d.hi ? '#1A2030' : '#1A2030',
+                        'font-family': 'DM Sans, Noto Sans SC, sans-serif',
+                        'font-size': 16, 'font-weight': d.hi ? '700' : '500'
+                    }, d.name));
+
+                    // Rev bar
+                    const wRev = (d.rev / maxVal) * plotW;
+                    svg.appendChild(el('rect', {
+                        x: pad.left, y: midY - bH - 2, width: wRev, height: bH,
+                        fill: '#1C2644'
+                    }));
+                    svg.appendChild(el('text', {
+                        x: pad.left + wRev + 8, y: midY - 5,
+                        fill: '#1A2030', 'font-family': 'IBM Plex Mono, monospace', 'font-size': 12
+                    }, d.rev.toFixed(1) + '%'));
+
+                    // GP bar
+                    const wGp = (d.gp / maxVal) * plotW;
+                    svg.appendChild(el('rect', {
+                        x: pad.left, y: midY + 2, width: wGp, height: bH,
+                        fill: '#C8A870'
+                    }));
+                    svg.appendChild(el('text', {
+                        x: pad.left + wGp + 8, y: midY + bH - 1,
+                        fill: '#8C6D32', 'font-family': 'IBM Plex Mono, monospace', 'font-size': 12, 'font-weight': '600'
+                    }, d.gp.toFixed(1) + '%'));
+
+                    // GM% badge on right edge
+                    svg.appendChild(el('text', {
+                        x: W - 12, y: midY + 5, 'text-anchor': 'end',
+                        fill: d.hi ? '#8C6D32' : '#5A6270',
+                        'font-family': 'IBM Plex Mono, monospace',
+                        'font-size': 13, 'font-weight': d.hi ? '700' : '500'
+                    }, 'GM ' + d.gm));
+                });
+
+                container.appendChild(svg);
+            })();
+
+            /* -----------------------------------------
+               CHART 3: REGION DONUT (SLIDE 05)
+               ----------------------------------------- */
+            (function buildRegionDonut() {
+                const container = document.getElementById('chart-region-donut');
+                if (!container) return;
+                const data = [
+                    { name: '华东', val: 61.90, color: '#C8A870' },
+                    { name: '华南', val: 14.66, color: '#6E7F9E' },
+                    { name: '华北', val: 10.69, color: '#4E5F80' },
+                    { name: '华中', val: 8.35, color: '#394969' },
+                    { name: '西南', val: 4.40, color: '#293654' }
+                ];
+
+                const W = 540, H = 430;
+                const cx = 270, cy = 200, r = 148, strokeW = 46;
+                const circ = 2 * Math.PI * r;
+                const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: '100%' });
+
+                let offset = 0;
+                data.forEach(d => {
+                    const seg = (d.val / 100) * circ;
+                    svg.appendChild(el('circle', {
+                        cx, cy, r,
+                        fill: 'none',
+                        stroke: d.color,
+                        'stroke-width': strokeW,
+                        'stroke-dasharray': `${seg - 2} ${circ - seg + 2}`,
+                        'stroke-dashoffset': -offset,
+                        transform: `rotate(-90 ${cx} ${cy})`
+                    }));
+                    offset += seg;
+                });
+
+                // Inner hairline ring
+                svg.appendChild(el('circle', {
+                    cx, cy, r: r - strokeW / 2 - 8,
+                    fill: 'none', stroke: '#2E3D5C', 'stroke-width': 1
+                }));
+
+                // Center KPI
+                svg.appendChild(el('text', {
+                    x: cx, y: cy - 8, 'text-anchor': 'middle',
+                    fill: '#C8A870', 'font-family': 'Source Serif 4, Noto Serif, Georgia, serif',
+                    'font-size': 56, 'font-weight': '600'
+                }, '61.9%'));
+                svg.appendChild(el('text', {
+                    x: cx, y: cy + 24, 'text-anchor': 'middle',
+                    fill: '#E2DCD0', 'font-family': 'DM Sans, Noto Sans SC, sans-serif',
+                    'font-size': 16
+                }, '华东大区营收占比'));
+                svg.appendChild(el('text', {
+                    x: cx, y: cy + 48, 'text-anchor': 'middle',
+                    fill: '#8A96A8', 'font-family': 'IBM Plex Mono, monospace',
+                    'font-size': 12
+                }, '59,972.4 万元'));
+
+                // Legend row at bottom
+                const legY = 404;
+                data.forEach((d, i) => {
+                    const lx = 26 + i * 102;
+                    svg.appendChild(el('rect', { x: lx, y: legY - 10, width: 10, height: 10, fill: d.color }));
+                    svg.appendChild(el('text', {
+                        x: lx + 16, y: legY - 1, fill: '#E2DCD0',
+                        'font-family': 'DM Sans, Noto Sans SC, sans-serif', 'font-size': 13
+                    }, `${d.name} ${d.val.toFixed(0)}%`));
+                });
+
+                container.appendChild(svg);
+            })();
+
+            /* -----------------------------------------
+               CHART 4: TEAM REVENUE PER REP (SLIDE 06)
+               ----------------------------------------- */
+            (function buildTeamEff() {
+                const container = document.getElementById('chart-team-eff');
+                if (!container) return;
+                const data = [
+                    { name: '大客户KA团队 (7人)', val: 5393.6, gm: '37.9%', ka: true },
+                    { name: '华南大区 (8人)', val: 1775.7, gm: '37.6%', ka: false },
+                    { name: '华北大区 (6人)', val: 1726.0, gm: '40.6%', ka: false },
+                    { name: '华中大区 (5人)', val: 1618.1, gm: '37.5%', ka: false },
+                    { name: '华东二队 (7人)', val: 1540.1, gm: '36.9%', ka: false },
+                    { name: '华东一队 (8人)', val: 1429.6, gm: '37.3%', ka: false },
+                    { name: '西南大区 (4人)', val: 1066.5, gm: '42.8%', ka: false }
+                ];
+
+                const W = 920, H = 430;
+                const pad = { top: 20, right: 120, bottom: 32, left: 196 };
+                const plotW = W - pad.left - pad.right;
+                const plotH = H - pad.top - pad.bottom;
+                const maxVal = 6000;
+                const rowH = plotH / data.length;
+
+                const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: '100%' });
+
+                [0, 1500, 3000, 4500, 6000].forEach(v => {
+                    const x = pad.left + (v / maxVal) * plotW;
+                    svg.appendChild(el('line', {
+                        x1: x, y1: pad.top, x2: x, y2: H - pad.bottom,
+                        stroke: '#CAC4B4', 'stroke-width': 1, 'stroke-dasharray': v === 0 ? '' : '4 4'
+                    }));
+                    svg.appendChild(el('text', {
+                        x, y: H - 10, 'text-anchor': 'middle',
+                        fill: '#5A6270', 'font-family': 'IBM Plex Mono, monospace', 'font-size': 12
+                    }, v === 0 ? '0' : v.toLocaleString()));
+                });
+
+                // Regional average reference line (1556.2)
+                const avgX = pad.left + (1556.2 / maxVal) * plotW;
+                svg.appendChild(el('line', {
+                    x1: avgX, y1: pad.top, x2: avgX, y2: H - pad.bottom,
+                    stroke: '#C8A870', 'stroke-width': 1.5, 'stroke-dasharray': '5 3'
+                }));
+                svg.appendChild(el('text', {
+                    x: avgX + 6, y: pad.top + 12, fill: '#8C6D32',
+                    'font-family': 'IBM Plex Mono, monospace', 'font-size': 11, 'font-weight': '600'
+                }, '非KA均值 1,556'));
+
+                data.forEach((d, i) => {
+                    const midY = pad.top + i * rowH + rowH / 2;
+                    const barH = 26;
+                    const w = (d.val / maxVal) * plotW;
+
+                    svg.appendChild(el('text', {
+                        x: pad.left - 14, y: midY + 5, 'text-anchor': 'end',
+                        fill: '#1A2030', 'font-family': 'DM Sans, Noto Sans SC, sans-serif',
+                        'font-size': 15, 'font-weight': d.ka ? '700' : '400'
+                    }, d.name));
+
+                    svg.appendChild(el('rect', {
+                        x: pad.left, y: midY - barH / 2, width: w, height: barH,
+                        fill: d.ka ? '#C8A870' : '#1C2644'
+                    }));
+
+                    svg.appendChild(el('text', {
+                        x: pad.left + w + 10, y: midY + 5,
+                        fill: d.ka ? '#8C6D32' : '#1A2030',
+                        'font-family': 'IBM Plex Mono, monospace',
+                        'font-size': 14, 'font-weight': d.ka ? '700' : '500'
+                    }, d.val.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '万'));
+                });
+
+                container.appendChild(svg);
+            })();
+
+            /* -----------------------------------------
+               CHART 5: TOP 8 SALES REPS (SLIDE 07)
+               ----------------------------------------- */
+            (function buildTopReps() {
+                const container = document.getElementById('chart-top-reps');
+                if (!container) return;
+                const data = [
+                    { name: '杜艳 · KA', val: 7958.6, gm: '37.7%', ka: true },
+                    { name: '朱凯 · KA', val: 7139.2, gm: '34.1%', ka: true },
+                    { name: '孙刚 · KA', val: 6555.3, gm: '37.2%', ka: true },
+                    { name: '王静 · 华北', val: 4726.3, gm: '38.1%', ka: false },
+                    { name: '曹璐 · KA', val: 4535.4, gm: '38.6%', ka: true },
+                    { name: '孙超 · KA', val: 4257.4, gm: '41.2%', ka: true },
+                    { name: '高峰 · KA', val: 3933.4, gm: '42.1%', ka: true },
+                    { name: '任杰 · KA', val: 3375.9, gm: '37.7%', ka: true }
+                ];
+
+                const W = 920, H = 430;
+                const pad = { top: 18, right: 150, bottom: 32, left: 136 };
+                const plotW = W - pad.left - pad.right;
+                const plotH = H - pad.top - pad.bottom;
+                const maxVal = 8500;
+                const rowH = plotH / data.length;
+
+                const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: '100%' });
+
+                [0, 2000, 4000, 6000, 8000].forEach(v => {
+                    const x = pad.left + (v / maxVal) * plotW;
+                    svg.appendChild(el('line', {
+                        x1: x, y1: pad.top, x2: x, y2: H - pad.bottom,
+                        stroke: '#2E3D5C', 'stroke-width': 1, 'stroke-dasharray': v === 0 ? '' : '4 4'
+                    }));
+                    svg.appendChild(el('text', {
+                        x, y: H - 10, 'text-anchor': 'middle',
+                        fill: '#8A96A8', 'font-family': 'IBM Plex Mono, monospace', 'font-size': 12
+                    }, v === 0 ? '0' : v.toLocaleString()));
+                });
+
+                data.forEach((d, i) => {
+                    const midY = pad.top + i * rowH + rowH / 2;
+                    const barH = 22;
+                    const w = (d.val / maxVal) * plotW;
+
+                    svg.appendChild(el('text', {
+                        x: pad.left - 14, y: midY + 5, 'text-anchor': 'end',
+                        fill: '#E2DCD0', 'font-family': 'DM Sans, Noto Sans SC, sans-serif', 'font-size': 15
+                    }, d.name));
+
+                    svg.appendChild(el('rect', {
+                        x: pad.left, y: midY - barH / 2, width: w, height: barH,
+                        fill: d.ka ? '#C8A870' : '#7A8CA8'
+                    }));
+
+                    svg.appendChild(el('text', {
+                        x: pad.left + w + 10, y: midY + 5,
+                        fill: d.ka ? '#C8A870' : '#E2DCD0',
+                        'font-family': 'IBM Plex Mono, monospace', 'font-size': 13, 'font-weight': '600'
+                    }, `${d.val.toLocaleString('en-US', { minimumFractionDigits: 1 })}万 · GM ${d.gm}`));
+                });
+
+                container.appendChild(svg);
+            })();
+
+            /* -----------------------------------------
+               CHART 6: INDUSTRY REVENUE (SLIDE 08)
+               ----------------------------------------- */
+            (function buildIndustry() {
+                const container = document.getElementById('chart-industry');
+                if (!container) return;
+                const data = [
+                    { name: '汽车及零部件', val: 25430.3, sh: '26.3%', aov: '75.0万', gm: '38.9%', top: true },
+                    { name: '新能源', val: 21095.9, sh: '21.8%', aov: '91.7万', gm: '37.2%', top: true },
+                    { name: '3C 电子', val: 18048.2, sh: '18.6%', aov: '61.0万', gm: '38.6%', top: true },
+                    { name: '通用机械', val: 17289.6, sh: '17.8%', aov: '63.8万', gm: '36.8%', top: true },
+                    { name: '家电', val: 6207.0, sh: '6.4%', aov: '40.6万', gm: '38.7%', top: false },
+                    { name: '食品饮料', val: 5828.2, sh: '6.0%', aov: '45.5万', gm: '39.0%', top: false },
+                    { name: '医疗器械', val: 2991.2, sh: '3.1%', aov: '36.0万', gm: '40.3%', top: false }
+                ];
+
+                const W = 920, H = 430;
+                const pad = { top: 18, right: 200, bottom: 32, left: 138 };
+                const plotW = W - pad.left - pad.right;
+                const plotH = H - pad.top - pad.bottom;
+                const maxVal = 28000;
+                const rowH = plotH / data.length;
+
+                const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: '100%' });
+
+                [0, 10000, 20000].forEach(v => {
+                    const x = pad.left + (v / maxVal) * plotW;
+                    svg.appendChild(el('line', {
+                        x1: x, y1: pad.top, x2: x, y2: H - pad.bottom,
+                        stroke: '#CAC4B4', 'stroke-width': 1, 'stroke-dasharray': v === 0 ? '' : '4 4'
+                    }));
+                    svg.appendChild(el('text', {
+                        x, y: H - 10, 'text-anchor': 'middle',
+                        fill: '#5A6270', 'font-family': 'IBM Plex Mono, monospace', 'font-size': 12
+                    }, v === 0 ? '0' : (v / 10000) + '亿'));
+                });
+
+                data.forEach((d, i) => {
+                    const midY = pad.top + i * rowH + rowH / 2;
+                    const barH = 26;
+                    const w = (d.val / maxVal) * plotW;
+
+                    svg.appendChild(el('text', {
+                        x: pad.left - 14, y: midY + 5, 'text-anchor': 'end',
+                        fill: '#1A2030', 'font-family': 'DM Sans, Noto Sans SC, sans-serif',
+                        'font-size': 15, 'font-weight': d.top ? '600' : '400'
+                    }, d.name));
+
+                    svg.appendChild(el('rect', {
+                        x: pad.left, y: midY - barH / 2, width: w, height: barH,
+                        fill: d.top ? (i < 2 ? '#C8A870' : '#1C2644') : '#9AA2AE'
+                    }));
+
+                    svg.appendChild(el('text', {
+                        x: pad.left + w + 10, y: midY + 5,
+                        fill: '#1A2030', 'font-family': 'IBM Plex Mono, monospace', 'font-size': 13
+                    }, `${d.sh} · 单均${d.aov} · GM ${d.gm}`));
+                });
+
+                container.appendChild(svg);
+            })();
+
+            /* -----------------------------------------
+               CHART 7: DISCOUNT TIER REVENUE vs AOV (SLIDE 10)
+               ----------------------------------------- */
+            (function buildDiscount() {
+                const container = document.getElementById('chart-discount');
+                if (!container) return;
+                const data = [
+                    { bin: '0–3%', ord: '374单', rev: 22010.2, aov: 58.85, gm: '39.8%' },
+                    { bin: '3–6%', ord: '371单', rev: 26878.4, aov: 72.45, gm: '36.5%', best: true },
+                    { bin: '6–9%', ord: '369单', rev: 23475.0, aov: 63.62, gm: '38.5%' },
+                    { bin: '9–12%+', ord: '386单', rev: 24526.8, aov: 63.54, gm: '38.1%', warn: true }
+                ];
+
+                const W = 900, H = 430;
+                const pad = { top: 44, right: 60, bottom: 56, left: 66 };
+                const plotW = W - pad.left - pad.right;
+                const plotH = H - pad.top - pad.bottom;
+                const maxRev = 30000;
+                const maxAov = 85;
+                const groupW = plotW / data.length;
+
+                const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: '100%' });
+
+                [0, 10000, 20000, 30000].forEach(v => {
+                    const y = pad.top + plotH * (1 - v / maxRev);
+                    svg.appendChild(el('line', {
+                        x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+                        stroke: '#CAC4B4', 'stroke-width': 1, 'stroke-dasharray': v === 0 ? '' : '4 4'
+                    }));
+                    svg.appendChild(el('text', {
+                        x: pad.left - 12, y: y + 4, 'text-anchor': 'end',
+                        fill: '#5A6270', 'font-family': 'IBM Plex Mono, monospace', 'font-size': 12
+                    }, v === 0 ? '0' : (v / 10000).toFixed(0) + '亿'));
+                });
+
+                data.forEach((d, i) => {
+                    const cx = pad.left + i * groupW + groupW / 2;
+                    const barW = 54;
+
+                    // Revenue bar (left)
+                    const hRev = (d.rev / maxRev) * plotH;
+                    const yRev = pad.top + plotH - hRev;
+                    svg.appendChild(el('rect', {
+                        x: cx - barW - 4, y: yRev, width: barW, height: hRev,
+                        fill: '#1C2644'
+                    }));
+                    svg.appendChild(el('text', {
+                        x: cx - barW / 2 - 4, y: yRev - 8, 'text-anchor': 'middle',
+                        fill: '#1A2030', 'font-family': 'IBM Plex Mono, monospace', 'font-size': 12
+                    }, (d.rev / 10000).toFixed(2) + '亿'));
+
+                    // AOV bar (right)
+                    const hAov = (d.aov / maxAov) * plotH;
+                    const yAov = pad.top + plotH - hAov;
+                    svg.appendChild(el('rect', {
+                        x: cx + 4, y: yAov, width: barW, height: hAov,
+                        fill: '#C8A870'
+                    }));
+                    svg.appendChild(el('text', {
+                        x: cx + barW / 2 + 4, y: yAov - 8, 'text-anchor': 'middle',
+                        fill: '#8C6D32', 'font-family': 'IBM Plex Mono, monospace', 'font-size': 12, 'font-weight': '700'
+                    }, d.aov.toFixed(1) + '万'));
+
+                    // X label
+                    svg.appendChild(el('text', {
+                        x: cx, y: H - 28, 'text-anchor': 'middle',
+                        fill: '#1A2030', 'font-family': 'IBM Plex Mono, monospace', 'font-size': 14, 'font-weight': '600'
+                    }, d.bin));
+                    svg.appendChild(el('text', {
+                        x: cx, y: H - 10, 'text-anchor': 'middle',
+                        fill: '#5A6270', 'font-family': 'DM Sans, Noto Sans SC, sans-serif', 'font-size': 12
+                    }, `${d.ord} · GM ${d.gm}`));
+                });
+
+                container.appendChild(svg);
+            })();
+        })();
+
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           Fixed 1920×1080 stage scaling + keyboard / wheel / touch / buttons
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = Array.from(document.querySelectorAll('.slide'));
+                this.stage = document.getElementById('deckStage');
+                this.btnPrev = document.getElementById('btnPrev');
+                this.btnNext = document.getElementById('btnNext');
+                this.counterEl = document.getElementById('slideCounter');
+                this.progressEl = document.getElementById('progressFill');
+                this.currentSlide = 0;
+                this.wheelLock = false;
+
+                this.setupStageScale();
+                this.setupKeyboardNav();
+                this.setupButtonNav();
+                this.setupWheelNav();
+                this.setupTouchNav();
+
+                // Restore slide from hash if present
+                const match = (window.location.hash || '').match(/^#(\d+)$/);
+                const startIdx = match ? Math.max(0, Math.min(parseInt(match[1], 10) - 1, this.slides.length - 1)) : 0;
+                this.showSlide(startIdx, false);
+            }
+
+            setupStageScale() {
+                const scale = () => {
+                    const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+                    const x = (window.innerWidth - 1920 * factor) / 2;
+                    const y = (window.innerHeight - 1080 * factor) / 2;
+                    this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+                };
+                scale();
+                window.addEventListener('resize', scale);
+            }
+
+            setupButtonNav() {
+                this.btnPrev.addEventListener('click', () => this.prev());
+                this.btnNext.addEventListener('click', () => this.next());
+            }
+
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.target && e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true') return;
+                    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+                    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                        e.preventDefault();
+                        this.next();
+                    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                        e.preventDefault();
+                        this.prev();
+                    } else if (e.key === 'Home' || e.key === 'r' || e.key === 'R') {
+                        e.preventDefault();
+                        this.showSlide(0);
+                    } else if (e.key === 'End') {
+                        e.preventDefault();
+                        this.showSlide(this.slides.length - 1);
+                    } else if (/^[1-9]$/.test(e.key)) {
+                        const idx = parseInt(e.key, 10) - 1;
+                        if (idx < this.slides.length) {
+                            e.preventDefault();
+                            this.showSlide(idx);
+                        }
+                    }
+                });
+            }
+
+            setupWheelNav() {
+                window.addEventListener('wheel', (e) => {
+                    if (this.wheelLock || Math.abs(e.deltaY) < 25) return;
+                    this.wheelLock = true;
+                    if (e.deltaY > 0) this.next();
+                    else this.prev();
+                    setTimeout(() => { this.wheelLock = false; }, 450);
+                }, { passive: true });
+            }
+
+            setupTouchNav() {
+                let startX = 0;
+                window.addEventListener('touchstart', (e) => {
+                    startX = e.changedTouches[0].clientX;
+                }, { passive: true });
+                window.addEventListener('touchend', (e) => {
+                    const dx = e.changedTouches[0].clientX - startX;
+                    if (Math.abs(dx) > 45) {
+                        if (dx < 0) this.next();
+                        else this.prev();
+                    }
+                }, { passive: true });
+            }
+
+            next() {
+                if (this.currentSlide < this.slides.length - 1) {
+                    this.showSlide(this.currentSlide + 1);
+                }
+            }
+
+            prev() {
+                if (this.currentSlide > 0) {
+                    this.showSlide(this.currentSlide - 1);
+                }
+            }
+
+            showSlide(index, updateHash = true) {
+                this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+                this.slides.forEach((slide, i) => {
+                    const isCurrent = i === this.currentSlide;
+                    slide.classList.toggle('active', isCurrent);
+                    slide.classList.toggle('visible', isCurrent);
+                });
+
+                const pad = (n) => String(n).padStart(2, '0');
+                this.counterEl.textContent = `${pad(this.currentSlide + 1)} / ${pad(this.slides.length)}`;
+                this.progressEl.style.width = `${((this.currentSlide + 1) / this.slides.length) * 100}%`;
+                this.btnPrev.disabled = this.currentSlide === 0;
+                this.btnNext.disabled = this.currentSlide === this.slides.length - 1;
+
+                if (updateHash) {
+                    try { history.replaceState(null, '', '#' + (this.currentSlide + 1)); } catch (_) {}
+                }
+            }
+        }
+
+        /* ===========================================
+           INLINE EDITOR (FRONTEND SLIDES STANDARD)
+           JS hover grace timeout (400ms) + E shortcut + Ctrl+S export
+           =========================================== */
+        class InlineEditor {
+            constructor() {
+                this.isActive = false;
+                this.toggleBtn = document.getElementById('editToggle');
+                this.hotzone = document.querySelector('.edit-hotzone');
+                this.storageKey = 'frontend-slides-fy2025-sales-v1';
+                this.hideTimeout = null;
+                this.editableSelector = 'h1, h2, h3, p, li, .stat-label, .stat-note, .cycle-target';
+
+                this.restoreSaved();
+                this.bindEvents();
+            }
+
+            bindEvents() {
+                this.toggleBtn.addEventListener('click', () => this.toggleEditMode());
+                this.hotzone.addEventListener('click', () => this.toggleEditMode());
+
+                this.hotzone.addEventListener('mouseenter', () => {
+                    clearTimeout(this.hideTimeout);
+                    this.toggleBtn.classList.add('show');
+                });
+                this.hotzone.addEventListener('mouseleave', () => {
+                    this.hideTimeout = setTimeout(() => {
+                        if (!this.isActive) this.toggleBtn.classList.remove('show');
+                    }, 400);
+                });
+                this.toggleBtn.addEventListener('mouseenter', () => {
+                    clearTimeout(this.hideTimeout);
+                });
+                this.toggleBtn.addEventListener('mouseleave', () => {
+                    this.hideTimeout = setTimeout(() => {
+                        if (!this.isActive) this.toggleBtn.classList.remove('show');
+                    }, 400);
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if ((e.key === 'e' || e.key === 'E') && !(e.target && e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true') && !e.metaKey && !e.ctrlKey) {
+                        this.toggleEditMode();
+                    }
+                    if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S') && this.isActive) {
+                        e.preventDefault();
+                        this.saveToStorage();
+                    }
+                });
+            }
+
+            toggleEditMode() {
+                this.isActive = !this.isActive;
+                document.body.classList.toggle('edit-mode', this.isActive);
+                this.toggleBtn.classList.toggle('active', this.isActive);
+                this.toggleBtn.textContent = this.isActive ? 'DONE (E)' : 'EDIT (E)';
+
+                document.querySelectorAll(this.editableSelector).forEach((el, idx) => {
+                    el.dataset.editId = String(idx);
+                    if (this.isActive) {
+                        el.setAttribute('contenteditable', 'true');
+                        el.addEventListener('input', () => this.saveToStorage());
+                    } else {
+                        el.removeAttribute('contenteditable');
+                    }
+                });
+                if (!this.isActive) this.saveToStorage();
+            }
+
+            saveToStorage() {
+                const payload = {};
+                document.querySelectorAll(this.editableSelector).forEach((el, idx) => {
+                    payload[idx] = el.innerHTML;
+                });
+                try { localStorage.setItem(this.storageKey, JSON.stringify(payload)); } catch (_) {}
+            }
+
+            restoreSaved() {
+                try {
+                    const raw = localStorage.getItem(this.storageKey);
+                    if (!raw) return;
+                    const payload = JSON.parse(raw);
+                    document.querySelectorAll(this.editableSelector).forEach((el, idx) => {
+                        if (payload[idx]) el.innerHTML = payload[idx];
+                    });
+                } catch (_) {}
+            }
+        }
+
+        window.deck = new SlidePresentation();
+        window.editor = new InlineEditor();
+    </script>
+</body>
+</html>

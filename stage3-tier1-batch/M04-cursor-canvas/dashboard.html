@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2025销售业绩交互式数据看板 · Cursor Native Canvas 离线镜像</title>
+<style>
+:root {
+  --bg-editor: #141414;
+  --bg-chrome: #1A1A1A;
+  --bg-elevated: #181818;
+  --text-primary: #F0F0F0;
+  --text-secondary: rgba(240, 240, 240, 0.74);
+  --text-tertiary: rgba(240, 240, 240, 0.62);
+  --text-quaternary: rgba(240, 240, 240, 0.36);
+  --fill-primary: rgba(240, 240, 240, 0.20);
+  --fill-secondary: rgba(240, 240, 240, 0.14);
+  --fill-tertiary: rgba(240, 240, 240, 0.08);
+  --fill-quaternary: rgba(240, 240, 240, 0.05);
+  --stroke-primary: rgba(240, 240, 240, 0.20);
+  --stroke-secondary: rgba(240, 240, 240, 0.12);
+  --stroke-tertiary: rgba(240, 240, 240, 0.08);
+  --accent-primary: #2E79B5;
+  --accent-control: #2E79B5;
+  --tone-info: #2E79B5;
+  --tone-success: #1F8A65;
+  --tone-warning: #F0A040;
+  --tone-danger: #C04848;
+  --tone-neutral: #888899;
+  --cat-blue: #2E79B5;
+  --cat-green: #1F8A65;
+  --cat-cyan: #2A9A8A;
+  --cat-purple: #7B64B8;
+  --cat-orange: #F0A040;
+  --cat-gray: #888899;
+  --cat-red: #C04848;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+[data-theme="light"] {
+  --bg-editor: #FFFFFF;
+  --bg-chrome: #F6F6F6;
+  --bg-elevated: #FAFAFA;
+  --text-primary: #141414;
+  --text-secondary: rgba(20, 20, 20, 0.74);
+  --text-tertiary: rgba(20, 20, 20, 0.62);
+  --text-quaternary: rgba(20, 20, 20, 0.36);
+  --fill-primary: rgba(20, 20, 20, 0.14);
+  --fill-secondary: rgba(20, 20, 20, 0.10);
+  --fill-tertiary: rgba(20, 20, 20, 0.06);
+  --fill-quaternary: rgba(20, 20, 20, 0.035);
+  --stroke-primary: rgba(20, 20, 20, 0.20);
+  --stroke-secondary: rgba(20, 20, 20, 0.12);
+  --stroke-tertiary: rgba(20, 20, 20, 0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: var(--bg-editor);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--tone-info); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.canvas-mirror-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 16px;
+  background: var(--bg-chrome);
+  border-bottom: 1px solid var(--stroke-tertiary);
+  font-size: 12px;
+  color: var(--text-tertiary);
+  flex-wrap: wrap;
+}
+.canvas-mirror-bar .left, .canvas-mirror-bar .right {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.canvas-badge {
+  display: inline-flex; align-items: center;
+  padding: 1px 8px; border-radius: 9999px;
+  background: var(--fill-tertiary);
+  border: 1px solid var(--stroke-secondary);
+  color: var(--text-primary);
+  font-weight: 500; font-size: 11px;
+}
+
+.page { margin: 0 auto; padding: 16px 20px 32px; }
+.stack { display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; }
+.row-wrap { flex-wrap: wrap; }
+.spacer { flex: 1; }
+.grid { display: grid; }
+
+h1 { font-size: 24px; line-height: 30px; font-weight: 590; letter-spacing: -0.01em; color: var(--text-primary); }
+h2 { font-size: 18px; line-height: 24px; font-weight: 590; color: var(--text-primary); }
+h3 { font-size: 15px; line-height: 21px; font-weight: 590; color: var(--text-primary); }
+.text-body { font-size: 14px; line-height: 20px; }
+.text-sm { font-size: 12px; line-height: 17px; }
+.tone-primary { color: var(--text-primary); }
+.tone-secondary { color: var(--text-secondary); }
+.tone-tertiary { color: var(--text-tertiary); }
+.fw-600 { font-weight: 600; }
+
+.divider { height: 1px; background: var(--stroke-tertiary); width: 100%; }
+
+.card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--stroke-secondary);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.card-header {
+  min-height: 28px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--stroke-tertiary);
+  background: var(--bg-chrome);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.card-body { padding: 12px 14px; flex: 1; }
+
+.stat-strip {
+  display: grid;
+  padding: 12px 16px;
+  background: var(--fill-quaternary);
+  border: 1px solid var(--stroke-tertiary);
+  border-radius: var(--radius-lg);
+}
+.stat-val { font-size: 20px; line-height: 26px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.stat-val.success { color: var(--tone-success); }
+.stat-val.info { color: var(--tone-info); }
+.stat-val.warning { color: var(--tone-warning); }
+.stat-val.danger { color: var(--tone-danger); }
+.stat-lbl { font-size: 12px; line-height: 16px; color: var(--text-tertiary); margin-top: 2px; }
+
+.callout {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--fill-quaternary);
+  border: 1px solid var(--stroke-tertiary);
+  border-left: 3px solid var(--tone-info);
+}
+.callout.warning { border-left-color: var(--tone-warning); }
+.callout.danger { border-left-color: var(--tone-danger); }
+.callout.success { border-left-color: var(--tone-success); }
+.callout-title { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+
+.pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 2px 9px; border-radius: 9999px;
+  font-size: 12px; line-height: 16px;
+  background: transparent;
+  border: 1px solid var(--stroke-secondary);
+  color: var(--text-secondary);
+  cursor: default;
+  user-select: none;
+}
+.pill.clickable { cursor: pointer; }
+.pill.clickable:hover { background: var(--fill-tertiary); color: var(--text-primary); }
+.pill.active {
+  background: var(--fill-primary);
+  border-color: var(--stroke-primary);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 26px; padding: 0 10px;
+  border-radius: var(--radius-md);
+  font-size: 12px; font-weight: 500;
+  border: 1px solid var(--stroke-secondary);
+  background: var(--fill-tertiary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: var(--fill-secondary); }
+.btn.primary { background: var(--accent-control); border-color: var(--accent-control); color: #FFFFFF; }
+.btn.primary:hover:not(:disabled) { opacity: 0.9; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+select.c-select {
+  width: 100%; height: 28px; padding: 0 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--stroke-secondary);
+  background: var(--bg-chrome);
+  color: var(--text-primary);
+  font-size: 12px;
+  outline: none;
+}
+select.c-select:focus { border-color: var(--accent-primary); }
+
+.toggle {
+  position: relative; width: 30px; height: 16px;
+  border-radius: 9999px;
+  background: var(--fill-secondary);
+  border: 1px solid var(--stroke-secondary);
+  cursor: pointer; display: inline-block; vertical-align: middle;
+}
+.toggle.on { background: var(--accent-primary); border-color: var(--accent-primary); }
+.toggle::after {
+  content: ""; position: absolute; top: 1px; left: 1px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: #FFFFFF; transition: transform 0.15s ease;
+}
+.toggle.on::after { transform: translateX(14px); }
+
+.usage-wrap { display: flex; flex-direction: column; gap: 5px; }
+.usage-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-tertiary); gap: 8px; }
+.usage-track {
+  display: flex; width: 100%; height: 8px;
+  background: var(--fill-tertiary);
+  border-radius: 9999px; overflow: hidden; gap: 2px;
+}
+.usage-seg { height: 100%; border-radius: 2px; }
+
+.table-shell {
+  border: 1px solid var(--stroke-secondary);
+  border-radius: var(--radius-lg);
+  overflow-x: auto;
+  background: var(--bg-elevated);
+}
+.table-shell.frameless { border: none; border-radius: 0; background: transparent; }
+table.c-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+table.c-table th {
+  text-align: left; padding: 7px 10px;
+  background: var(--bg-chrome);
+  color: var(--text-tertiary);
+  font-weight: 500;
+  border-bottom: 1px solid var(--stroke-tertiary);
+  white-space: nowrap;
+}
+table.c-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--stroke-tertiary);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+table.c-table tr:last-child td { border-bottom: none; }
+table.c-table.striped tbody tr:nth-child(even) td { background: var(--fill-quaternary); }
+table.c-table .num { text-align: right; }
+.row-dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 7px; vertical-align: middle;
+}
+
+.collapsible { border-bottom: 1px solid var(--stroke-tertiary); }
+.collapsible-hdr {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 4px; cursor: pointer; user-select: none;
+}
+.collapsible-hdr:hover { background: var(--fill-quaternary); }
+.chev { width: 14px; height: 14px; color: var(--text-tertiary); transition: transform 0.15s; flex-shrink: 0; }
+.collapsible.open .chev { transform: rotate(90deg); }
+.collapsible-body { padding: 0 8px 12px 34px; display: none; }
+.collapsible.open .collapsible-body { display: block; }
+
+.swatch {
+  width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; display: inline-block;
+}
+
+.chart-box { position: relative; width: 100%; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 6px; font-size: 11px; color: var(--text-secondary); }
+.chart-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.chart-legend-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.chart-tip {
+  position: absolute; pointer-events: none; z-index: 20;
+  background: var(--bg-chrome); border: 1px solid var(--stroke-primary);
+  border-radius: var(--radius-md); padding: 6px 8px;
+  font-size: 11px; color: var(--text-primary);
+  white-space: nowrap; display: none;
+}
+.pie-layout { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; }
+.pie-legend { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--text-secondary); }
+.pie-legend-row { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.pie-legend-row:hover { color: var(--text-primary); }
+
+@media (max-width: 960px) {
+  .grid-resp-2, .grid-resp-3, .grid-resp-4, .grid-resp-5 { grid-template-columns: 1fr !important; }
+}
+</style>
+</head>
+<body>
+<div class="canvas-mirror-bar">
+  <div class="left">
+    <span class="canvas-badge">M04 · Cursor Native Canvas</span>
+    <span>严格还原原生 Canvas 布局与 Token 风格（离线自包含镜像）</span>
+  </div>
+  <div class="right">
+    <a href="https://cursor.com/canvas/store-7ad66dfc-2d39-448b-879b-7d827d7fd2a6/e1cd1ba4-8ee2-4aa5-9cec-fe511fb99774" target="_blank" rel="noopener">在 Cursor 中打开原生 Canvas →</a>
+    <button id="themeBtn" class="btn" onclick="toggleTheme()">切换浅色主题</button>
+  </div>
+</div>
+<div class="page" style="max-width:1200px">
+
+<div class="stack" style="gap:16px">
+  <div class="row row-wrap" style="gap:12px">
+    <div class="stack" style="gap:2px">
+      <h1>2025销售业绩交互式数据看板</h1>
+      <span class="text-sm tone-tertiary">支持按时间（季度/月份）、区域、业务板块与客户等级多维联动筛选 · 数据来源：sales-order-details.csv（1,500笔订单精确聚合）</span>
+    </div>
+    <span class="spacer"></span>
+    <div class="row" style="gap:8px">
+      <span class="text-sm tone-secondary">均线参考</span>
+      <span id="d-avg-toggle" class="toggle on" role="switch" aria-checked="true" onclick="toggleAvg()"></span>
+      <button id="d-reset-btn" class="btn" disabled onclick="resetAll()">重置筛选</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span>多维交互筛选器</span><span id="d-hit-meta" class="tone-tertiary">当前命中 1500 笔订单 · 占全年营收 100.0%</span></div>
+    <div class="card-body">
+      <div class="stack" style="gap:12px">
+        <div class="row row-wrap" style="gap:8px">
+          <span class="text-sm fw-600 tone-secondary" style="width:60px">季度时段</span>
+          <div id="d-q-pills" class="row" style="gap:6px"></div>
+          <span class="spacer"></span>
+          <span class="text-sm fw-600 tone-secondary">客户等级</span>
+          <div id="d-t-pills" class="row" style="gap:6px"></div>
+        </div>
+        <div class="grid grid-resp-3" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+          <div class="stack" style="gap:4px">
+            <span class="text-sm tone-tertiary">具体月份</span>
+            <select id="d-sel-month" class="c-select"></select>
+          </div>
+          <div class="stack" style="gap:4px">
+            <span class="text-sm tone-tertiary">所属区域</span>
+            <select id="d-sel-region" class="c-select"></select>
+          </div>
+          <div class="stack" style="gap:4px">
+            <span class="text-sm tone-tertiary">业务板块</span>
+            <select id="d-sel-segment" class="c-select"></select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="d-empty" class="callout warning" style="display:none">
+    <div class="callout-title">当前筛选组合下暂无成交订单</div>
+    <div class="text-sm tone-secondary">请放宽月份、区域、业务板块或客户等级条件，或点击右上角“重置筛选”恢复全年全量视图。</div>
+  </div>
+
+  <div id="d-content" class="stack" style="gap:16px">
+    <div id="d-stats" class="stat-strip grid-resp-5" style="grid-template-columns:repeat(5,minmax(0,1fr));gap:12px"></div>
+    <div id="d-usage"></div>
+
+    <div class="grid grid-resp-2" style="grid-template-columns:1.5fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-header"><span>月度销售额与毛利趋势</span><span id="d-line-meta" class="tone-tertiary">单位：万元</span></div>
+        <div class="card-body"><div id="d-line"></div><div class="text-sm tone-tertiary" style="margin-top:8px">数据来源：sales-order-details.csv · X轴：月份 / Y轴：金额（万元）</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span>业务板块结构占比</span><span class="tone-tertiary">按当前筛选销售额占比</span></div>
+        <div class="card-body"><div id="d-pie"></div><div class="text-sm tone-tertiary" style="margin-top:8px">绿色表示毛利率 ≥ 50%，红色表示毛利率 &lt; 30%</div></div>
+      </div>
+    </div>
+
+    <div class="grid grid-resp-2" style="grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-header"><span>各区域销售额与毛利对比</span><span class="tone-tertiary">单位：万元</span></div>
+        <div class="card-body"><div id="d-bar-reg"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span>客户等级业绩与毛利分布</span><span class="tone-tertiary">单位：万元</span></div>
+        <div class="card-body"><div id="d-bar-tier"></div></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="row row-wrap" style="gap:8px">
+      <h2>聚合明细表</h2>
+      <span class="spacer"></span>
+      <div id="d-grp-pills" class="row" style="gap:6px"></div>
+    </div>
+    <div class="table-shell">
+      <table class="c-table striped">
+        <thead><tr><th>维度名称</th><th class="num">销售额(万元)</th><th class="num">营收占比</th><th class="num">毛利(万元)</th><th class="num">加权毛利率</th><th class="num">订单数</th><th class="num">客单价(万元)</th><th class="num">平均折扣率</th><th class="num">新客营收占比</th></tr></thead>
+        <tbody id="d-tbl"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+
+const TONE_COLOR = {
+  info: '#2E79B5',
+  success: '#1F8A65',
+  warning: '#F0A040',
+  danger: '#C04848',
+  neutral: '#888899',
+  blue: '#2E79B5',
+  green: '#1F8A65',
+  cyan: '#2A9A8A',
+  purple: '#7B64B8',
+  orange: '#F0A040',
+  gray: '#888899',
+  red: '#C04848',
+};
+const AUTO_SEQ = ['#2E79B5', '#1F8A65', '#7B64B8', '#F0A040', '#2A9A8A', '#C04848', '#888899'];
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = next === 'light' ? '切换深色主题' : '切换浅色主题';
+}
+
+function fmtNum(v, d = 1) {
+  return Number(v).toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+
+function renderUsageBar(el, { total, topLeft, topRight, segments }) {
+  const sum = segments.reduce((a, b) => a + Math.max(0, b.value), 0);
+  const denom = Math.max(total, sum, 1);
+  const segHtml = segments.map((s) => {
+    const w = (Math.max(0, s.value) / denom) * 100;
+    const c = TONE_COLOR[s.color] || AUTO_SEQ[0];
+    return `<div class="usage-seg" style="width:${w.toFixed(2)}%;background:${c}" title="${s.id}: ${fmtNum(s.value)}"></div>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="usage-wrap">
+      ${(topLeft || topRight) ? `<div class="usage-labels"><span>${topLeft || ''}</span><span>${topRight || ''}</span></div>` : ''}
+      <div class="usage-track">${segHtml}</div>
+    </div>`;
+}
+
+function renderLineChart(el, { categories, series, height = 220, fill = false, suffix = '', beginAtZero = true, yMin, yMax, refLine }) {
+  const W = 620, H = height;
+  const padL = 48, padR = 16, padT = 14, padB = 26;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const allVals = series.flatMap(s => s.data);
+  if (refLine) allVals.push(refLine.value);
+  let lo = yMin !== undefined ? yMin : (beginAtZero ? 0 : Math.min(...allVals) * 0.96);
+  let hi = yMax !== undefined ? yMax : Math.max(...allVals, 1) * 1.1;
+  if (hi <= lo) hi = lo + 10;
+  const xOf = (i) => categories.length <= 1 ? padL + pw / 2 : padL + (i / (categories.length - 1)) * pw;
+  const yOf = (v) => padT + ph - ((v - lo) / (hi - lo)) * ph;
+
+  let gridSvg = '';
+  for (let i = 0; i <= 4; i++) {
+    const val = lo + ((hi - lo) * i) / 4;
+    const y = yOf(val);
+    gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--stroke-tertiary)" stroke-width="1"/>`;
+    gridSvg += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="var(--text-tertiary)" font-size="10">${Math.round(val)}</text>`;
+  }
+  const xSvg = categories.map((c, i) => `<text x="${xOf(i)}" y="${H - 6}" text-anchor="middle" fill="var(--text-tertiary)" font-size="10">${c}</text>`).join('');
+
+  let refSvg = '';
+  if (refLine) {
+    const ry = yOf(refLine.value);
+    const rc = TONE_COLOR[refLine.tone] || '#888899';
+    refSvg = `<line x1="${padL}" y1="${ry}" x2="${W - padR}" y2="${ry}" stroke="${rc}" stroke-dasharray="4 3" stroke-width="1.2"/>
+      <text x="${W - padR - 2}" y="${ry - 4}" text-anchor="end" fill="${rc}" font-size="10">${refLine.label || ''}</text>`;
+  }
+
+  let seriesSvg = '';
+  series.forEach((s, si) => {
+    const col = TONE_COLOR[s.tone] || AUTO_SEQ[si % AUTO_SEQ.length];
+    const pts = s.data.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`);
+    if (fill && pts.length > 1) {
+      const area = `M ${xOf(0)},${padT + ph} L ${pts.join(' L ')} L ${xOf(s.data.length - 1)},${padT + ph} Z`;
+      seriesSvg += `<path d="${area}" fill="${col}" fill-opacity="0.12"/>`;
+    }
+    if (pts.length > 1) {
+      seriesSvg += `<polyline fill="none" stroke="${col}" stroke-width="2" points="${pts.join(' ')}"/>`;
+    }
+    s.data.forEach((v, i) => {
+      seriesSvg += `<circle cx="${xOf(i)}" cy="${yOf(v)}" r="3.2" fill="${col}"/>`;
+    });
+  });
+
+  const hoverRects = categories.map((c, i) => {
+    const bw = categories.length <= 1 ? pw : pw / categories.length;
+    const x = categories.length <= 1 ? padL : xOf(i) - bw / 2;
+    return `<rect x="${Math.max(padL, x)}" y="${padT}" width="${bw}" height="${ph}" fill="transparent" data-idx="${i}" class="lc-hit"/>`;
+  }).join('');
+
+  const legendHtml = series.length > 1 ? `<div class="chart-legend">${series.map((s, si) => {
+    const col = TONE_COLOR[s.tone] || AUTO_SEQ[si % AUTO_SEQ.length];
+    return `<span class="chart-legend-item"><span class="chart-legend-dot" style="background:${col}"></span>${s.name}</span>`;
+  }).join('')}</div>` : '';
+
+  el.innerHTML = `<div class="chart-box">${legendHtml}
+    <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block;overflow:visible">
+      ${gridSvg}${xSvg}${refSvg}${seriesSvg}
+      <line class="lc-guide" x1="0" y1="${padT}" x2="0" y2="${padT + ph}" stroke="var(--stroke-primary)" stroke-dasharray="2 2" style="display:none"/>
+      ${hoverRects}
+    </svg>
+    <div class="chart-tip"></div>
+  </div>`;
+
+  const box = el.querySelector('.chart-box');
+  const tip = el.querySelector('.chart-tip');
+  const guide = el.querySelector('.lc-guide');
+  el.querySelectorAll('.lc-hit').forEach(r => {
+    r.addEventListener('mouseenter', (e) => {
+      const idx = Number(r.getAttribute('data-idx'));
+      guide.setAttribute('x1', xOf(idx));
+      guide.setAttribute('x2', xOf(idx));
+      guide.style.display = 'block';
+      tip.innerHTML = `<div style="font-weight:600;margin-bottom:2px">${categories[idx]}</div>` +
+        series.map((s, si) => {
+          const col = TONE_COLOR[s.tone] || AUTO_SEQ[si % AUTO_SEQ.length];
+          return `<div><span style="color:${col}">●</span> ${s.name}: ${fmtNum(s.data[idx])}${suffix}</div>`;
+        }).join('');
+      tip.style.display = 'block';
+    });
+    r.addEventListener('mousemove', (e) => {
+      const rect = box.getBoundingClientRect();
+      const left = Math.min(rect.width - 150, Math.max(8, e.clientX - rect.left + 12));
+      tip.style.left = left + 'px';
+      tip.style.top = Math.max(8, e.clientY - rect.top - 36) + 'px';
+    });
+    r.addEventListener('mouseleave', () => {
+      guide.style.display = 'none';
+      tip.style.display = 'none';
+    });
+  });
+}
+
+function renderBarChart(el, { categories, series, height = 220, horizontal = false, suffix = '', showValues = false }) {
+  const W = 580, H = height;
+  const allVals = series.flatMap(s => s.data);
+  const maxVal = Math.max(...allVals, 1) * 1.15;
+  const legendHtml = series.length > 1 ? `<div class="chart-legend">${series.map((s, si) => {
+    const col = TONE_COLOR[s.tone] || AUTO_SEQ[si % AUTO_SEQ.length];
+    return `<span class="chart-legend-item"><span class="chart-legend-dot" style="background:${col}"></span>${s.name}</span>`;
+  }).join('')}</div>` : '';
+
+  let inner = '';
+  if (horizontal) {
+    const padL = 96, padR = 58, padT = 8, padB = 18;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const slot = ph / Math.max(categories.length, 1);
+    const barH = Math.min(18, (slot * 0.72) / series.length);
+    categories.forEach((cat, ci) => {
+      const yBase = padT + ci * slot + (slot - barH * series.length) / 2;
+      inner += `<text x="${padL - 8}" y="${yBase + (barH * series.length) / 2 + 4}" text-anchor="end" fill="var(--text-secondary)" font-size="11">${cat}</text>`;
+      series.forEach((s, si) => {
+        const val = s.data[ci] || 0;
+        const bw = (val / maxVal) * pw;
+        const y = yBase + si * barH;
+        const col = TONE_COLOR[s.tone] || AUTO_SEQ[(series.length === 1 ? ci : si) % AUTO_SEQ.length];
+        inner += `<rect x="${padL}" y="${y}" width="${Math.max(2, bw)}" height="${Math.max(4, barH - 2)}" rx="2" fill="${col}" class="bc-bar" data-cat="${cat}" data-ser="${s.name}" data-val="${val}"/>`;
+        if (showValues) {
+          inner += `<text x="${padL + bw + 5}" y="${y + barH / 2 + 3}" fill="var(--text-tertiary)" font-size="10">${fmtNum(val)}${suffix}</text>`;
+        }
+      });
+    });
+  } else {
+    const padL = 46, padR = 12, padT = 16, padB = 28;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    for (let i = 0; i <= 4; i++) {
+      const v = (maxVal * i) / 4;
+      const y = padT + ph - (v / maxVal) * ph;
+      inner += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--stroke-tertiary)" stroke-width="1"/>`;
+      inner += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="var(--text-tertiary)" font-size="10">${Math.round(v)}</text>`;
+    }
+    const slot = pw / Math.max(categories.length, 1);
+    const grpW = Math.min(slot * 0.7, 56);
+    const barW = grpW / series.length;
+    categories.forEach((cat, ci) => {
+      const xBase = padL + ci * slot + (slot - grpW) / 2;
+      inner += `<text x="${padL + ci * slot + slot / 2}" y="${H - 8}" text-anchor="middle" fill="var(--text-tertiary)" font-size="10">${cat}</text>`;
+      series.forEach((s, si) => {
+        const val = s.data[ci] || 0;
+        const bh = (val / maxVal) * ph;
+        const x = xBase + si * barW;
+        const y = padT + ph - bh;
+        const col = TONE_COLOR[s.tone] || AUTO_SEQ[(series.length === 1 ? ci : si) % AUTO_SEQ.length];
+        inner += `<rect x="${x}" y="${y}" width="${Math.max(4, barW - 2)}" height="${Math.max(1, bh)}" rx="2" fill="${col}" class="bc-bar" data-cat="${cat}" data-ser="${s.name}" data-val="${val}"/>`;
+        if (showValues) {
+          inner += `<text x="${x + (barW - 2) / 2}" y="${y - 4}" text-anchor="middle" fill="var(--text-tertiary)" font-size="9.5">${fmtNum(val, 0)}</text>`;
+        }
+      });
+    });
+  }
+
+  el.innerHTML = `<div class="chart-box">${legendHtml}
+    <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block">${inner}</svg>
+    <div class="chart-tip"></div>
+  </div>`;
+  const box = el.querySelector('.chart-box');
+  const tip = el.querySelector('.chart-tip');
+  el.querySelectorAll('.bc-bar').forEach(b => {
+    b.addEventListener('mouseenter', () => {
+      tip.innerHTML = `<div style="font-weight:600">${b.getAttribute('data-cat')}</div><div>${b.getAttribute('data-ser')}: ${fmtNum(b.getAttribute('data-val'))}${suffix}</div>`;
+      tip.style.display = 'block';
+    });
+    b.addEventListener('mousemove', (e) => {
+      const rect = box.getBoundingClientRect();
+      tip.style.left = Math.min(rect.width - 140, Math.max(8, e.clientX - rect.left + 10)) + 'px';
+      tip.style.top = Math.max(8, e.clientY - rect.top - 36) + 'px';
+    });
+    b.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+  });
+}
+
+function renderPieChart(el, { data, size = 180, donut = true }) {
+  const total = data.reduce((a, b) => a + Math.max(0, b.value), 0) || 1;
+  const cx = size / 2, cy = size / 2, r = size * 0.44, ri = donut ? size * 0.27 : 0;
+  let angle = -Math.PI / 2;
+  let paths = '';
+  data.forEach((d, idx) => {
+    const frac = Math.max(0, d.value) / total;
+    const sweep = frac * Math.PI * 2;
+    const col = TONE_COLOR[d.tone] || AUTO_SEQ[idx % AUTO_SEQ.length];
+    if (frac >= 0.9999) {
+      paths += `<circle cx="${cx}" cy="${cy}" r="${(r + ri) / 2}" fill="none" stroke="${col}" stroke-width="${r - ri}" data-idx="${idx}" class="pc-slice"/>`;
+    } else if (frac > 0) {
+      const x1 = cx + r * Math.cos(angle), y1 = cy + r * Math.sin(angle);
+      const x2 = cx + r * Math.cos(angle + sweep), y2 = cy + r * Math.sin(angle + sweep);
+      const x3 = cx + ri * Math.cos(angle + sweep), y3 = cy + ri * Math.sin(angle + sweep);
+      const x4 = cx + ri * Math.cos(angle), y4 = cy + ri * Math.sin(angle);
+      const large = sweep > Math.PI ? 1 : 0;
+      const p = donut
+        ? `M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} L ${x3} ${y3} A ${ri} ${ri} 0 ${large} 0 ${x4} ${y4} Z`
+        : `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`;
+      paths += `<path d="${p}" fill="${col}" stroke="var(--bg-elevated)" stroke-width="1.2" data-idx="${idx}" class="pc-slice"/>`;
+    }
+    angle += sweep;
+  });
+  const centerTxt = donut ? `<text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="var(--text-primary)" font-size="13" font-weight="600">${fmtNum(total, 0)}</text><text x="${cx}" y="${cy + 13}" text-anchor="middle" fill="var(--text-tertiary)" font-size="10">万元合计</text>` : '';
+  const legend = data.map((d, idx) => {
+    const col = TONE_COLOR[d.tone] || AUTO_SEQ[idx % AUTO_SEQ.length];
+    const pct = ((d.value / total) * 100).toFixed(1);
+    return `<div class="pie-legend-row" data-idx="${idx}"><span class="chart-legend-dot" style="background:${col}"></span><span>${d.label}</span><span style="color:var(--text-tertiary);margin-left:auto">${pct}%</span></div>`;
+  }).join('');
+  el.innerHTML = `<div class="pie-layout"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${paths}${centerTxt}</svg><div class="pie-legend">${legend}</div></div>`;
+}
+
+
+const REGIONS = ["华东","华南","华北","华中","西南"];
+const SEGMENTS = ["工业机器人","数控机床","自动化产线","智能传感器","工业软件","售后服务"];
+const TIERS = ["A","B","C"];
+const QUARTERS = { ALL:[1,2,3,4,5,6,7,8,9,10,11,12], Q1:[1,2,3], Q2:[4,5,6], Q3:[7,8,9], Q4:[10,11,12] };
+const TOTAL_ANNUAL_REV = 96890.4;
+const CUBE = [[1,0,0,0,376.7,133.5,3,13,0.2126,162.1,1],[1,0,0,1,313.3,112.6,2,8,0.1548,313.3,2],[1,0,0,2,240.1,84.5,3,9,0.0734,0.0,0],[1,0,1,0,117.9,38.8,1,5,0.0515,0.0,0],[1,0,1,1,631.0,178.5,5,37,0.356,161.5,2],[1,0,1,2,154.2,50.4,1,12,0.0224,0.0,0],[1,0,3,0,95.6,45.1,4,5,0.2614,72.1,3],[1,0,3,1,261.7,124.0,8,16,0.3254,0.0,0],[1,0,3,2,101.3,45.2,7,8,0.6067,64.2,5],[1,0,4,0,38.7,23.4,1,1,0.0517,0.0,0],[1,0,4,1,67.0,46.1,2,4,0.1295,42.8,1],[1,0,5,0,63.0,34.6,4,4,0.1776,0.0,0],[1,0,5,1,147.6,81.3,7,9,0.5033,10.2,1],[1,0,5,2,43.2,23.5,4,4,0.3045,0.0,0],[1,1,1,1,439.6,140.7,2,38,0.0509,0.0,0],[1,1,3,1,58.9,26.7,2,3,0.1177,40.2,1],[1,1,3,2,44.0,19.6,3,4,0.1708,19.1,1],[1,1,4,1,95.1,61.8,1,5,0.0136,0.0,0],[1,1,5,0,57.4,31.8,2,2,0.0209,0.0,0],[1,1,5,1,57.6,31.3,2,3,0.2123,16.3,1],[1,2,0,1,164.1,59.7,2,5,0.0702,164.1,2],[1,2,0,2,34.9,12.2,1,1,0.0411,0.0,0],[1,2,2,2,169.1,42.3,1,4,0.081,0.0,0],[1,2,3,0,15.7,7.9,1,1,0.0595,15.7,1],[1,2,3,1,40.0,19.5,3,3,0.09,21.5,2],[1,2,3,2,20.2,8.7,1,1,0.0732,0.0,0],[1,2,4,0,14.7,8.9,1,1,0.0479,0.0,0],[1,2,4,1,44.0,29.1,1,1,0.015,0.0,0],[1,2,4,2,16.8,10.6,1,1,0.1095,16.8,1],[1,2,5,1,35.1,20.1,2,2,0.1949,15.1,1],[1,2,5,2,26.3,14.3,2,2,0.1956,0.0,0],[1,3,0,2,123.9,46.2,1,5,0.0884,0.0,0],[1,3,2,1,387.6,114.5,1,12,0.0027,0.0,0],[1,3,4,1,41.4,26.0,1,4,0.0916,41.4,1],[1,3,4,2,18.5,12.3,1,1,0.1043,18.5,1],[1,3,5,0,23.8,12.7,1,1,0.0417,23.8,1],[1,3,5,1,33.9,19.1,1,1,0.0756,0.0,0],[1,4,0,1,260.8,84.4,1,8,0.0656,0.0,0],[1,4,3,0,55.2,25.0,1,1,0.1189,55.2,1],[1,4,3,1,42.5,18.7,2,2,0.1255,0.0,0],[1,4,3,2,33.0,15.4,2,2,0.124,33.0,2],[1,4,4,2,8.1,5.5,1,1,0.1119,8.1,1],[1,4,5,1,13.3,7.5,1,1,0.0239,13.3,1],[2,0,0,0,843.2,286.6,4,38,0.2502,555.5,3],[2,0,0,1,288.5,105.7,1,18,0.1126,0.0,0],[2,0,1,1,225.1,59.1,1,27,0.0549,0.0,0],[2,0,1,2,605.4,169.7,4,36,0.1559,238.7,1],[2,0,3,0,94.1,44.8,3,6,0.2194,41.1,1],[2,0,3,1,121.3,55.2,5,6,0.2319,0.0,0],[2,0,3,2,105.5,49.0,5,5,0.2159,8.8,1],[2,0,4,0,53.2,35.2,1,1,0.0637,53.2,1],[2,0,4,1,117.8,77.9,4,4,0.2213,0.0,0],[2,0,4,2,41.9,25.2,1,1,0.1123,41.9,1],[2,0,5,0,109.5,63.4,3,4,0.2652,79.7,2],[2,0,5,1,87.8,49.1,5,6,0.1659,5.0,1],[2,0,5,2,79.3,43.5,6,6,0.2778,17.5,1],[2,1,0,2,98.7,30.4,1,6,0.0901,98.7,1],[2,1,1,0,231.9,64.2,1,16,0.106,231.9,1],[2,1,2,2,180.2,44.7,1,8,0.0829,0.0,0],[2,1,3,1,28.4,13.2,1,2,0.0335,0.0,0],[2,1,3,2,16.1,7.1,1,1,0.1059,16.1,1],[2,1,4,2,97.6,61.4,2,3,0.123,51.8,1],[2,1,5,0,53.9,29.3,1,4,0.0891,0.0,0],[2,1,5,1,63.5,33.8,3,4,0.1077,38.8,1],[2,1,5,2,15.7,8.5,1,1,0.0408,0.0,0],[2,2,0,2,146.5,46.5,1,3,0.1086,0.0,0],[2,2,1,1,611.2,191.8,3,27,0.1592,0.0,0],[2,2,1,2,113.1,32.0,1,8,0.1165,0.0,0],[2,2,3,0,26.3,12.8,1,1,0.1138,26.3,1],[2,2,3,1,45.7,22.0,2,2,0.0213,23.0,1],[2,2,3,2,19.4,8.8,1,1,0.0328,0.0,0],[2,2,4,1,18.8,12.0,1,1,0.0349,0.0,0],[2,2,5,0,58.9,33.7,2,5,0.1513,16.4,1],[2,2,5,2,24.2,13.6,2,2,0.1245,7.9,1],[2,3,0,1,193.7,67.9,2,7,0.1742,59.5,1],[2,3,4,2,17.7,12.7,1,1,0.1165,0.0,0],[2,4,3,1,31.0,15.7,1,1,0.0285,31.0,1],[2,4,4,1,26.8,16.1,1,1,0.0198,0.0,0],[3,0,0,0,315.2,107.3,2,24,0.0614,0.0,0],[3,0,0,1,228.6,86.5,3,8,0.1105,52.9,1],[3,0,0,2,165.8,56.4,2,10,0.0881,40.8,1],[3,0,1,1,590.4,176.0,3,28,0.1912,0.0,0],[3,0,1,2,247.3,72.8,2,18,0.1266,0.0,0],[3,0,3,0,298.9,137.8,7,18,0.3925,137.5,3],[3,0,3,1,349.6,161.7,13,15,0.7656,26.6,1],[3,0,3,2,117.3,56.6,9,10,0.3722,32.1,2],[3,0,4,0,308.3,198.0,5,12,0.2661,0.0,0],[3,0,4,1,40.8,27.0,1,1,0.0123,0.0,0],[3,0,4,2,85.2,58.4,4,4,0.3534,46.8,2],[3,0,5,0,62.4,34.7,4,5,0.1485,11.8,1],[3,0,5,1,247.0,134.0,10,12,0.531,81.3,4],[3,0,5,2,91.3,50.6,7,7,0.3564,37.3,3],[3,1,0,0,279.8,84.4,1,16,0.1102,0.0,0],[3,1,0,1,264.1,96.6,2,15,0.093,144.4,1],[3,1,0,2,272.9,95.6,2,18,0.1005,190.4,1],[3,1,2,0,676.1,202.4,1,25,0.1145,0.0,0],[3,1,3,0,39.9,20.0,1,1,0.076,39.9,1],[3,1,3,1,80.7,38.9,3,3,0.1771,24.8,1],[3,1,3,2,67.8,31.7,3,3,0.1079,27.9,1],[3,1,4,0,59.6,42.6,1,4,0.1197,0.0,0],[3,1,4,1,107.2,71.1,2,10,0.0721,75.0,1],[3,1,4,2,24.6,16.8,1,1,0.0135,0.0,0],[3,1,5,0,46.6,24.7,2,2,0.1985,0.0,0],[3,1,5,1,10.7,5.9,1,1,0.0597,0.0,0],[3,1,5,2,15.3,7.9,1,1,0.0661,15.3,1],[3,2,0,1,250.4,87.0,2,9,0.1157,0.0,0],[3,2,1,0,123.3,37.3,1,3,0.071,0.0,0],[3,2,3,0,98.2,46.4,3,3,0.1799,41.4,1],[3,2,3,1,27.8,14.2,1,1,0.0924,0.0,0],[3,2,5,1,27.3,15.7,2,2,0.1876,0.0,0],[3,2,5,2,12.6,7.3,1,1,0.0344,0.0,0],[3,3,0,1,207.2,72.2,1,9,0.12,0.0,0],[3,3,0,2,109.9,34.9,1,5,0.1038,109.9,1],[3,3,1,2,157.3,49.9,1,10,0.0466,0.0,0],[3,3,2,1,590.6,165.7,1,32,0.1004,0.0,0],[3,3,3,1,52.5,24.6,2,2,0.2179,0.0,0],[3,3,3,2,53.3,23.8,3,3,0.1087,18.6,1],[3,3,4,0,21.0,14.2,1,1,0.116,0.0,0],[3,3,4,2,21.3,14.0,1,1,0.083,21.3,1],[3,3,5,0,97.5,52.1,2,2,0.1279,65.2,1],[3,4,0,1,109.5,41.5,1,6,0.0122,0.0,0],[3,4,0,2,83.1,30.2,1,2,0.054,0.0,0],[3,4,3,0,43.0,18.2,1,1,0.0667,0.0,0],[3,4,3,1,28.5,12.2,1,1,0.0321,0.0,0],[3,4,3,2,21.0,9.7,1,1,0.0572,0.0,0],[3,4,5,0,76.3,43.8,2,5,0.1754,52.7,1],[3,4,5,1,8.0,4.2,1,1,0.0986,0.0,0],[3,4,5,2,26.9,16.0,1,1,0.0761,0.0,0],[4,0,0,0,650.8,214.1,3,26,0.2146,514.8,2],[4,0,0,1,697.2,235.0,5,38,0.3267,409.8,3],[4,0,0,2,119.3,40.7,1,8,0.0843,0.0,0],[4,0,1,0,489.0,157.6,1,15,0.0022,0.0,0],[4,0,1,1,526.0,157.7,2,28,0.1263,526.0,2],[4,0,1,2,102.6,29.7,1,8,0.0873,0.0,0],[4,0,2,1,1016.9,239.0,2,67,0.0914,528.9,1],[4,0,3,0,233.8,111.9,7,14,0.2341,58.4,2],[4,0,3,1,377.8,179.7,14,15,0.9348,71.5,3],[4,0,3,2,162.1,72.7,11,11,0.6452,57.6,3],[4,0,4,0,43.6,27.5,1,1,0.1109,43.6,1],[4,0,4,1,123.8,80.3,2,5,0.075,96.1,1],[4,0,5,0,123.3,67.7,5,7,0.3237,78.4,3],[4,0,5,1,369.9,206.9,15,17,0.9174,128.7,5],[4,0,5,2,49.4,26.1,4,4,0.2319,14.0,1],[4,1,0,0,336.9,119.9,2,24,0.0427,130.3,1],[4,1,0,1,202.8,70.7,2,10,0.1458,0.0,0],[4,1,1,0,174.8,54.4,1,13,0.1141,174.8,1],[4,1,1,2,31.4,10.0,1,1,0.0346,0.0,0],[4,1,3,0,39.2,17.1,1,2,0.0062,39.2,1],[4,1,3,1,26.5,12.7,1,1,0.0096,0.0,0],[4,1,3,2,49.5,23.2,3,3,0.2938,0.0,0],[4,1,4,1,186.0,124.0,3,7,0.115,81.5,1],[4,1,5,0,28.4,15.8,1,1,0.0318,28.4,1],[4,1,5,1,38.4,20.4,4,4,0.4443,33.9,3],[4,2,0,0,78.0,24.0,1,3,0.1122,0.0,0],[4,2,0,1,112.3,38.8,2,4,0.1465,112.3,2],[4,2,1,0,184.6,56.0,1,15,0.1004,0.0,0],[4,2,3,1,75.8,36.8,4,6,0.2,57.9,3],[4,2,3,2,36.2,16.6,1,1,0.1042,0.0,0],[4,2,4,1,62.5,39.1,2,2,0.0724,33.6,1],[4,2,4,2,25.5,16.1,1,1,0.0907,25.5,1],[4,2,5,0,17.3,8.7,1,1,0.0527,17.3,1],[4,2,5,1,73.4,42.0,3,3,0.2025,35.9,1],[4,2,5,2,36.3,21.4,2,2,0.135,0.0,0],[4,3,1,1,156.4,44.2,1,6,0.0686,0.0,0],[4,3,1,2,94.1,28.7,1,4,0.1109,94.1,1],[4,3,4,1,90.6,60.8,2,4,0.1077,27.8,1],[4,4,1,1,208.7,67.4,1,11,0.0433,0.0,0],[4,4,3,1,35.0,15.8,1,3,0.1038,0.0,0],[4,4,3,2,6.7,3.1,1,1,0.0911,0.0,0],[4,4,4,1,63.4,44.1,2,2,0.1842,21.0,1],[4,4,5,1,42.7,22.6,1,4,0.0279,0.0,0],[5,0,0,0,597.4,197.4,3,42,0.1607,0.0,0],[5,0,0,1,683.7,226.1,5,32,0.3855,199.2,2],[5,0,0,2,489.9,156.6,5,37,0.3516,208.3,2],[5,0,1,0,299.4,90.9,1,9,0.088,299.4,1],[5,0,1,1,768.5,227.0,4,44,0.281,0.0,0],[5,0,1,2,345.9,101.2,4,23,0.3307,178.1,2],[5,0,2,0,904.4,220.7,2,35,0.1208,476.1,1],[5,0,2,1,328.7,88.1,1,36,0.0106,0.0,0],[5,0,3,0,358.1,172.7,8,12,0.3738,79.8,1],[5,0,3,1,366.1,172.6,14,21,0.8343,182.3,5],[5,0,3,2,154.2,73.2,9,9,0.6836,11.4,1],[5,0,4,0,142.8,92.1,3,6,0.2102,0.0,0],[5,0,4,1,128.8,85.8,3,4,0.1915,22.9,1],[5,0,4,2,155.3,100.3,6,10,0.3856,87.9,4],[5,0,5,0,225.0,122.4,8,11,0.5708,61.5,2],[5,0,5,1,275.6,149.3,10,14,0.4712,123.2,4],[5,0,5,2,40.7,22.0,3,3,0.1724,40.7,3],[5,1,0,0,70.0,22.3,1,2,0.067,0.0,0],[5,1,0,1,436.4,134.2,2,12,0.142,0.0,0],[5,1,0,2,66.4,22.1,1,1,0.045,0.0,0],[5,1,3,0,52.6,24.9,2,2,0.106,37.5,1],[5,1,3,1,84.0,42.4,2,2,0.1977,47.4,1],[5,1,4,1,27.8,19.4,1,1,0.0668,27.8,1],[5,1,5,0,29.4,15.6,3,3,0.286,8.9,1],[5,1,5,1,27.5,14.6,2,2,0.1752,0.0,0],[5,2,0,1,282.5,103.2,2,24,0.1061,0.0,0],[5,2,0,2,50.0,17.8,1,1,0.1141,50.0,1],[5,2,1,2,35.4,9.4,1,1,0.1165,0.0,0],[5,2,3,0,53.4,26.3,1,4,0.1166,53.4,1],[5,2,3,1,184.1,85.6,5,8,0.3384,23.7,1],[5,2,3,2,52.6,24.3,3,3,0.1626,23.8,1],[5,2,4,0,128.6,87.3,2,7,0.0207,0.0,0],[5,2,4,1,56.7,36.2,1,3,0.0527,0.0,0],[5,2,5,0,93.3,48.7,2,3,0.0947,0.0,0],[5,2,5,1,28.3,16.2,2,2,0.0607,28.3,2],[5,2,5,2,14.7,7.8,1,1,0.0688,14.7,1],[5,3,0,0,429.0,157.2,2,20,0.0565,0.0,0],[5,3,0,1,105.4,38.2,1,6,0.0252,0.0,0],[5,3,3,0,57.9,25.6,2,2,0.1571,57.9,2],[5,3,3,1,111.8,50.3,4,5,0.2066,33.0,1],[5,3,4,0,175.4,122.3,3,8,0.1246,0.0,0],[5,3,5,2,4.0,2.4,1,1,0.0926,0.0,0],[5,4,2,1,472.3,132.4,1,21,0.1092,0.0,0],[5,4,3,1,39.5,16.6,1,2,0.0474,0.0,0],[5,4,3,2,37.3,16.8,2,2,0.1095,18.8,1],[5,4,4,2,76.0,50.7,2,2,0.1326,76.0,2],[5,4,5,0,24.6,13.4,1,1,0.0109,0.0,0],[5,4,5,2,22.9,13.6,2,2,0.0763,22.9,2],[6,0,0,0,344.6,118.1,2,16,0.2019,0.0,0],[6,0,0,1,950.3,326.2,7,51,0.3044,358.9,3],[6,0,0,2,241.1,81.6,4,11,0.2062,120.8,2],[6,0,1,1,1145.9,323.1,4,61,0.2504,284.6,1],[6,0,1,2,361.1,98.8,2,19,0.0349,134.4,1],[6,0,2,1,509.3,134.4,1,23,0.0312,509.3,1],[6,0,3,0,64.5,31.6,3,3,0.2217,18.4,1],[6,0,3,1,208.3,100.5,9,9,0.5506,102.6,3],[6,0,3,2,135.9,62.5,6,7,0.4953,44.1,2],[6,0,4,0,496.9,326.7,8,21,0.4305,356.3,5],[6,0,4,1,149.6,95.2,5,6,0.2335,66.1,2],[6,0,4,2,177.5,116.1,6,6,0.2912,123.7,4],[6,0,5,0,233.4,122.5,7,9,0.276,48.2,3],[6,0,5,1,264.6,145.4,12,13,0.8013,102.4,6],[6,0,5,2,129.5,72.9,10,10,0.5787,35.6,3],[6,1,0,1,281.9,99.7,2,11,0.1166,0.0,0],[6,1,0,2,87.5,26.9,1,2,0.0268,87.5,1],[6,1,1,1,296.4,79.6,1,17,0.0486,0.0,0],[6,1,1,2,99.9,31.6,1,3,0.1158,0.0,0],[6,1,3,0,38.4,17.5,2,2,0.0897,28.0,1],[6,1,3,1,63.0,30.2,3,5,0.2715,20.6,1],[6,1,3,2,13.5,6.5,1,1,0.111,0.0,0],[6,1,4,0,104.4,67.8,2,8,0.076,43.7,1],[6,1,5,2,65.2,35.7,5,5,0.3743,23.8,2],[6,2,0,0,97.0,34.9,1,2,0.0989,0.0,0],[6,2,0,1,70.8,25.1,1,8,0.0299,0.0,0],[6,2,0,2,178.9,55.6,1,6,0.078,0.0,0],[6,2,3,0,41.3,19.5,1,1,0.0971,0.0,0],[6,2,3,1,49.7,21.7,2,2,0.1476,0.0,0],[6,2,4,0,24.9,16.2,1,2,0.0492,24.9,1],[6,2,4,1,39.2,26.1,1,2,0.0649,0.0,0],[6,2,5,1,53.0,28.9,3,3,0.2514,0.0,0],[6,2,5,2,51.0,26.8,4,5,0.2507,6.7,1],[6,3,0,0,101.5,30.6,1,3,0.074,0.0,0],[6,3,0,1,73.3,27.4,1,4,0.0172,0.0,0],[6,3,1,2,69.7,19.8,1,4,0.0785,69.7,1],[6,3,2,2,195.9,57.5,1,6,0.0983,0.0,0],[6,3,3,1,31.7,16.3,1,1,0.0103,0.0,0],[6,3,4,0,16.7,10.5,1,1,0.0041,0.0,0],[6,3,4,1,83.2,52.3,2,4,0.1247,0.0,0],[6,3,4,2,9.2,5.7,1,1,0.1133,0.0,0],[6,3,5,1,46.1,26.4,2,2,0.1105,20.0,1],[6,3,5,2,34.5,18.5,2,2,0.1435,0.0,0],[6,4,0,1,67.0,24.5,1,4,0.0366,0.0,0],[6,4,3,1,75.5,35.8,2,2,0.1066,0.0,0],[6,4,3,2,13.8,6.5,2,2,0.075,0.0,0],[6,4,4,1,151.7,93.8,2,10,0.2122,84.2,1],[7,0,0,0,755.1,245.6,3,34,0.2484,0.0,0],[7,0,0,1,379.8,135.4,5,15,0.2517,140.9,2],[7,0,0,2,157.0,48.1,1,5,0.1092,0.0,0],[7,0,1,0,196.7,51.6,1,12,0.0066,0.0,0],[7,0,1,1,1770.1,521.9,10,83,0.5321,907.9,4],[7,0,1,2,223.4,62.8,2,9,0.0814,112.8,1],[7,0,2,0,953.2,268.9,1,31,0.0347,953.2,1],[7,0,2,1,591.4,147.4,1,18,0.0527,591.4,1],[7,0,3,0,85.4,42.4,3,4,0.3184,47.2,2],[7,0,3,1,254.7,115.3,11,11,0.7443,113.8,4],[7,0,3,2,82.6,41.2,3,5,0.1132,34.3,1],[7,0,4,0,73.3,48.6,2,4,0.1886,40.0,1],[7,0,4,1,194.9,126.2,5,8,0.3761,58.6,1],[7,0,4,2,77.1,51.3,3,4,0.2013,0.0,0],[7,0,5,0,7.1,3.6,1,1,0.1043,7.1,1],[7,0,5,1,342.1,194.4,13,14,0.7107,214.2,8],[7,0,5,2,139.8,75.4,10,10,0.5214,92.8,6],[7,1,0,2,44.3,14.5,1,1,0.0346,44.3,1],[7,1,1,1,349.9,98.7,2,13,0.1893,0.0,0],[7,1,1,2,136.2,38.4,2,7,0.0917,0.0,0],[7,1,2,2,505.1,136.8,1,19,0.0381,0.0,0],[7,1,3,0,36.1,15.3,1,1,0.0352,36.1,1],[7,1,3,1,41.8,19.5,2,2,0.0842,18.6,1],[7,1,4,1,26.6,16.8,1,1,0.0892,0.0,0],[7,1,4,2,66.6,44.4,3,3,0.0372,53.2,2],[7,1,5,0,35.0,20.5,1,4,0.0764,35.0,1],[7,1,5,1,32.3,19.1,1,1,0.0963,0.0,0],[7,2,0,1,217.8,67.8,1,20,0.1074,0.0,0],[7,2,0,2,210.5,73.4,2,13,0.1393,0.0,0],[7,2,1,0,83.0,26.9,1,4,0.1089,0.0,0],[7,2,3,0,96.2,46.8,2,4,0.1409,96.2,2],[7,2,3,1,66.8,31.9,3,3,0.2506,23.6,1],[7,2,3,2,66.8,33.5,4,4,0.3978,33.0,1],[7,2,4,0,147.3,96.0,2,4,0.0899,0.0,0],[7,2,4,2,33.1,21.0,1,1,0.0306,33.1,1],[7,2,5,0,62.5,34.5,2,2,0.1398,16.9,1],[7,2,5,1,31.3,16.5,2,2,0.1205,24.5,1],[7,2,5,2,11.3,6.4,1,1,0.0459,0.0,0],[7,3,0,0,416.4,127.4,1,12,0.0813,0.0,0],[7,3,0,1,331.3,114.5,1,23,0.084,331.3,1],[7,3,3,1,23.7,11.0,1,1,0.0646,0.0,0],[7,3,3,2,13.3,6.0,1,1,0.003,0.0,0],[7,3,4,0,72.9,46.6,1,2,0.0195,72.9,1],[7,3,5,1,12.1,6.4,1,1,0.1106,0.0,0],[7,3,5,2,24.6,13.0,2,2,0.0775,0.0,0],[7,4,0,1,312.7,102.2,2,9,0.1629,193.6,1],[7,4,1,2,133.8,38.0,1,9,0.1166,0.0,0],[7,4,3,1,53.9,23.7,1,2,0.0681,53.9,1],[7,4,3,2,7.1,3.1,1,1,0.0862,7.1,1],[7,4,4,0,50.3,33.6,1,1,0.0142,0.0,0],[7,4,4,2,8.6,5.7,1,1,0.0603,0.0,0],[8,0,0,0,114.3,34.6,1,4,0.0647,0.0,0],[8,0,0,1,404.0,138.6,4,14,0.2267,0.0,0],[8,0,0,2,184.8,59.6,2,9,0.1128,0.0,0],[8,0,1,0,66.3,17.5,1,1,0.0016,0.0,0],[8,0,1,1,633.3,184.9,5,31,0.2495,0.0,0],[8,0,1,2,261.6,70.5,2,6,0.1076,261.6,2],[8,0,2,1,598.2,136.0,1,16,0.0736,598.2,1],[8,0,3,0,86.8,40.6,3,3,0.1582,23.4,1],[8,0,3,1,272.3,128.8,11,13,0.5812,30.1,1],[8,0,3,2,142.6,68.3,8,8,0.6156,73.4,4],[8,0,4,0,159.0,103.2,3,10,0.1269,0.0,0],[8,0,4,1,121.0,75.8,3,3,0.2283,49.9,1],[8,0,4,2,84.3,57.0,3,7,0.1381,41.2,1],[8,0,5,0,94.4,52.2,5,5,0.1992,74.5,4],[8,0,5,1,194.3,104.0,9,12,0.5672,93.6,4],[8,0,5,2,83.5,45.1,8,8,0.5544,53.9,5],[8,1,0,1,439.4,146.3,3,22,0.149,0.0,0],[8,1,1,1,68.3,20.4,1,2,0.1012,0.0,0],[8,1,3,1,132.5,64.5,5,5,0.2298,0.0,0],[8,1,4,1,29.8,19.3,1,1,0.0261,0.0,0],[8,1,5,2,12.6,6.7,1,1,0.0427,12.6,1],[8,2,0,0,168.3,62.8,1,8,0.001,0.0,0],[8,2,0,1,222.3,80.2,2,10,0.1582,0.0,0],[8,2,1,1,136.7,36.7,1,5,0.1182,0.0,0],[8,2,3,1,16.7,7.5,1,1,0.0335,16.7,1],[8,2,3,2,22.4,9.9,2,2,0.1387,0.0,0],[8,2,4,0,48.1,31.2,1,5,0.035,0.0,0],[8,2,4,2,37.4,24.3,2,4,0.0599,9.1,1],[8,2,5,0,27.4,16.1,1,2,0.0036,27.4,1],[8,2,5,1,48.8,27.3,2,2,0.1988,48.8,2],[8,2,5,2,13.9,8.0,1,1,0.0365,0.0,0],[8,3,0,1,137.5,49.9,2,7,0.0846,0.0,0],[8,3,1,1,149.7,41.8,1,5,0.0399,149.7,1],[8,3,3,2,15.9,6.9,1,1,0.0477,0.0,0],[8,3,4,0,64.5,40.7,1,2,0.0009,0.0,0],[8,3,5,1,49.1,28.1,2,2,0.1159,14.8,1],[8,3,5,2,22.7,12.9,3,3,0.1547,0.0,0],[8,4,0,1,305.6,101.9,2,9,0.1415,210.3,1],[8,4,3,1,47.9,21.1,2,2,0.1313,0.0,0],[8,4,3,2,8.4,3.8,1,1,0.04,0.0,0],[8,4,5,1,54.5,30.5,2,2,0.1079,0.0,0],[9,0,0,1,1182.0,415.0,9,53,0.5292,440.4,3],[9,0,0,2,447.7,148.4,5,20,0.2756,97.5,1],[9,0,1,0,733.6,220.3,2,21,0.1682,733.6,2],[9,0,1,1,444.6,133.3,3,32,0.2109,208.5,1],[9,0,1,2,91.3,24.6,1,2,0.0525,91.3,1],[9,0,3,0,126.3,59.3,3,4,0.2453,0.0,0],[9,0,3,1,211.4,96.1,9,12,0.4378,30.0,1],[9,0,3,2,285.3,139.0,15,17,0.723,115.0,7],[9,0,4,0,25.7,15.8,1,1,0.0943,25.7,1],[9,0,4,1,362.4,245.6,9,16,0.4709,13.6,1],[9,0,4,2,58.1,39.3,2,2,0.1837,20.2,1],[9,0,5,0,117.2,66.5,5,7,0.1884,0.0,0],[9,0,5,1,65.1,34.5,4,4,0.2492,16.3,1],[9,0,5,2,149.7,81.5,10,11,0.5863,79.5,6],[9,1,0,0,123.9,44.1,1,9,0.0125,0.0,0],[9,1,0,2,232.3,83.6,2,12,0.1692,105.8,1],[9,1,1,1,68.4,20.8,1,8,0.0236,0.0,0],[9,1,1,2,76.5,22.7,1,8,0.0695,0.0,0],[9,1,2,1,837.8,195.6,2,24,0.0588,0.0,0],[9,1,3,0,29.7,14.8,1,1,0.1054,0.0,0],[9,1,3,1,138.6,64.6,6,9,0.3954,124.9,4],[9,1,4,1,26.8,16.2,1,1,0.0477,0.0,0],[9,1,5,0,26.9,15.5,1,2,0.1061,26.9,1],[9,1,5,1,7.5,4.2,1,1,0.0153,0.0,0],[9,1,5,2,13.5,7.7,2,2,0.153,6.1,1],[9,2,1,1,398.1,120.6,1,14,0.0848,0.0,0],[9,2,2,1,419.1,110.3,1,27,0.1096,0.0,0],[9,2,3,1,13.0,5.8,1,1,0.0542,0.0,0],[9,2,3,2,8.2,3.5,1,1,0.0913,0.0,0],[9,2,4,1,7.5,4.8,1,1,0.0431,0.0,0],[9,2,4,2,24.3,16.5,1,1,0.0703,24.3,1],[9,2,5,1,33.5,18.9,1,1,0.1112,0.0,0],[9,2,5,2,42.6,23.9,3,3,0.114,12.8,1],[9,3,0,2,48.2,18.2,1,2,0.0598,48.2,1],[9,3,1,0,682.8,206.3,2,22,0.0847,404.8,1],[9,3,1,2,79.7,24.7,1,6,0.026,0.0,0],[9,3,3,1,41.8,20.0,3,3,0.2505,8.5,1],[9,3,3,2,19.0,8.9,1,1,0.0558,0.0,0],[9,3,5,0,31.6,16.2,1,1,0.0988,0.0,0],[9,3,5,1,16.7,10.0,1,1,0.0013,16.7,1],[9,3,5,2,15.3,8.2,1,1,0.1113,0.0,0],[9,4,0,1,153.0,48.0,1,5,0.0224,153.0,1],[9,4,0,2,39.6,12.8,1,2,0.021,0.0,0],[9,4,3,1,63.9,31.6,3,4,0.2762,28.4,2],[9,4,3,2,39.2,18.7,2,3,0.125,0.0,0],[9,4,4,0,37.3,24.7,1,1,0.1027,0.0,0],[9,4,4,1,79.2,53.8,2,2,0.0961,30.9,1],[9,4,5,1,52.8,29.7,2,4,0.1062,0.0,0],[9,4,5,2,8.5,4.8,1,1,0.0205,8.5,1],[10,0,0,0,469.4,153.6,2,26,0.072,316.3,1],[10,0,0,1,511.8,167.3,6,13,0.4175,122.4,2],[10,0,0,2,331.2,113.5,4,14,0.2522,42.3,1],[10,0,1,0,339.7,103.4,1,16,0.1118,339.7,1],[10,0,1,1,406.3,117.4,3,28,0.214,93.5,1],[10,0,1,2,291.2,83.1,2,7,0.1161,0.0,0],[10,0,2,1,1989.0,572.4,3,76,0.1574,0.0,0],[10,0,3,0,175.2,82.0,5,6,0.3388,0.0,0],[10,0,3,1,381.4,173.8,13,15,0.8508,105.6,4],[10,0,3,2,98.5,45.1,6,7,0.3328,79.6,5],[10,0,4,0,112.9,72.0,2,3,0.1309,0.0,0],[10,0,4,1,224.2,147.4,5,10,0.1761,61.0,1],[10,0,4,2,203.4,133.3,7,11,0.49,0.0,0],[10,0,5,0,38.8,21.8,1,1,0.1173,0.0,0],[10,0,5,1,342.3,190.1,17,19,1.0724,84.2,5],[10,0,5,2,129.0,70.5,10,11,0.6804,29.6,3],[10,1,0,0,253.5,83.4,1,11,0.0422,0.0,0],[10,1,0,1,333.2,103.3,2,9,0.1318,131.9,1],[10,1,0,2,56.8,18.7,1,6,0.0508,0.0,0],[10,1,1,0,157.9,47.5,1,6,0.0123,0.0,0],[10,1,1,1,220.4,66.1,1,5,0.0771,220.4,1],[10,1,3,0,40.5,18.4,1,1,0.0527,0.0,0],[10,1,3,1,68.9,30.7,3,4,0.139,9.0,1],[10,1,5,0,57.7,33.1,2,2,0.1175,0.0,0],[10,1,5,1,136.6,74.8,5,6,0.3329,67.3,3],[10,2,0,1,407.8,138.8,3,16,0.1867,0.0,0],[10,2,0,2,87.8,31.0,1,3,0.1193,0.0,0],[10,2,1,1,134.1,35.5,1,4,0.093,0.0,0],[10,2,1,2,68.7,19.7,1,1,0.08,68.7,1],[10,2,3,1,93.5,43.6,4,4,0.1577,11.6,1],[10,2,3,2,64.3,31.4,4,4,0.2697,7.5,1],[10,2,4,0,88.6,60.5,1,9,0.0081,0.0,0],[10,2,4,1,202.5,141.3,4,13,0.2547,89.1,1],[10,2,4,2,19.2,13.7,1,1,0.0166,19.2,1],[10,2,5,0,48.7,25.1,1,3,0.0504,0.0,0],[10,2,5,1,46.9,26.3,2,2,0.1345,34.3,1],[10,2,5,2,43.8,24.3,4,4,0.2301,14.1,1],[10,3,1,2,146.4,45.4,1,11,0.0047,0.0,0],[10,3,3,0,33.3,15.1,1,1,0.12,33.3,1],[10,3,3,1,32.4,14.5,1,1,0.0195,0.0,0],[10,3,5,0,46.4,24.3,1,3,0.0254,0.0,0],[10,3,5,1,43.5,24.9,2,3,0.1287,43.5,2],[10,3,5,2,32.5,18.2,2,2,0.0244,32.5,2],[10,4,3,0,25.8,10.9,1,1,0.0733,0.0,0],[10,4,3,1,25.0,12.4,2,2,0.0544,9.4,1],[10,4,5,1,54.7,29.7,2,2,0.122,34.3,1],[10,4,5,2,9.8,5.5,1,1,0.041,0.0,0],[11,0,0,0,381.2,139.4,2,11,0.1125,0.0,0],[11,0,0,1,186.4,60.2,2,6,0.1952,118.3,1],[11,0,0,2,282.6,100.4,3,9,0.167,282.6,3],[11,0,1,0,1282.5,376.1,5,62,0.3633,879.2,3],[11,0,1,1,918.8,277.5,4,24,0.2346,371.7,2],[11,0,1,2,446.7,130.8,3,25,0.1602,87.2,1],[11,0,2,0,525.4,144.1,1,21,0.0993,0.0,0],[11,0,2,2,353.2,80.4,1,25,0.0537,353.2,1],[11,0,3,0,199.2,91.6,5,6,0.3146,62.7,2],[11,0,3,1,257.8,124.6,11,15,0.6538,47.3,3],[11,0,3,2,134.0,63.7,8,8,0.6018,29.3,2],[11,0,4,0,123.3,84.4,2,11,0.1112,25.9,1],[11,0,4,1,264.7,172.6,6,11,0.3398,89.7,2],[11,0,4,2,100.6,67.1,4,5,0.3228,65.7,2],[11,0,5,0,206.2,114.0,6,10,0.3494,17.8,1],[11,0,5,1,164.3,88.6,10,10,0.3783,13.6,1],[11,0,5,2,122.7,67.9,9,9,0.4419,32.9,3],[11,1,0,0,253.5,85.2,2,14,0.0929,90.2,1],[11,1,0,1,183.9,67.4,2,8,0.1292,109.8,1],[11,1,0,2,148.1,54.7,2,3,0.1708,0.0,0],[11,1,1,0,370.6,110.0,1,25,0.0244,0.0,0],[11,1,2,1,519.5,149.2,1,54,0.0217,519.5,1],[11,1,3,0,100.4,46.9,3,3,0.2136,43.7,2],[11,1,3,1,99.8,46.6,3,6,0.1227,16.5,1],[11,1,3,2,44.8,21.1,2,2,0.1552,26.8,1],[11,1,4,0,143.6,95.3,2,5,0.1828,0.0,0],[11,1,4,1,46.7,29.1,1,3,0.0512,0.0,0],[11,1,4,2,29.5,20.6,1,2,0.0122,0.0,0],[11,1,5,0,13.0,7.4,1,1,0.0427,13.0,1],[11,1,5,1,18.7,11.2,1,1,0.0633,0.0,0],[11,1,5,2,27.5,15.7,2,2,0.1649,6.3,1],[11,2,0,1,108.4,33.6,1,3,0.0172,0.0,0],[11,2,0,2,358.7,127.3,3,26,0.1802,86.6,1],[11,2,3,1,41.6,18.1,1,1,0.0277,0.0,0],[11,2,4,2,25.1,16.1,1,2,0.0613,25.1,1],[11,2,5,1,80.2,42.9,3,4,0.1737,0.0,0],[11,2,5,2,61.4,33.3,5,5,0.4491,0.0,0],[11,3,0,0,372.8,119.0,1,11,0.1155,0.0,0],[11,3,1,0,122.5,36.8,1,3,0.006,0.0,0],[11,3,2,1,346.3,93.7,1,9,0.0235,0.0,0],[11,3,3,1,44.0,19.4,1,2,0.1088,0.0,0],[11,3,3,2,9.2,4.6,1,1,0.0197,9.2,1],[11,3,4,1,19.0,12.2,1,1,0.0372,0.0,0],[11,3,5,0,20.2,10.5,1,1,0.0729,20.2,1],[11,3,5,2,17.8,9.6,2,2,0.2265,6.3,1],[11,4,3,0,31.1,14.3,1,1,0.0491,0.0,0],[11,4,3,2,20.0,8.9,1,1,0.1086,0.0,0],[11,4,4,1,89.5,63.2,1,2,0.0839,0.0,0],[11,4,5,0,53.0,28.9,2,2,0.1109,0.0,0],[12,0,0,0,305.7,113.8,2,34,0.163,147.0,1],[12,0,0,1,1932.5,689.9,12,82,0.7909,828.8,5],[12,0,0,2,178.5,59.9,2,6,0.1569,108.6,1],[12,0,1,0,1277.9,387.6,3,76,0.3002,1277.9,3],[12,0,1,1,2259.8,655.5,12,116,0.5796,487.4,2],[12,0,1,2,429.1,129.0,3,26,0.1503,321.4,2],[12,0,2,0,279.9,82.0,1,8,0.0889,0.0,0],[12,0,3,0,291.6,132.1,7,9,0.2217,73.5,2],[12,0,3,1,218.7,103.1,10,10,0.4969,31.0,2],[12,0,3,2,259.5,122.7,14,17,0.8114,57.9,3],[12,0,4,0,74.1,50.1,2,2,0.1394,0.0,0],[12,0,4,1,492.8,324.1,10,23,0.6193,202.2,4],[12,0,4,2,41.4,25.4,1,1,0.0605,0.0,0],[12,0,5,0,212.7,114.8,6,7,0.4309,47.9,1],[12,0,5,1,115.8,62.4,5,6,0.3448,61.3,3],[12,0,5,2,189.2,104.5,12,12,0.7578,103.6,7],[12,1,0,0,65.9,21.2,1,2,0.0183,0.0,0],[12,1,0,1,247.6,85.1,2,13,0.0761,0.0,0],[12,1,0,2,86.8,32.6,1,5,0.0357,0.0,0],[12,1,3,1,123.6,56.7,3,10,0.1709,0.0,0],[12,1,3,2,11.0,4.9,1,1,0.0758,11.0,1],[12,1,4,0,15.5,9.6,1,1,0.0362,0.0,0],[12,1,4,1,222.0,147.8,4,8,0.3063,77.3,1],[12,1,4,2,48.9,33.1,1,2,0.0793,0.0,0],[12,1,5,1,53.6,28.8,3,3,0.1731,29.3,1],[12,1,5,2,25.1,15.0,2,2,0.0916,12.2,1],[12,2,1,0,308.0,99.9,1,11,0.0398,308.0,1],[12,2,1,2,608.4,188.0,4,25,0.1624,472.7,3],[12,2,3,0,20.7,9.8,1,1,0.0027,0.0,0],[12,2,3,1,30.3,13.3,2,2,0.1998,0.0,0],[12,2,3,2,16.5,7.8,1,1,0.0333,16.5,1],[12,2,4,0,52.4,33.4,1,2,0.0393,0.0,0],[12,2,4,1,101.8,67.3,2,4,0.1486,0.0,0],[12,2,5,1,13.7,7.3,1,1,0.0043,0.0,0],[12,2,5,2,36.1,20.2,3,3,0.3079,20.0,2],[12,3,0,0,202.0,67.2,1,5,0.0301,0.0,0],[12,3,0,2,121.1,40.5,1,8,0.1087,0.0,0],[12,3,3,1,17.9,7.9,1,1,0.1178,0.0,0],[12,3,3,2,27.7,12.1,1,2,0.0619,0.0,0],[12,3,4,2,54.2,38.2,1,3,0.0721,0.0,0],[12,3,5,0,48.8,26.5,1,2,0.0863,48.8,1],[12,3,5,1,18.7,10.1,1,1,0.0031,0.0,0],[12,3,5,2,7.6,3.9,1,1,0.0105,0.0,0],[12,4,0,2,35.1,11.5,1,1,0.1118,0.0,0],[12,4,1,2,48.1,14.3,1,2,0.0992,0.0,0],[12,4,3,1,54.2,26.0,1,3,0.0782,54.2,1],[12,4,3,2,12.5,6.1,1,1,0.1184,0.0,0],[12,4,4,1,33.2,20.2,1,1,0.0086,33.2,1],[12,4,4,2,30.0,19.3,1,2,0.0414,0.0,0],[12,4,5,0,27.7,14.9,1,2,0.0116,0.0,0],[12,4,5,1,55.7,31.5,2,4,0.1385,55.7,2]];
+
+const state = { quarter: 'ALL', month: 'ALL', region: 'ALL', segment: 'ALL', tier: 'ALL', groupBy: 'segment', showAvg: true };
+
+function initControls() {
+  const sm = document.getElementById('d-sel-month');
+  sm.innerHTML = `<option value="ALL">全部月份（跟随季度）</option>` + Array.from({length:12}, (_,i) => `<option value="${i+1}">2025年${i+1}月</option>`).join('');
+  sm.onchange = () => { state.month = sm.value; if (state.month !== 'ALL') state.quarter = 'ALL'; render(); };
+
+  const sr = document.getElementById('d-sel-region');
+  sr.innerHTML = `<option value="ALL">全部区域（5大区）</option>` + REGIONS.map(r => `<option value="${r}">${r}大区</option>`).join('');
+  sr.onchange = () => { state.region = sr.value; render(); };
+
+  const ss = document.getElementById('d-sel-segment');
+  ss.innerHTML = `<option value="ALL">全部板块（6板块）</option>` + SEGMENTS.map(s => `<option value="${s}">${s}</option>`).join('');
+  ss.onchange = () => { state.segment = ss.value; render(); };
+}
+
+function toggleAvg() {
+  state.showAvg = !state.showAvg;
+  document.getElementById('d-avg-toggle').classList.toggle('on', state.showAvg);
+  render();
+}
+
+function resetAll() {
+  state.quarter = 'ALL'; state.month = 'ALL'; state.region = 'ALL'; state.segment = 'ALL'; state.tier = 'ALL';
+  document.getElementById('d-sel-month').value = 'ALL';
+  document.getElementById('d-sel-region').value = 'ALL';
+  document.getElementById('d-sel-segment').value = 'ALL';
+  render();
+}
+
+function render() {
+  document.getElementById('d-q-pills').innerHTML = ['ALL','Q1','Q2','Q3','Q4'].map(q =>
+    `<span class="pill clickable ${state.quarter === q && state.month === 'ALL' ? 'active' : ''}" onclick="state.quarter='${q}';state.month='ALL';document.getElementById('d-sel-month').value='ALL';render()">${q === 'ALL' ? '全年' : q}</span>`
+  ).join('');
+  document.getElementById('d-t-pills').innerHTML = ['ALL','A','B','C'].map(t =>
+    `<span class="pill clickable ${state.tier === t ? 'active' : ''}" onclick="state.tier='${t}';render()">${t === 'ALL' ? '全部等级' : t + '级'}</span>`
+  ).join('');
+  document.getElementById('d-grp-pills').innerHTML = [['segment','按业务板块'],['region','按所属区域'],['tier','按客户等级'],['month','按月份']].map(([k,l]) =>
+    `<span class="pill clickable ${state.groupBy === k ? 'active' : ''}" onclick="state.groupBy='${k}';render()">${l}</span>`
+  ).join('');
+
+  const isFiltered = state.quarter !== 'ALL' || state.month !== 'ALL' || state.region !== 'ALL' || state.segment !== 'ALL' || state.tier !== 'ALL';
+  document.getElementById('d-reset-btn').disabled = !isFiltered;
+
+  const allowedMonths = state.month !== 'ALL' ? [Number(state.month)] : QUARTERS[state.quarter];
+  const rIdx = state.region === 'ALL' ? -1 : REGIONS.indexOf(state.region);
+  const sIdx = state.segment === 'ALL' ? -1 : SEGMENTS.indexOf(state.segment);
+  const tIdx = state.tier === 'ALL' ? -1 : TIERS.indexOf(state.tier);
+
+  const filtered = CUBE.filter(r =>
+    allowedMonths.includes(r[0]) &&
+    (rIdx === -1 || r[1] === rIdx) &&
+    (sIdx === -1 || r[2] === sIdx) &&
+    (tIdx === -1 || r[3] === tIdx)
+  );
+
+  let rev = 0, gp = 0, cnt = 0, qty = 0, discSum = 0, newRev = 0;
+  for (const r of filtered) { rev += r[4]; gp += r[5]; cnt += r[6]; qty += r[7]; discSum += r[8]; newRev += r[9]; }
+  const gm = rev > 0 ? (gp / rev) * 100 : 0;
+  const aov = cnt > 0 ? rev / cnt : 0;
+  const avgDisc = cnt > 0 ? (discSum / cnt) * 100 : 0;
+  const newShare = rev > 0 ? (newRev / rev) * 100 : 0;
+  const pctYear = (rev / TOTAL_ANNUAL_REV) * 100;
+
+  document.getElementById('d-hit-meta').textContent = `当前命中 ${cnt} 笔订单 · 占全年营收 ${pctYear.toFixed(1)}%`;
+  document.getElementById('d-empty').style.display = cnt === 0 ? 'block' : 'none';
+  document.getElementById('d-content').style.display = cnt === 0 ? 'none' : 'flex';
+  if (cnt === 0) return;
+
+  const gmCls = gm >= 40 ? 'success' : gm < 35 ? 'warning' : 'info';
+  document.getElementById('d-stats').innerHTML = `
+    <div><div class="stat-val">${fmtNum(rev)} 万</div><div class="stat-lbl">筛选销售额</div></div>
+    <div><div class="stat-val success">${fmtNum(gp)} 万</div><div class="stat-lbl">筛选毛利额</div></div>
+    <div><div class="stat-val ${gmCls}">${gm.toFixed(2)}%</div><div class="stat-lbl">加权毛利率</div></div>
+    <div><div class="stat-val info">${cnt} 笔 / ${aov.toFixed(1)}万</div><div class="stat-lbl">订单量 / 客单价</div></div>
+    <div><div class="stat-val">${newShare.toFixed(1)}%</div><div class="stat-lbl">新客营收占比（均折${avgDisc.toFixed(1)}%）</div></div>
+  `;
+
+  renderUsageBar(document.getElementById('d-usage'), {
+    total: TOTAL_ANNUAL_REV,
+    topLeft: `当前筛选覆盖全年总营收的 ${pctYear.toFixed(1)}%`,
+    topRight: `${fmtNum(rev)} / 96,890.4 万元`,
+    segments: [{ id: '筛选营收', value: rev, color: 'blue' }]
+  });
+
+  const mRev = {}, mGp = {};
+  allowedMonths.forEach(m => { mRev[m] = 0; mGp[m] = 0; });
+  filtered.forEach(r => { mRev[r[0]] += r[4]; mGp[r[0]] += r[5]; });
+  const revs = allowedMonths.map(m => Number(mRev[m].toFixed(1)));
+  const gps = allowedMonths.map(m => Number(mGp[m].toFixed(1)));
+  const avgR = revs.length ? Number((revs.reduce((a,b)=>a+b,0)/revs.length).toFixed(1)) : 0;
+  document.getElementById('d-line-meta').textContent = `单位：万元 · 月均 ${avgR}万`;
+  renderLineChart(document.getElementById('d-line'), {
+    categories: allowedMonths.map(m => `${m}月`),
+    series: [
+      { name: '销售额(万元)', data: revs, tone: 'info' },
+      { name: '毛利(万元)', data: gps, tone: 'success' },
+    ],
+    height: 225, fill: true, suffix: '万',
+    refLine: (state.showAvg && allowedMonths.length > 1) ? { value: avgR, label: `区间月均 ${avgR}万`, tone: 'neutral' } : null
+  });
+
+  function groupDim(names, idxPos) {
+    const arr = names.map(name => ({ name, rev:0, gp:0, cnt:0, discSum:0, newRev:0 }));
+    filtered.forEach(r => { const a = arr[r[idxPos]]; a.rev += r[4]; a.gp += r[5]; a.cnt += r[6]; a.discSum += r[8]; a.newRev += r[9]; });
+    return arr.filter(a => a.cnt > 0).sort((a,b) => b.rev - a.rev);
+  }
+  const bySeg = groupDim(SEGMENTS, 2);
+  const byReg = groupDim(REGIONS, 1);
+  const byTier = groupDim(TIERS.map(t => t + '级客户'), 3);
+
+  renderPieChart(document.getElementById('d-pie'), {
+    size: 185, donut: true,
+    data: bySeg.map(s => ({
+      label: s.name, value: Number(s.rev.toFixed(1)),
+      tone: s.gp/s.rev >= 0.5 ? 'success' : s.gp/s.rev < 0.3 ? 'danger' : 'info'
+    }))
+  });
+
+  renderBarChart(document.getElementById('d-bar-reg'), {
+    categories: byReg.map(r => r.name),
+    series: [
+      { name: '销售额(万元)', data: byReg.map(r => Number(r.rev.toFixed(1))), tone: 'info' },
+      { name: '毛利(万元)', data: byReg.map(r => Number(r.gp.toFixed(1))), tone: 'success' },
+    ],
+    height: 205, suffix: '万'
+  });
+
+  renderBarChart(document.getElementById('d-bar-tier'), {
+    horizontal: true,
+    categories: byTier.map(t => t.name),
+    series: [
+      { name: '销售额(万元)', data: byTier.map(t => Number(t.rev.toFixed(1))), tone: 'info' },
+      { name: '毛利(万元)', data: byTier.map(t => Number(t.gp.toFixed(1))), tone: 'success' },
+    ],
+    height: 205, suffix: '万'
+  });
+
+  let rows = bySeg;
+  if (state.groupBy === 'region') rows = byReg;
+  else if (state.groupBy === 'tier') rows = byTier;
+  else if (state.groupBy === 'month') {
+    const mArr = Array.from({length:12}, (_,i) => ({ name: `${i+1}月`, rev:0, gp:0, cnt:0, discSum:0, newRev:0 }));
+    filtered.forEach(r => { const a = mArr[r[0]-1]; a.rev += r[4]; a.gp += r[5]; a.cnt += r[6]; a.discSum += r[8]; a.newRev += r[9]; });
+    rows = mArr.filter(a => a.cnt > 0);
+  }
+  document.getElementById('d-tbl').innerHTML = rows.map(row => {
+    const rgm = row.rev > 0 ? (row.gp / row.rev) * 100 : 0;
+    const tone = rgm >= 50 ? 'success' : rgm < 30 ? 'danger' : rgm >= 40 ? 'info' : 'neutral';
+    const share = rev > 0 ? (row.rev / rev) * 100 : 0;
+    const raov = row.cnt > 0 ? row.rev / row.cnt : 0;
+    const rdisc = row.cnt > 0 ? (row.discSum / row.cnt) * 100 : 0;
+    const rnew = row.rev > 0 ? (row.newRev / row.rev) * 100 : 0;
+    return `<tr><td><span class="row-dot" style="background:${TONE_COLOR[tone]}"></span>${row.name}</td><td class="num">${fmtNum(row.rev)}</td><td class="num">${share.toFixed(1)}%</td><td class="num">${fmtNum(row.gp)}</td><td class="num">${rgm.toFixed(2)}%</td><td class="num">${row.cnt}</td><td class="num">${raov.toFixed(1)}</td><td class="num">${rdisc.toFixed(2)}%</td><td class="num">${rnew.toFixed(1)}%</td></tr>`;
+  }).join('');
+}
+
+initControls();
+render();
+
+</script>
+</body>
+</html>

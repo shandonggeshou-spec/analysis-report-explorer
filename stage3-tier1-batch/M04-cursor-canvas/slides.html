@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2025年度经营复盘演示幻灯片 · Cursor Native Canvas 离线镜像</title>
+<style>
+:root {
+  --bg-editor: #141414;
+  --bg-chrome: #1A1A1A;
+  --bg-elevated: #181818;
+  --text-primary: #F0F0F0;
+  --text-secondary: rgba(240, 240, 240, 0.74);
+  --text-tertiary: rgba(240, 240, 240, 0.62);
+  --text-quaternary: rgba(240, 240, 240, 0.36);
+  --fill-primary: rgba(240, 240, 240, 0.20);
+  --fill-secondary: rgba(240, 240, 240, 0.14);
+  --fill-tertiary: rgba(240, 240, 240, 0.08);
+  --fill-quaternary: rgba(240, 240, 240, 0.05);
+  --stroke-primary: rgba(240, 240, 240, 0.20);
+  --stroke-secondary: rgba(240, 240, 240, 0.12);
+  --stroke-tertiary: rgba(240, 240, 240, 0.08);
+  --accent-primary: #2E79B5;
+  --accent-control: #2E79B5;
+  --tone-info: #2E79B5;
+  --tone-success: #1F8A65;
+  --tone-warning: #F0A040;
+  --tone-danger: #C04848;
+  --tone-neutral: #888899;
+  --cat-blue: #2E79B5;
+  --cat-green: #1F8A65;
+  --cat-cyan: #2A9A8A;
+  --cat-purple: #7B64B8;
+  --cat-orange: #F0A040;
+  --cat-gray: #888899;
+  --cat-red: #C04848;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+[data-theme="light"] {
+  --bg-editor: #FFFFFF;
+  --bg-chrome: #F6F6F6;
+  --bg-elevated: #FAFAFA;
+  --text-primary: #141414;
+  --text-secondary: rgba(20, 20, 20, 0.74);
+  --text-tertiary: rgba(20, 20, 20, 0.62);
+  --text-quaternary: rgba(20, 20, 20, 0.36);
+  --fill-primary: rgba(20, 20, 20, 0.14);
+  --fill-secondary: rgba(20, 20, 20, 0.10);
+  --fill-tertiary: rgba(20, 20, 20, 0.06);
+  --fill-quaternary: rgba(20, 20, 20, 0.035);
+  --stroke-primary: rgba(20, 20, 20, 0.20);
+  --stroke-secondary: rgba(20, 20, 20, 0.12);
+  --stroke-tertiary: rgba(20, 20, 20, 0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: var(--bg-editor);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--tone-info); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.canvas-mirror-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 16px;
+  background: var(--bg-chrome);
+  border-bottom: 1px solid var(--stroke-tertiary);
+  font-size: 12px;
+  color: var(--text-tertiary);
+  flex-wrap: wrap;
+}
+.canvas-mirror-bar .left, .canvas-mirror-bar .right {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.canvas-badge {
+  display: inline-flex; align-items: center;
+  padding: 1px 8px; border-radius: 9999px;
+  background: var(--fill-tertiary);
+  border: 1px solid var(--stroke-secondary);
+  color: var(--text-primary);
+  font-weight: 500; font-size: 11px;
+}
+
+.page { margin: 0 auto; padding: 16px 20px 32px; }
+.stack { display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; }
+.row-wrap { flex-wrap: wrap; }
+.spacer { flex: 1; }
+.grid { display: grid; }
+
+h1 { font-size: 24px; line-height: 30px; font-weight: 590; letter-spacing: -0.01em; color: var(--text-primary); }
+h2 { font-size: 18px; line-height: 24px; font-weight: 590; color: var(--text-primary); }
+h3 { font-size: 15px; line-height: 21px; font-weight: 590; color: var(--text-primary); }
+.text-body { font-size: 14px; line-height: 20px; }
+.text-sm { font-size: 12px; line-height: 17px; }
+.tone-primary { color: var(--text-primary); }
+.tone-secondary { color: var(--text-secondary); }
+.tone-tertiary { color: var(--text-tertiary); }
+.fw-600 { font-weight: 600; }
+
+.divider { height: 1px; background: var(--stroke-tertiary); width: 100%; }
+
+.card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--stroke-secondary);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.card-header {
+  min-height: 28px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--stroke-tertiary);
+  background: var(--bg-chrome);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.card-body { padding: 12px 14px; flex: 1; }
+
+.stat-strip {
+  display: grid;
+  padding: 12px 16px;
+  background: var(--fill-quaternary);
+  border: 1px solid var(--stroke-tertiary);
+  border-radius: var(--radius-lg);
+}
+.stat-val { font-size: 20px; line-height: 26px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.stat-val.success { color: var(--tone-success); }
+.stat-val.info { color: var(--tone-info); }
+.stat-val.warning { color: var(--tone-warning); }
+.stat-val.danger { color: var(--tone-danger); }
+.stat-lbl { font-size: 12px; line-height: 16px; color: var(--text-tertiary); margin-top: 2px; }
+
+.callout {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--fill-quaternary);
+  border: 1px solid var(--stroke-tertiary);
+  border-left: 3px solid var(--tone-info);
+}
+.callout.warning { border-left-color: var(--tone-warning); }
+.callout.danger { border-left-color: var(--tone-danger); }
+.callout.success { border-left-color: var(--tone-success); }
+.callout-title { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+
+.pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 2px 9px; border-radius: 9999px;
+  font-size: 12px; line-height: 16px;
+  background: transparent;
+  border: 1px solid var(--stroke-secondary);
+  color: var(--text-secondary);
+  cursor: default;
+  user-select: none;
+}
+.pill.clickable { cursor: pointer; }
+.pill.clickable:hover { background: var(--fill-tertiary); color: var(--text-primary); }
+.pill.active {
+  background: var(--fill-primary);
+  border-color: var(--stroke-primary);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 26px; padding: 0 10px;
+  border-radius: var(--radius-md);
+  font-size: 12px; font-weight: 500;
+  border: 1px solid var(--stroke-secondary);
+  background: var(--fill-tertiary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: var(--fill-secondary); }
+.btn.primary { background: var(--accent-control); border-color: var(--accent-control); color: #FFFFFF; }
+.btn.primary:hover:not(:disabled) { opacity: 0.9; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+select.c-select {
+  width: 100%; height: 28px; padding: 0 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--stroke-secondary);
+  background: var(--bg-chrome);
+  color: var(--text-primary);
+  font-size: 12px;
+  outline: none;
+}
+select.c-select:focus { border-color: var(--accent-primary); }
+
+.toggle {
+  position: relative; width: 30px; height: 16px;
+  border-radius: 9999px;
+  background: var(--fill-secondary);
+  border: 1px solid var(--stroke-secondary);
+  cursor: pointer; display: inline-block; vertical-align: middle;
+}
+.toggle.on { background: var(--accent-primary); border-color: var(--accent-primary); }
+.toggle::after {
+  content: ""; position: absolute; top: 1px; left: 1px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: #FFFFFF; transition: transform 0.15s ease;
+}
+.toggle.on::after { transform: translateX(14px); }
+
+.usage-wrap { display: flex; flex-direction: column; gap: 5px; }
+.usage-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-tertiary); gap: 8px; }
+.usage-track {
+  display: flex; width: 100%; height: 8px;
+  background: var(--fill-tertiary);
+  border-radius: 9999px; overflow: hidden; gap: 2px;
+}
+.usage-seg { height: 100%; border-radius: 2px; }
+
+.table-shell {
+  border: 1px solid var(--stroke-secondary);
+  border-radius: var(--radius-lg);
+  overflow-x: auto;
+  background: var(--bg-elevated);
+}
+.table-shell.frameless { border: none; border-radius: 0; background: transparent; }
+table.c-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+table.c-table th {
+  text-align: left; padding: 7px 10px;
+  background: var(--bg-chrome);
+  color: var(--text-tertiary);
+  font-weight: 500;
+  border-bottom: 1px solid var(--stroke-tertiary);
+  white-space: nowrap;
+}
+table.c-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--stroke-tertiary);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+table.c-table tr:last-child td { border-bottom: none; }
+table.c-table.striped tbody tr:nth-child(even) td { background: var(--fill-quaternary); }
+table.c-table .num { text-align: right; }
+.row-dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 7px; vertical-align: middle;
+}
+
+.collapsible { border-bottom: 1px solid var(--stroke-tertiary); }
+.collapsible-hdr {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 4px; cursor: pointer; user-select: none;
+}
+.collapsible-hdr:hover { background: var(--fill-quaternary); }
+.chev { width: 14px; height: 14px; color: var(--text-tertiary); transition: transform 0.15s; flex-shrink: 0; }
+.collapsible.open .chev { transform: rotate(90deg); }
+.collapsible-body { padding: 0 8px 12px 34px; display: none; }
+.collapsible.open .collapsible-body { display: block; }
+
+.swatch {
+  width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; display: inline-block;
+}
+
+.chart-box { position: relative; width: 100%; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 6px; font-size: 11px; color: var(--text-secondary); }
+.chart-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.chart-legend-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.chart-tip {
+  position: absolute; pointer-events: none; z-index: 20;
+  background: var(--bg-chrome); border: 1px solid var(--stroke-primary);
+  border-radius: var(--radius-md); padding: 6px 8px;
+  font-size: 11px; color: var(--text-primary);
+  white-space: nowrap; display: none;
+}
+.pie-layout { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; }
+.pie-legend { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--text-secondary); }
+.pie-legend-row { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.pie-legend-row:hover { color: var(--text-primary); }
+
+@media (max-width: 960px) {
+  .grid-resp-2, .grid-resp-3, .grid-resp-4, .grid-resp-5 { grid-template-columns: 1fr !important; }
+}
+</style>
+</head>
+<body>
+<div class="canvas-mirror-bar">
+  <div class="left">
+    <span class="canvas-badge">M04 · Cursor Native Canvas</span>
+    <span>严格还原原生 Canvas 布局与 Token 风格（离线自包含镜像）</span>
+  </div>
+  <div class="right">
+    <a href="https://cursor.com/canvas/store-7ad66dfc-2d39-448b-879b-7d827d7fd2a6/a4a72f09-c611-422b-9b22-c0e1557f3e74" target="_blank" rel="noopener">在 Cursor 中打开原生 Canvas →</a>
+    <button id="themeBtn" class="btn" onclick="toggleTheme()">切换浅色主题</button>
+  </div>
+</div>
+<div class="page" style="max-width:1120px">
+
+<div class="stack" style="gap:14px">
+  <div class="row row-wrap" style="gap:8px">
+    <span id="s-counter" class="text-sm fw-600 tone-secondary">2025年度经营复盘汇报 · 第 1 / 8 页</span>
+    <span class="spacer"></span>
+    <span class="text-sm tone-tertiary">支持键盘 ← / → 翻页</span>
+    <button id="s-prev" class="btn" onclick="go(-1)">上一页</button>
+    <button id="s-next" class="btn primary" onclick="go(1)">下一页</button>
+  </div>
+  <div id="s-progress"></div>
+  <div id="s-pills" class="row row-wrap" style="gap:6px"></div>
+  <div id="s-stage" style="min-height:490px;padding:24px 28px;background:var(--bg-elevated);border:1px solid var(--stroke-secondary);border-radius:var(--radius-lg)"></div>
+</div>
+
+</div>
+<script>
+
+const TONE_COLOR = {
+  info: '#2E79B5',
+  success: '#1F8A65',
+  warning: '#F0A040',
+  danger: '#C04848',
+  neutral: '#888899',
+  blue: '#2E79B5',
+  green: '#1F8A65',
+  cyan: '#2A9A8A',
+  purple: '#7B64B8',
+  orange: '#F0A040',
+  gray: '#888899',
+  red: '#C04848',
+};
+const AUTO_SEQ = ['#2E79B5', '#1F8A65', '#7B64B8', '#F0A040', '#2A9A8A', '#C04848', '#888899'];
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = next === 'light' ? '切换深色主题' : '切换浅色主题';
+}
+
+function fmtNum(v, d = 1) {
+  return Number(v).toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+
+function renderUsageBar(el, { total, topLeft, topRight, segments }) {
+  const sum = segments.reduce((a, b) => a + Math.max(0, b.value), 0);
+  const denom = Math.max(total, sum, 1);
+  const segHtml = segments.map((s) => {
+    const w = (Math.max(0, s.value) / denom) * 100;
+    const c = TONE_COLOR[s.color] || AUTO_SEQ[0];
+    return `<div class="usage-seg" style="width:${w.toFixed(2)}%;background:${c}" title="${s.id}: ${fmtNum(s.value)}"></div>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="usage-wrap">
+      ${(topLeft || topRight) ? `<div class="usage-labels"><span>${topLeft || ''}</span><span>${topRight || ''}</span></div>` : ''}
+      <div class="usage-track">${segHtml}</div>
+    </div>`;
+}
+
+function renderLineChart(el, { categories, series, height = 220, fill = false, suffix = '', beginAtZero = true, yMin, yMax, refLine }) {
+  const W = 620, H = height;
+  const padL = 48, padR = 16, padT = 14, padB = 26;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const allVals = series.flatMap(s => s.data);
+  if (refLine) allVals.push(refLine.value);
+  let lo = yMin !== undefined ? yMin : (beginAtZero ? 0 : Math.min(...allVals) * 0.96);
+  let hi = yMax !== undefined ? yMax : Math.max(...allVals, 1) * 1.1;
+  if (hi <= lo) hi = lo + 10;
+  const xOf = (i) => categories.length <= 1 ? padL + pw / 2 : padL + (i / (categories.length - 1)) * pw;
+  const yOf = (v) => padT + ph - ((v - lo) / (hi - lo)) * ph;
+
+  let gridSvg = '';
+  for (let i = 0; i <= 4; i++) {
+    const val = lo + ((hi - lo) * i) / 4;
+    const y = yOf(val);
+    gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--stroke-tertiary)" stroke-width="1"/>`;
+    gridSvg += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="var(--text-tertiary)" font-size="10">${Math.round(val)}</text>`;
+  }
+  const xSvg = categories.map((c, i) => `<text x="${xOf(i)}" y="${H - 6}" text-anchor="middle" fill="var(--text-tertiary)" font-size="10">${c}</text>`).join('');
+
+  let refSvg = '';
+  if (refLine) {
+    const ry = yOf(refLine.value);
+    const rc = TONE_COLOR[refLine.tone] || '#888899';
+    refSvg = `<line x1="${padL}" y1="${ry}" x2="${W - padR}" y2="${ry}" stroke="${rc}" stroke-dasharray="4 3" stroke-width="1.2"/>
+      <text x="${W - padR - 2}" y="${ry - 4}" text-anchor="end" fill="${rc}" font-size="10">${refLine.label || ''}</text>`;
+  }
+
+  let seriesSvg = '';
+  series.forEach((s, si) => {
+    const col = TONE_COLOR[s.tone] || AUTO_SEQ[si % AUTO_SEQ.length];
+    const pts = s.data.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`);
+    if (fill && pts.length > 1) {
+      const area = `M ${xOf(0)},${padT + ph} L ${pts.join(' L ')} L ${xOf(s.data.length - 1)},${padT + ph} Z`;
+      seriesSvg += `<path d="${area}" fill="${col}" fill-opacity="0.12"/>`;
+    }
+    if (pts.length > 1) {
+      seriesSvg += `<polyline fill="none" stroke="${col}" stroke-width="2" points="${pts.join(' ')}"/>`;
+    }
+    s.data.forEach((v, i) => {
+      seriesSvg += `<circle cx="${xOf(i)}" cy="${yOf(v)}" r="3.2" fill="${col}"/>`;
+    });
+  });
+
+  const hoverRects = categories.map((c, i) => {
+    const bw = categories.length <= 1 ? pw : pw / categories.length;
+    const x = categories.length <= 1 ? padL : xOf(i) - bw / 2;
+    return `<rect x="${Math.max(padL, x)}" y="${padT}" width="${bw}" height="${ph}" fill="transparent" data-idx="${i}" class="lc-hit"/>`;
+  }).join('');
+
+  const legendHtml = series.length > 1 ? `<div class="chart-legend">${series.map((s, si) => {
+    const col = TONE_COLOR[s.tone] || AUTO_SEQ[si % AUTO_SEQ.length];
+    return `<span class="chart-legend-item"><span class="chart-legend-dot" style="background:${col}"></span>${s.name}</span>`;
+  }).join('')}</div>` : '';
+
+  el.innerHTML = `<div class="chart-box">${legendHtml}
+    <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block;overflow:visible">
+      ${gridSvg}${xSvg}${refSvg}${seriesSvg}
+      <line class="lc-guide" x1="0" y1="${padT}" x2="0" y2="${padT + ph}" stroke="var(--stroke-primary)" stroke-dasharray="2 2" style="display:none"/>
+      ${hoverRects}
+    </svg>
+    <div class="chart-tip"></div>
+  </div>`;
+
+  const box = el.querySelector('.chart-box');
+  const tip = el.querySelector('.chart-tip');
+  const guide = el.querySelector('.lc-guide');
+  el.querySelectorAll('.lc-hit').forEach(r => {
+    r.addEventListener('mouseenter', (e) => {
+      const idx = Number(r.getAttribute('data-idx'));
+      guide.setAttribute('x1', xOf(idx));
+      guide.setAttribute('x2', xOf(idx));
+      guide.style.display = 'block';
+      tip.innerHTML = `<div style="font-weight:600;margin-bottom:2px">${categories[idx]}</div>` +
+        series.map((s, si) => {
+          const col = TONE_COLOR[s.tone] || AUTO_SEQ[si % AUTO_SEQ.length];
+          return `<div><span style="color:${col}">●</span> ${s.name}: ${fmtNum(s.data[idx])}${suffix}</div>`;
+        }).join('');
+      tip.style.display = 'block';
+    });
+    r.addEventListener('mousemove', (e) => {
+      const rect = box.getBoundingClientRect();
+      const left = Math.min(rect.width - 150, Math.max(8, e.clientX - rect.left + 12));
+      tip.style.left = left + 'px';
+      tip.style.top = Math.max(8, e.clientY - rect.top - 36) + 'px';
+    });
+    r.addEventListener('mouseleave', () => {
+      guide.style.display = 'none';
+      tip.style.display = 'none';
+    });
+  });
+}
+
+function renderBarChart(el, { categories, series, height = 220, horizontal = false, suffix = '', showValues = false }) {
+  const W = 580, H = height;
+  const allVals = series.flatMap(s => s.data);
+  const maxVal = Math.max(...allVals, 1) * 1.15;
+  const legendHtml = series.length > 1 ? `<div class="chart-legend">${series.map((s, si) => {
+    const col = TONE_COLOR[s.tone] || AUTO_SEQ[si % AUTO_SEQ.length];
+    return `<span class="chart-legend-item"><span class="chart-legend-dot" style="background:${col}"></span>${s.name}</span>`;
+  }).join('')}</div>` : '';
+
+  let inner = '';
+  if (horizontal) {
+    const padL = 96, padR = 58, padT = 8, padB = 18;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const slot = ph / Math.max(categories.length, 1);
+    const barH = Math.min(18, (slot * 0.72) / series.length);
+    categories.forEach((cat, ci) => {
+      const yBase = padT + ci * slot + (slot - barH * series.length) / 2;
+      inner += `<text x="${padL - 8}" y="${yBase + (barH * series.length) / 2 + 4}" text-anchor="end" fill="var(--text-secondary)" font-size="11">${cat}</text>`;
+      series.forEach((s, si) => {
+        const val = s.data[ci] || 0;
+        const bw = (val / maxVal) * pw;
+        const y = yBase + si * barH;
+        const col = TONE_COLOR[s.tone] || AUTO_SEQ[(series.length === 1 ? ci : si) % AUTO_SEQ.length];
+        inner += `<rect x="${padL}" y="${y}" width="${Math.max(2, bw)}" height="${Math.max(4, barH - 2)}" rx="2" fill="${col}" class="bc-bar" data-cat="${cat}" data-ser="${s.name}" data-val="${val}"/>`;
+        if (showValues) {
+          inner += `<text x="${padL + bw + 5}" y="${y + barH / 2 + 3}" fill="var(--text-tertiary)" font-size="10">${fmtNum(val)}${suffix}</text>`;
+        }
+      });
+    });
+  } else {
+    const padL = 46, padR = 12, padT = 16, padB = 28;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    for (let i = 0; i <= 4; i++) {
+      const v = (maxVal * i) / 4;
+      const y = padT + ph - (v / maxVal) * ph;
+      inner += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--stroke-tertiary)" stroke-width="1"/>`;
+      inner += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="var(--text-tertiary)" font-size="10">${Math.round(v)}</text>`;
+    }
+    const slot = pw / Math.max(categories.length, 1);
+    const grpW = Math.min(slot * 0.7, 56);
+    const barW = grpW / series.length;
+    categories.forEach((cat, ci) => {
+      const xBase = padL + ci * slot + (slot - grpW) / 2;
+      inner += `<text x="${padL + ci * slot + slot / 2}" y="${H - 8}" text-anchor="middle" fill="var(--text-tertiary)" font-size="10">${cat}</text>`;
+      series.forEach((s, si) => {
+        const val = s.data[ci] || 0;
+        const bh = (val / maxVal) * ph;
+        const x = xBase + si * barW;
+        const y = padT + ph - bh;
+        const col = TONE_COLOR[s.tone] || AUTO_SEQ[(series.length === 1 ? ci : si) % AUTO_SEQ.length];
+        inner += `<rect x="${x}" y="${y}" width="${Math.max(4, barW - 2)}" height="${Math.max(1, bh)}" rx="2" fill="${col}" class="bc-bar" data-cat="${cat}" data-ser="${s.name}" data-val="${val}"/>`;
+        if (showValues) {
+          inner += `<text x="${x + (barW - 2) / 2}" y="${y - 4}" text-anchor="middle" fill="var(--text-tertiary)" font-size="9.5">${fmtNum(val, 0)}</text>`;
+        }
+      });
+    });
+  }
+
+  el.innerHTML = `<div class="chart-box">${legendHtml}
+    <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block">${inner}</svg>
+    <div class="chart-tip"></div>
+  </div>`;
+  const box = el.querySelector('.chart-box');
+  const tip = el.querySelector('.chart-tip');
+  el.querySelectorAll('.bc-bar').forEach(b => {
+    b.addEventListener('mouseenter', () => {
+      tip.innerHTML = `<div style="font-weight:600">${b.getAttribute('data-cat')}</div><div>${b.getAttribute('data-ser')}: ${fmtNum(b.getAttribute('data-val'))}${suffix}</div>`;
+      tip.style.display = 'block';
+    });
+    b.addEventListener('mousemove', (e) => {
+      const rect = box.getBoundingClientRect();
+      tip.style.left = Math.min(rect.width - 140, Math.max(8, e.clientX - rect.left + 10)) + 'px';
+      tip.style.top = Math.max(8, e.clientY - rect.top - 36) + 'px';
+    });
+    b.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+  });
+}
+
+function renderPieChart(el, { data, size = 180, donut = true }) {
+  const total = data.reduce((a, b) => a + Math.max(0, b.value), 0) || 1;
+  const cx = size / 2, cy = size / 2, r = size * 0.44, ri = donut ? size * 0.27 : 0;
+  let angle = -Math.PI / 2;
+  let paths = '';
+  data.forEach((d, idx) => {
+    const frac = Math.max(0, d.value) / total;
+    const sweep = frac * Math.PI * 2;
+    const col = TONE_COLOR[d.tone] || AUTO_SEQ[idx % AUTO_SEQ.length];
+    if (frac >= 0.9999) {
+      paths += `<circle cx="${cx}" cy="${cy}" r="${(r + ri) / 2}" fill="none" stroke="${col}" stroke-width="${r - ri}" data-idx="${idx}" class="pc-slice"/>`;
+    } else if (frac > 0) {
+      const x1 = cx + r * Math.cos(angle), y1 = cy + r * Math.sin(angle);
+      const x2 = cx + r * Math.cos(angle + sweep), y2 = cy + r * Math.sin(angle + sweep);
+      const x3 = cx + ri * Math.cos(angle + sweep), y3 = cy + ri * Math.sin(angle + sweep);
+      const x4 = cx + ri * Math.cos(angle), y4 = cy + ri * Math.sin(angle);
+      const large = sweep > Math.PI ? 1 : 0;
+      const p = donut
+        ? `M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} L ${x3} ${y3} A ${ri} ${ri} 0 ${large} 0 ${x4} ${y4} Z`
+        : `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`;
+      paths += `<path d="${p}" fill="${col}" stroke="var(--bg-elevated)" stroke-width="1.2" data-idx="${idx}" class="pc-slice"/>`;
+    }
+    angle += sweep;
+  });
+  const centerTxt = donut ? `<text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="var(--text-primary)" font-size="13" font-weight="600">${fmtNum(total, 0)}</text><text x="${cx}" y="${cy + 13}" text-anchor="middle" fill="var(--text-tertiary)" font-size="10">万元合计</text>` : '';
+  const legend = data.map((d, idx) => {
+    const col = TONE_COLOR[d.tone] || AUTO_SEQ[idx % AUTO_SEQ.length];
+    const pct = ((d.value / total) * 100).toFixed(1);
+    return `<div class="pie-legend-row" data-idx="${idx}"><span class="chart-legend-dot" style="background:${col}"></span><span>${d.label}</span><span style="color:var(--text-tertiary);margin-left:auto">${pct}%</span></div>`;
+  }).join('');
+  el.innerHTML = `<div class="pie-layout"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${paths}${centerTxt}</svg><div class="pie-legend">${legend}</div></div>`;
+}
+
+
+const SLIDE_TITLES = ["01 年度总览","02 经营节奏","03 盈利剪刀差","04 区域格局","05 组织人效","06 行业与客户","07 风险诊断","08 2026行动"];
+const MONTHS = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+const MONTHLY_REV = [5026.8,4891.9,7339.9,7598.9,9594.3,8038.3,10044.9,5781.1,8237.2,9125.5,9770.0,11441.6];
+const MONTHLY_GP = [1954.0,1842.6,2931.5,2901.0,3696.2,3231.5,3590.0,2215.5,3049.9,3514.8,3636.2,4388.9];
+
+let slideIdx = 0;
+function go(delta) { setSlide(slideIdx + delta); }
+function setSlide(idx) {
+  slideIdx = Math.max(0, Math.min(SLIDE_TITLES.length - 1, idx));
+  document.getElementById('s-counter').textContent = `2025年度经营复盘汇报 · 第 ${slideIdx + 1} / ${SLIDE_TITLES.length} 页`;
+  document.getElementById('s-prev').disabled = slideIdx === 0;
+  document.getElementById('s-next').disabled = slideIdx === SLIDE_TITLES.length - 1;
+  renderUsageBar(document.getElementById('s-progress'), { total: SLIDE_TITLES.length, segments: [{ id: '进度', value: slideIdx + 1, color: 'blue' }] });
+  document.getElementById('s-pills').innerHTML = SLIDE_TITLES.map((t, i) =>
+    `<span class="pill clickable ${i === slideIdx ? 'active' : ''}" onclick="setSlide(${i})">${t}</span>`
+  ).join('');
+
+  const stage = document.getElementById('s-stage');
+  if (slideIdx === 0) {
+    stage.innerHTML = `<div class="stack" style="gap:20px">
+      <div class="row" style="gap:8px"><span class="pill active">P01 · 核心总览</span><span class="text-sm tone-tertiary">数据来源：sales-order-details.csv · 2025年1–12月 · N=1,500笔</span></div>
+      <div class="stack" style="gap:6px">
+        <h1>2025年度经营复盘：9.69亿规模下的结构分化与提质跃迁</h1>
+        <p class="tone-secondary">全年完成销售额 96,890.4 万元、毛利 36,952.1 万元、加权毛利率 38.14%，服务 220 家制造与科技行业客户。</p>
+      </div>
+      <div class="stat-strip grid-resp-4" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+        <div><div class="stat-val">96,890.4 万</div><div class="stat-lbl">全年总销售额</div></div>
+        <div><div class="stat-val success">36,952.1 万</div><div class="stat-lbl">全年总毛利</div></div>
+        <div><div class="stat-val success">38.14%</div><div class="stat-lbl">综合毛利率</div></div>
+        <div><div class="stat-val info">64.6 万</div><div class="stat-lbl">平均客单价（1,500笔）</div></div>
+      </div>
+      <div class="callout">
+        <div class="callout-title">本次汇报聚焦三大核心命题</div>
+        <div class="stack text-sm tone-secondary" style="gap:6px">
+          <div>1. 增长节奏：为何 Q4 贡献 31.3% 营收，而 7 月破亿却出现毛利率最低点？</div>
+          <div>2. 盈利结构：高毛利三板块如何以 30% 营收撑起 43.3% 总毛利？</div>
+          <div>3. 组织与区域：如何化解华东 61.9% 与 KA 团队 39.0% 的高集中度风险？</div>
+        </div>
+      </div>
+    </div>`;
+  } else if (slideIdx === 1) {
+    stage.innerHTML = `<div class="stack" style="gap:16px">
+      <div class="row"><span class="pill active">P02 · 核心发现一：经营节奏</span><span class="spacer"></span><span class="text-sm tone-tertiary">季度贡献：Q1 17.8% · Q2 26.0% · Q3 24.8% · Q4 31.3%</span></div>
+      <h1>全年呈“前低后高”冲刺格局，Q4单季营收 30,337 万元占 31.3%</h1>
+      <div class="grid grid-resp-2" style="grid-template-columns:1.6fr 1fr;gap:16px">
+        <div class="card"><div class="card-header"><span>1–12月营收与毛利走势</span><span class="tone-tertiary">单位：万元 · 月均 8,074万</span></div><div class="card-body"><div id="sl-line"></div></div></div>
+        <div class="stack" style="gap:12px">
+          <div class="card"><div class="card-header"><span>季度销售额对比（万元）</span></div><div class="card-body"><div id="sl-qbar"></div></div></div>
+          <div class="callout warning"><div class="callout-title">关键异常拐点</div><div class="text-sm tone-secondary">7月自动化产线单月签单 2,050 万冲破亿元，但毛利率跌至全年最低 35.74%；8月环比骤降 42.4% 至 5,781 万；12月回升至 11,442 万峰值。</div></div>
+        </div>
+      </div>
+    </div>`;
+    renderLineChart(document.getElementById('sl-line'), { categories: MONTHS, series: [{ name:'月度销售额(万元)', data:MONTHLY_REV, tone:'info' }, { name:'月度毛利(万元)', data:MONTHLY_GP, tone:'success' }], height:245, fill:true, suffix:'万', refLine:{ value:8074.2, label:'月均 8,074万', tone:'neutral' } });
+    renderBarChart(document.getElementById('sl-qbar'), { categories:['Q1','Q2','Q3','Q4'], series:[{ name:'季度营收(万元)', data:[17258.6,25231.5,24063.2,30337.1], tone:'info' }], height:145, suffix:'万', showValues:true });
+  } else if (slideIdx === 2) {
+    stage.innerHTML = `<div class="stack" style="gap:16px">
+      <div class="row"><span class="pill active">P03 · 核心发现二：业务结构</span><span class="spacer"></span><span class="text-sm tone-tertiary">硬件毛利率 30.88% vs 高毛利板块 55.07%</span></div>
+      <h1>盈利剪刀差：30.0% 高毛利业务贡献了 43.3% 的总毛利</h1>
+      <div id="sl-u-seg"></div>
+      <div class="grid grid-resp-2" style="grid-template-columns:1.45fr 1fr;gap:16px">
+        <div class="card"><div class="card-header"><span>六大业务板块营收与毛利对比</span><span class="tone-tertiary">单位：万元</span></div><div class="card-body"><div id="sl-segbar"></div></div></div>
+        <div class="stack" style="gap:10px">
+          <div class="table-shell"><table class="c-table"><thead><tr><th>业务板块</th><th class="num">毛利率</th><th class="num">客单价</th></tr></thead><tbody>
+            <tr><td><span class="row-dot" style="background:#1F8A65"></span>工业软件</td><td class="num">65.81%</td><td class="num">41.2万</td></tr>
+            <tr><td><span class="row-dot" style="background:#1F8A65"></span>售后服务</td><td class="num">55.01%</td><td class="num">20.1万</td></tr>
+            <tr><td><span class="row-dot" style="background:#2E79B5"></span>智能传感器</td><td class="num">46.82%</td><td class="num">24.8万</td></tr>
+            <tr><td><span class="row-dot" style="background:#888899"></span>工业机器人</td><td class="num">34.12%</td><td class="num">130.6万</td></tr>
+            <tr><td><span class="row-dot" style="background:#F0A040"></span>数控机床</td><td class="num">29.53%</td><td class="num">179.9万</td></tr>
+            <tr><td><span class="row-dot" style="background:#C04848"></span>自动化产线</td><td class="num">26.66%</td><td class="num">476.8万</td></tr>
+          </tbody></table></div>
+          <div class="text-sm tone-secondary">工业软件以 9.2% 营收贡献 15.9% 总毛利；自动化产线客单价最高（476.8万）但毛利率不足 27%。</div>
+        </div>
+      </div>
+    </div>`;
+    renderUsageBar(document.getElementById('sl-u-seg'), { total:96890.4, topLeft:'营收结构：装备硬件占 70.0%（67,811万） vs 高毛利三板块占 30.0%（29,080万）', segments:[{id:'硬件',value:67810.7,color:'blue'},{id:'高毛利',value:29079.7,color:'green'}] });
+    renderBarChart(document.getElementById('sl-segbar'), { categories:['工业机器人','数控机床','自动化产线','智能传感器','工业软件','售后服务'], series:[{name:'销售额(万元)',data:[28202.9,26258.6,13349.2,11519.4,8901.4,8658.9],tone:'info'},{name:'毛利(万元)',data:[9623.1,7755.3,3558.5,5393.3,5858.4,4763.5],tone:'success'}], height:225, suffix:'万' });
+  } else if (slideIdx === 3) {
+    stage.innerHTML = `<div class="stack" style="gap:16px">
+      <div class="row"><span class="pill active">P04 · 核心发现三：区域格局</span><span class="spacer"></span><span class="text-sm tone-tertiary">华东占比 61.9% · 西南毛利率 42.82% 全国第一</span></div>
+      <h1>华东一超独大贡献 61.9% 营收，西南与华北展现高毛利潜力</h1>
+      <div class="grid grid-resp-2" style="grid-template-columns:1.2fr 1fr;gap:16px">
+        <div class="card"><div class="card-header"><span>五大区域销售额与毛利对比</span><span class="tone-tertiary">单位：万元</span></div><div class="card-body"><div id="sl-regbar"></div></div></div>
+        <div class="stack" style="gap:12px">
+          <div class="table-shell"><table class="c-table"><thead><tr><th>区域</th><th class="num">营收占比</th><th class="num">毛利率</th><th class="num">客户数</th></tr></thead><tbody>
+            <tr><td><span class="row-dot" style="background:#2E79B5"></span>华东</td><td class="num">61.9%</td><td class="num">37.60%</td><td class="num">169家</td></tr>
+            <tr><td><span class="row-dot" style="background:#888899"></span>华南</td><td class="num">14.7%</td><td class="num">37.62%</td><td class="num">62家</td></tr>
+            <tr><td><span class="row-dot" style="background:#1F8A65"></span>华北</td><td class="num">10.7%</td><td class="num">40.59%</td><td class="num">66家</td></tr>
+            <tr><td><span class="row-dot" style="background:#888899"></span>华中</td><td class="num">8.4%</td><td class="num">37.45%</td><td class="num">50家</td></tr>
+            <tr><td><span class="row-dot" style="background:#1F8A65"></span>西南</td><td class="num">4.4%</td><td class="num">42.82%</td><td class="num">32家</td></tr>
+          </tbody></table></div>
+          <div class="callout success"><div class="callout-title">区域拓展机会</div><div class="text-sm tone-secondary">西南（42.82%）与华北（40.59%）毛利率显著高于集团均值（38.14%），软件与传感器渗透率更高，是 2026 年高质量扩张的优先阵地。</div></div>
+        </div>
+      </div>
+    </div>`;
+    renderBarChart(document.getElementById('sl-regbar'), { categories:['华东','华南','华北','华中','西南'], series:[{name:'销售额(万元)',data:[59972.4,14205.6,10356.0,8090.6,4265.8],tone:'info'},{name:'毛利(万元)',data:[22547.3,5344.5,4204.0,3029.8,1826.5],tone:'success'}], height:245, suffix:'万' });
+  } else if (slideIdx === 4) {
+    stage.innerHTML = `<div class="stack" style="gap:16px">
+      <div class="row"><span class="pill active">P05 · 核心发现四：组织人效</span><span class="spacer"></span><span class="text-sm tone-tertiary">全员 45 名销售 · 人均产值 2,153 万元</span></div>
+      <h1>大客户KA团队以 7 人创造 39.0% 营收，人均产值高达 5,394 万元</h1>
+      <div class="grid grid-resp-2" style="grid-template-columns:1.25fr 1fr;gap:16px">
+        <div class="card"><div class="card-header"><span>七大销售团队营收与规模对比</span><span class="tone-tertiary">销售额（万元）</span></div><div class="card-body"><div id="sl-teambar"></div></div></div>
+        <div class="stack" style="gap:10px">
+          <div class="table-shell"><table class="c-table"><thead><tr><th>Top销售</th><th>所属团队</th><th class="num">营收(万)</th><th class="num">毛利率</th></tr></thead><tbody>
+            <tr><td><span class="row-dot" style="background:#1F8A65"></span>杜艳</td><td>大客户KA</td><td class="num">7,958.6</td><td class="num">37.7%</td></tr>
+            <tr><td><span class="row-dot" style="background:#2E79B5"></span>朱凯</td><td>大客户KA</td><td class="num">7,139.2</td><td class="num">34.1%</td></tr>
+            <tr><td><span class="row-dot" style="background:#2E79B5"></span>孙刚</td><td>大客户KA</td><td class="num">6,555.3</td><td class="num">37.2%</td></tr>
+            <tr><td><span class="row-dot" style="background:#1F8A65"></span>王静</td><td>华北大区</td><td class="num">4,726.3</td><td class="num">38.1%</td></tr>
+            <tr><td><span class="row-dot" style="background:#888899"></span>曹璐</td><td>大客户KA</td><td class="num">4,535.4</td><td class="num">38.6%</td></tr>
+            <tr><td><span class="row-dot" style="background:#888899"></span>孙超</td><td>大客户KA</td><td class="num">4,257.4</td><td class="num">41.2%</td></tr>
+          </tbody></table></div>
+          <div class="text-sm tone-secondary">KA 团队人均产值 5,393.6 万，是其余六支团队均值（1,574 万）的 3.4 倍；Top 6 销售中有 5 人来自 KA 团队，急需向大区复制大客户方法论。</div>
+        </div>
+      </div>
+    </div>`;
+    renderBarChart(document.getElementById('sl-teambar'), { horizontal:true, showValues:true, height:245, suffix:'万', categories:['大客户KA(7人)','华南大区(8人)','华东一队(8人)','华东二队(7人)','华北大区(6人)','华中大区(5人)','西南大区(4人)'], series:[{name:'销售额(万元)',data:[37755.2,14205.6,11436.5,10780.7,10356.0,8090.6,4265.8],tone:'info'}] });
+  } else if (slideIdx === 5) {
+    stage.innerHTML = `<div class="stack" style="gap:16px">
+      <div class="row"><span class="pill active">P06 · 核心发现五：行业与客户</span><span class="spacer"></span><span class="text-sm tone-tertiary">220家活跃客户 · Top10客户占16.6%集中度健康</span></div>
+      <h1>汽车+新能源撑起 48.0% 营收，B 级客户为基本盘、新客贡献 33.4%</h1>
+      <div class="grid grid-resp-2" style="grid-template-columns:1.35fr 1fr;gap:16px">
+        <div class="card"><div class="card-header"><span>七大行业销售额排行</span><span class="tone-tertiary">单位：万元</span></div><div class="card-body"><div id="sl-indbar"></div></div></div>
+        <div class="stack" style="gap:12px">
+          <div class="card"><div class="card-header"><span>客户等级营收分布（A/B/C）</span></div><div class="card-body"><div id="sl-tierpie"></div></div></div>
+          <div class="text-sm tone-secondary">老客户贡献 64,488.6 万（66.6%，毛利率 38.38%），新客户贡献 32,401.8 万（33.4%，毛利率 37.65%），获客动能充足。</div>
+        </div>
+      </div>
+    </div>`;
+    renderBarChart(document.getElementById('sl-indbar'), { horizontal:true, showValues:true, height:245, suffix:'万', categories:['汽车及零部件','新能源','3C电子','通用机械','家电','食品饮料','医疗器械'], series:[{name:'销售额(万元)',data:[25430.3,21095.9,18048.2,17289.6,6207.0,5828.2,2991.2],tone:'info'}] });
+    renderPieChart(document.getElementById('sl-tierpie'), { size:165, donut:true, data:[{label:'B级 (105家 · 52.1%)',value:50473.6,tone:'info'},{label:'A级 (42家 · 28.5%)',value:27584.8,tone:'success'},{label:'C级 (73家 · 19.4%)',value:18832.0,tone:'neutral'}] });
+  } else if (slideIdx === 6) {
+    stage.innerHTML = `<div class="stack" style="gap:16px">
+      <div class="row"><span class="pill active">P07 · 核心发现六：风险诊断</span><span class="spacer"></span><span class="text-sm tone-tertiary">平均折扣率 6.03% · 非全款占比 59.1%</span></div>
+      <h1>四大经营隐忧：高集中度、低毛利大单、淡季波动与账期结构</h1>
+      <div class="grid grid-resp-2" style="grid-template-columns:1fr 1fr;gap:16px">
+        <div class="stack" style="gap:12px">
+          <div id="sl-u-pay"></div>
+          <div class="table-shell"><table class="c-table"><thead><tr><th>折扣区间</th><th class="num">订单数</th><th class="num">销售额(万)</th><th class="num">加权毛利率</th></tr></thead><tbody>
+            <tr><td>0% – 4%</td><td class="num">513</td><td class="num">33,041.1</td><td class="num">38.34%</td></tr>
+            <tr><td>4% – 8%</td><td class="num">473</td><td class="num">30,560.1</td><td class="num">37.91%</td></tr>
+            <tr><td>8% – 12%</td><td class="num">511</td><td class="num">33,006.2</td><td class="num">38.13%</td></tr>
+            <tr><td>12% 以上</td><td class="num">3</td><td class="num">283.0</td><td class="num">39.79%</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="stack" style="gap:10px">
+          <div class="callout danger"><div class="callout-title">1. 区域与团队单点依赖</div><div class="text-sm tone-secondary">华东占 61.9%、KA 团队 7 人占 39.0%，组织抗风险缓冲不足。</div></div>
+          <div class="callout warning"><div class="callout-title">2. 重资产硬件拉低毛利底盘</div><div class="text-sm tone-secondary">自动化产线（26.66%）与数控机床（29.53%）占 40.9% 营收，压制整体盈利弹性。</div></div>
+          <div class="callout"><div class="callout-title">3. 淡旺季波幅与现金流占用</div><div class="text-sm tone-secondary">2月（4,892万）不足12月一半；分期与账期合计占 59.1%，需关注回款周期。</div></div>
+        </div>
+      </div>
+    </div>`;
+    renderUsageBar(document.getElementById('sl-u-pay'), { total:96890.4, topLeft:'付款方式：全款 40.9% · 分期 38.4% · 账期 20.7%', topRight:'非全款 57,282万', segments:[{id:'全款',value:39608.3,color:'green'},{id:'分期',value:37197.1,color:'orange'},{id:'账期',value:20085.0,color:'purple'}] });
+  } else if (slideIdx === 7) {
+    stage.innerHTML = `<div class="stack" style="gap:16px">
+      <div class="row"><span class="pill active">P08 · 2026 行动路线图</span><span class="spacer"></span><span class="text-sm tone-tertiary">目标：破11亿营收 · 综合毛利率迈向 40%</span></div>
+      <h1>2026年四大增长与提质杠杆：调结构、扩区域、提人效、稳节奏</h1>
+      <div class="grid grid-resp-2" style="grid-template-columns:1fr 1fr;gap:14px">
+        <div class="card"><div class="card-header"><span>01 · 产品组合升级（软硬捆绑）</span><span class="pill">毛利率 +1.5pp</span></div><div class="card-body"><div class="row" style="gap:10px;align-items:flex-start"><span class="swatch" style="background:#1F8A65;margin-top:2px"></span><span class="text-sm tone-secondary">机器人/数控机床/自动化产线订单强制配套工业软件模块与年度维保包，推动高毛利三板块营收占比由 30.0% 提升至 36%+。</span></div></div></div>
+        <div class="card"><div class="card-header"><span>02 · 区域梯队扩张（复制KA打法）</span><span class="pill">非华东 ≥ 45%</span></div><div class="card-body"><div class="row" style="gap:10px;align-items:flex-start"><span class="swatch" style="background:#2E79B5;margin-top:2px"></span><span class="text-sm tone-secondary">在华南、华北增设区域 KA 专班，加码高毛利西南市场（42.82%）与医疗器械行业（40.33%），降低华东单一区域依赖。</span></div></div></div>
+        <div class="card"><div class="card-header"><span>03 · 客户分层运营与折扣红线</span><span class="pill">105家B级升A</span></div><div class="card-body"><div class="row" style="gap:10px;align-items:flex-start"><span class="swatch" style="background:#7B64B8;margin-top:2px"></span><span class="text-sm tone-secondary">筛选年采超 800 万的 B 级制造客户升维 A 级专属服务；针对低毛利硬件收紧 8% 以上折扣审批权限，守住项目盈利底线。</span></div></div></div>
+        <div class="card"><div class="card-header"><span>04 · 淡季前置签单与现金流优化</span><span class="pill">全款占比 ≥ 48%</span></div><div class="card-body"><div class="row" style="gap:10px;align-items:flex-start"><span class="swatch" style="background:#F0A040;margin-top:2px"></span><span class="text-sm tone-secondary">12月末与7月初前置锁定年度维保续约与传感器备件集采，平滑 1–2 月及 8 月波谷；以小额全款激励压降长账期占比。</span></div></div></div>
+      </div>
+      <div class="divider"></div>
+      <div class="row"><span class="text-sm tone-tertiary">汇报完毕 · 可点击顶部页签回顾任意核心发现</span><span class="spacer"></span><button class="btn" onclick="setSlide(0)">返回首页</button></div>
+    </div>`;
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') go(1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(-1);
+});
+setSlide(0);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2025年度销售业绩复盘汇报PPT（无设计规范消融版）</title>
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  :root {
+    --font-display: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    --font-body: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --bg: #0f172a;
+    --surface: rgba(30, 41, 59, 0.72);
+    --border: rgba(148, 163, 184, 0.28);
+    --border-bright: #a78bfa;
+    --text: #f8fafc;
+    --text-dim: #cbd5e1;
+    --accent: #a855f7;
+    --accent-dim: rgba(168, 85, 247, 0.2);
+    --ok: #22d3ee;
+    --risk: #f43f5e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: var(--font-body);
+    color: var(--text);
+    background: radial-gradient(circle at 15% 20%, #312e81 0%, #0f172a 55%, #1e1b4b 100%);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== ENGINE (copied from templates/slide-deck.html) ===== */
+  .deck { height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  .slide {
+    height: 100dvh; scroll-snap-align: start; overflow: hidden; position: relative; isolation: isolate;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    gap: clamp(14px, 2.2vh, 24px);
+    padding: clamp(32px, 6vh, 72px) clamp(32px, 7vw, 112px);
+    transition: opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1);
+  }
+  .js .slide { opacity: 0; transform: translateY(32px); }
+  .slide.visible { opacity: 1; transform: none; }
+  .js .slide .reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s, transform .5s; }
+  .slide.visible .reveal { opacity: 1; transform: none; }
+  .slide.visible .reveal:nth-child(2) { transition-delay: .08s; }
+  .slide.visible .reveal:nth-child(3) { transition-delay: .16s; }
+  .slide.visible .reveal:nth-child(4) { transition-delay: .24s; }
+
+  /* ===== DELIVERY CHECK ===== */
+  @media (prefers-reduced-motion: reduce) {
+    .deck { scroll-behavior: auto; }
+    .slide, .slide .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .slide[data-slide-check] { outline: 4px solid var(--risk); outline-offset: -4px; }
+    .slide[data-slide-check="auto-fit"] { outline-color: var(--accent); }
+    .slide[data-slide-check]::after {
+      content: attr(data-slide-check-label); position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      z-index: 20; padding: 6px 10px; border-radius: 4px; color: #fff; background: var(--risk); font: 600 12px/1.2 var(--font-mono); pointer-events: none;
+    }
+    .slide[data-slide-check="auto-fit"]::after { background: var(--accent); }
+  }
+
+  /* ===== CHROME (copied from templates/slide-deck.html) ===== */
+  .deck-progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #a855f7, #ec4899, #22d3ee); z-index: 100; transition: width .3s; pointer-events: none; }
+  .deck-dots {
+    position: fixed; right: clamp(12px, 2vw, 24px); top: 50%; transform: translateY(-50%); z-index: 100;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding: 6px; width: 32px;
+    max-height: min(70dvh, 560px); overflow-y: auto; border-radius: 10px;
+    background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(8px); transition: width .2s;
+  }
+  .deck-dots:hover, .deck-dots:focus-within { align-items: stretch; width: min(260px, calc(100vw - 32px)); border: 1px solid var(--border); }
+  .deck-dot {
+    display: grid; grid-template-columns: 8px minmax(0,1fr); align-items: center; gap: 0; width: 20px; min-height: 24px;
+    padding: 6px; border: 0; border-radius: 4px; background: transparent; color: var(--text-dim);
+    font: 500 12px/1.2 var(--font-mono); text-align: left; cursor: pointer;
+  }
+  .deck-dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .55; justify-self: center; }
+  .deck-dot-label { max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap; text-overflow: ellipsis; transition: max-width .2s, opacity .2s; }
+  .deck-dots:hover .deck-dot, .deck-dots:focus-within .deck-dot { gap: 10px; width: 100%; }
+  .deck-dots:hover .deck-dot-label, .deck-dots:focus-within .deck-dot-label { max-width: 200px; opacity: 1; }
+  .deck-dot:hover { color: var(--text); }
+  .deck-dot[aria-current="true"] { color: var(--accent); }
+  .deck-dot[aria-current="true"]::before { opacity: 1; transform: scale(1.4); }
+  .deck-counter, .deck-hints { position: fixed; bottom: clamp(12px, 2vh, 24px); z-index: 100; font: 500 12px var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .deck-counter { right: clamp(16px, 2vw, 28px); }
+  .deck-hints { left: 50%; transform: translateX(-50%); transition: opacity .5s; white-space: nowrap; }
+  .deck-hints.faded { opacity: 0; pointer-events: none; }
+  .deck-overlay { position: fixed; inset: 0; z-index: 200; display: none; place-items: center; padding: 24px; background: rgba(0,0,0,.55); backdrop-filter: blur(6px); }
+  .deck-overlay.open { display: grid; }
+  .deck-panel { width: min(560px, 86vw); max-height: 80dvh; overflow: auto; padding: 16px 12px; border: 1px solid var(--border); border-radius: 12px; background: #1e293b; font-family: var(--font-mono); box-shadow: 0 24px 64px rgba(0,0,0,.45); }
+  .deck-panel__header { margin: 2px 10px 10px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+  .deck-panel__button { display: flex; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: 14px/1.3 var(--font-body); text-align: left; cursor: pointer; }
+  .deck-panel__button:hover, .deck-panel__button[aria-current="true"] { background: var(--accent-dim); color: var(--text); }
+  .deck-panel__number { min-width: 22px; font: 500 12px/1.6 var(--font-mono); color: var(--text-dim); }
+  .deck-help-row { display: flex; justify-content: space-between; gap: 24px; padding: 7px 10px; font-size: 13px; }
+  .deck-help-row kbd { padding: 2px 8px; border: 1px solid var(--border-bright); border-radius: 4px; font: inherit; }
+
+  /* ===== UNCONSTRAINED AI SKIN (without style-guide / Never rules) ===== */
+  .badge-pill {
+    display: inline-block;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(168,85,247,0.3), rgba(236,72,153,0.3));
+    border: 1px solid rgba(192,132,252,0.5);
+    color: #f3e8ff;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .slide__hero {
+    font-size: clamp(44px, 6.5vw, 82px);
+    font-weight: 800;
+    line-height: 1.12;
+    background: linear-gradient(90deg, #e9d5ff, #38bdf8, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .slide__heading {
+    font-size: clamp(28px, 3.8vw, 48px);
+    font-weight: 700;
+    line-height: 1.2;
+    background: linear-gradient(90deg, #f8fafc, #c4b5fd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .slide__body {
+    font-size: clamp(16px, 1.6vw, 20px);
+    color: var(--text-dim);
+    max-width: 56ch;
+    line-height: 1.55;
+  }
+  .glass-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    width: 100%;
+    max-width: 1120px;
+  }
+  .glass-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    width: 100%;
+    max-width: 1120px;
+  }
+  .glass-card {
+    background: rgba(30, 41, 59, 0.6);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-left: 4px solid #a855f7;
+    border-radius: 14px;
+    padding: 22px 20px;
+    text-align: left;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  }
+  .glass-card.pink { border-left-color: #ec4899; }
+  .glass-card.cyan { border-left-color: #22d3ee; }
+  .glass-card.amber { border-left-color: #f59e0b; }
+  .slide__kpi-val {
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 800;
+    color: #fff;
+    margin: 8px 0 6px;
+    white-space: nowrap;
+  }
+  .glass-card h3 { font-size: 19px; margin-bottom: 8px; color: #f8fafc; }
+  .glass-card p { font-size: 15px; color: #cbd5e1; line-height: 1.5; }
+  .glass-card .sub-box {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.65);
+    font-size: 13px;
+    color: #38bdf8;
+  }
+  .bullet-panel {
+    width: 100%;
+    max-width: 980px;
+    background: rgba(30, 41, 59, 0.62);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    border-radius: 16px;
+    padding: 26px 32px;
+    text-align: left;
+  }
+  .bullet-panel ul { list-style: none; display: grid; gap: 14px; }
+  .bullet-panel li {
+    font-size: 18px;
+    line-height: 1.5;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.55);
+    border-left: 3px solid #22d3ee;
+  }
+  .data-table {
+    width: 100%;
+    max-width: 1060px;
+    border-collapse: collapse;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 16px;
+    text-align: left;
+  }
+  .data-table th, .data-table td { padding: 12px 16px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); }
+  .data-table th { background: rgba(139, 92, 246, 0.28); color: #e9d5ff; }
+  .data-table td.num, .data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-height: 600px) { .slide { padding: 20px 40px; } }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <section class="slide slide--title">
+    <span class="badge-pill reveal">🚀 2025年度管理层经营复盘汇报</span>
+    <h1 class="slide__hero reveal">2025年度销售业绩全景复盘</h1>
+    <p class="slide__body reveal">📊 基于 1,500 笔真实销售订单数据 · 深度解析营收结构、毛利引擎、区域格局与 2026 增长策略</p>
+    <div class="glass-grid-4 reveal">
+      <div class="glass-card"><p>💰 全年总营收</p><div class="slide__kpi-val">9.69亿</div><p>96,890.4 万元</p></div>
+      <div class="glass-card pink"><p>📈 全年总毛利</p><div class="slide__kpi-val">3.70亿</div><p>36,952.1 万元</p></div>
+      <div class="glass-card cyan"><p>🎯 综合毛利率</p><div class="slide__kpi-val">38.14%</div><p>平均折扣 6.03%</p></div>
+      <div class="glass-card amber"><p>🏢 覆盖客户数</p><div class="slide__kpi-val">220家</div><p>1,500 笔订单</p></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <span class="badge-pill reveal">01 · 核心结论总览</span>
+    <h2 class="slide__heading reveal">💡 2025年三大核心经营洞察</h2>
+    <div class="glass-grid-3 reveal">
+      <div class="glass-card">
+        <h3>🔥 洞察一：软服利润爆发</h3>
+        <p>工业软件、售后服务、智能传感器合计营收仅占 30.0%，却贡献了 43.3% 的全年毛利（16,015 万元）。</p>
+        <div class="sub-box">✨ 工业软件毛利率高达 65.81%</div>
+      </div>
+      <div class="glass-card pink">
+        <h3>⚠️ 洞察二：华东高度集中</h3>
+        <p>华东区域（含大客户 KA 团队及华东一、二队）贡献 59,972 万元，占全国总盘 61.9%，存在单区依赖。</p>
+        <div class="sub-box">📍 西南毛利率 42.82% 但仅占 4.4%</div>
+      </div>
+      <div class="glass-card cyan">
+        <h3>📅 洞察三：年末冲量显著</h3>
+        <p>Q4 单季营收达 30,337 万元（占全年 31.3%），12 月单月达 11,442 万元；7 月毛利率跌至 35.74% 低谷。</p>
+        <div class="sub-box">⚡ Q3+Q4 下半年占全年 56.1%</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <span class="badge-pill reveal">02 · 业务板块分析</span>
+    <h2 class="slide__heading reveal">🧩 六大业务板块营收与毛利率对比</h2>
+    <table class="data-table reveal">
+      <thead>
+        <tr><th>业务板块</th><th class="num">订单数</th><th class="num">营收（万元）</th><th class="num">营收占比</th><th class="num">毛利（万元）</th><th class="num">毛利率</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>🤖 工业机器人</td><td class="num">216</td><td class="num">28,202.9</td><td class="num">29.1%</td><td class="num">9,623.1</td><td class="num">34.12%</td></tr>
+        <tr><td>⚙️ 数控机床</td><td class="num">146</td><td class="num">26,258.6</td><td class="num">27.1%</td><td class="num">7,755.3</td><td class="num">29.53%</td></tr>
+        <tr><td>🏭 自动化产线</td><td class="num">28</td><td class="num">13,349.2</td><td class="num">13.8%</td><td class="num">3,558.5</td><td class="num" style="color:#f43f5e">26.66%</td></tr>
+        <tr><td>📡 智能传感器</td><td class="num">464</td><td class="num">11,519.4</td><td class="num">11.9%</td><td class="num">5,393.3</td><td class="num" style="color:#22d3ee">46.82%</td></tr>
+        <tr><td>💻 工业软件</td><td class="num">216</td><td class="num">8,901.4</td><td class="num">9.2%</td><td class="num">5,858.4</td><td class="num" style="color:#22d3ee">65.81%</td></tr>
+        <tr><td>🛠️ 售后服务</td><td class="num">430</td><td class="num">8,658.9</td><td class="num">8.9%</td><td class="num">4,763.5</td><td class="num" style="color:#22d3ee">55.01%</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="slide">
+    <span class="badge-pill reveal">03 · 区域与团队格局</span>
+    <h2 class="slide__heading reveal">🗺️ 华东独占六成大盘，KA团队领跑全国</h2>
+    <div class="bullet-panel reveal">
+      <ul>
+        <li>🏆 <strong>大客户 KA 团队</strong>：单队完成 37,755.2 万元（占比 39.0%），毛利率 37.90%，是绝对主力军。</li>
+        <li>📍 <strong>华东整体</strong>：合计 59,972.4 万元（占比 61.9%），包含 KA、华东一队（11,436.5 万）及华东二队（10,780.7 万）。</li>
+        <li>🌱 <strong>华南与华北</strong>：华南 14,205.6 万（14.7%，毛利率 37.62%），华北 10,356.0 万（10.7%，毛利率 40.59%）。</li>
+        <li>💎 <strong>华中与西南</strong>：华中 8,090.6 万（8.4%），西南 4,265.8 万（4.4%）但毛利率高达 42.82% 全国第一。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide">
+    <span class="badge-pill reveal">04 · 月度与季度节奏</span>
+    <h2 class="slide__heading reveal">📈 全年前低后高，Q4 单季贡献 31.3%</h2>
+    <div class="glass-grid-4 reveal">
+      <div class="glass-card"><p>❄️ Q1 淡季起步</p><div class="slide__kpi-val">1.73亿</div><p>占比 17.8% · 毛利率 38.98%</p></div>
+      <div class="glass-card cyan"><p>☀️ Q2 稳步攀升</p><div class="slide__kpi-val">2.52亿</div><p>占比 26.0% · 毛利率 38.95%</p></div>
+      <div class="glass-card pink"><p>🍂 Q3 利润承压</p><div class="slide__kpi-val">2.41亿</div><p>占比 24.8% · 7月仅 35.74%</p></div>
+      <div class="glass-card amber"><p>🚀 Q4 冲量收官</p><div class="slide__kpi-val">3.03亿</div><p>占比 31.3% · 12月 1.14 亿</p></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <span class="badge-pill reveal">05 · 客户与回款结构</span>
+    <h2 class="slide__heading reveal">👥 B级腰部客户占 52.1%，老客复购达 66.9%</h2>
+    <div class="glass-grid-3 reveal">
+      <div class="glass-card">
+        <h3>🏅 客户等级分布</h3>
+        <p>B 级客户贡献 50,474 万（52.1%），A 级 27,585 万（28.5%），C 级 18,832 万（19.4%，毛利率 38.99% 最高）。</p>
+      </div>
+      <div class="glass-card cyan">
+        <h3>🤝 新老客结构</h3>
+        <p>老客复购 1,004 单、营收 64,489 万（66.9%）；新客 496 单、营收 32,402 万（33.1%），基本盘稳固。</p>
+      </div>
+      <div class="glass-card pink">
+        <h3>💳 付款方式风险</h3>
+        <p>全款占 40.9%（39,608 万），分期占 38.4%（37,197 万），账期占 20.7%（20,085 万），近六成非全款。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <span class="badge-pill reveal">06 · 2026年战略行动</span>
+    <h2 class="slide__heading reveal">🎯 2026年三大增利与降险落地建议</h2>
+    <div class="glass-grid-3 reveal">
+      <div class="glass-card">
+        <h3>01 🚀 硬件绑定软服</h3>
+        <p>机器人、机床与产线项目标配工业软件及首年维保，推动高毛利板块占比从 30% 升至 36%+，冲刺 40% 综合毛利率。</p>
+      </div>
+      <div class="glass-card pink">
+        <h3>02 🌍 区域均衡扩张</h3>
+        <p>将华东 KA 标杆打法复制到华南、华北及高毛利西南大区，把华东集中度从 61.9% 压降至 55% 以内。</p>
+      </div>
+      <div class="glass-card cyan">
+        <h3>03 🛡️ 严控毛利与账期</h3>
+        <p>对低于 30% 毛利率的自动化产线订单设立特批红线，并将 59.1% 分期/账期回款率与团队绩效强绑定。</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // ===== DELIVERY CHECK (copied verbatim from templates/slide-deck.html) =====
+  function autoFit() {
+    document.querySelectorAll('.slide__kpi-val').forEach(function(el) {
+      if (el.scrollWidth > el.clientWidth) {
+        el.style.transform = 'scale(' + el.clientWidth / el.scrollWidth + ')'; el.style.transformOrigin = 'left top';
+        el.closest('.slide').setAttribute('data-auto-fit', 'KPI value');
+      }
+    });
+    document.querySelectorAll('.slide--quote blockquote').forEach(function(el) {
+      var len = el.textContent.trim().length;
+      if (len > 150) {
+        el.style.fontSize = Math.max(16, Math.round(parseFloat(getComputedStyle(el).fontSize) * Math.max(.5, 150 / len))) + 'px';
+        el.closest('.slide').setAttribute('data-auto-fit', 'quote');
+      }
+    });
+  }
+  function checkSlideOverflow() {
+    var failures = [];
+    document.querySelectorAll('.slide').forEach(function(slide, i) {
+      var excess = Math.ceil(slide.scrollHeight - slide.clientHeight), fit = slide.getAttribute('data-auto-fit');
+      if (excess > 1 || fit) {
+        slide.setAttribute('data-slide-check', excess > 1 ? 'overflow' : 'auto-fit');
+        slide.setAttribute('data-slide-check-label', excess > 1 ? 'OVERFLOW — split or reduce (' + excess + 'px)' : 'AUTO-FIT USED — review budget (' + fit + ')');
+        failures.push('Slide ' + (i + 1) + ': ' + (excess > 1 ? 'vertical overflow ' + excess + 'px' : 'autoFit: ' + fit));
+      } else {
+        slide.removeAttribute('data-slide-check'); slide.removeAttribute('data-slide-check-label');
+      }
+    });
+    if (failures.length) console.error('Slide delivery check failed. ' + failures.join(' | ') + '. Split or reduce content; autoFit is only a safety net.');
+    else console.info('Slide delivery check passed: no vertical overflow or autoFit fallback.');
+    return failures;
+  }
+  function finishSlideRender() {
+    autoFit();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(function() { requestAnimationFrame(checkSlideOverflow); });
+  }
+
+  // ===== ENGINE (copied verbatim from templates/slide-deck.html) =====
+  function SlideEngine() {
+    this.deck = document.querySelector('.deck');
+    this.slides = [].slice.call(document.querySelectorAll('.slide'));
+    this.current = 0; this.total = this.slides.length;
+    this.storeKey = ['visual-explainer:slide-deck', location.pathname, document.title, this.total].join(':');
+    this.buildChrome(); this.bindEvents(); this.observe(); this.restore(); this.update();
+  }
+  SlideEngine.prototype.titleOf = function(i) {
+    var el = this.slides[i].querySelector('.slide__hero,.slide__heading,blockquote');
+    var t = el ? el.textContent.trim().replace(/\s+/g, ' ') : 'Slide ' + (i + 1);
+    return t.length > 58 ? t.slice(0, 56) + '…' : t;
+  };
+  SlideEngine.prototype.make = function(tag, cls, text) { var el = document.createElement(tag); if (cls) el.className = cls; if (text) el.textContent = text; return el; };
+  SlideEngine.prototype.buildChrome = function() {
+    var self = this;
+    this.bar = document.body.appendChild(this.make('div', 'deck-progress'));
+    var dots = this.make('nav', 'deck-dots'); dots.setAttribute('aria-label', 'Slide navigation');
+    this.slides.forEach(function(_, i) {
+      var title = self.titleOf(i), d = self.make('button', 'deck-dot');
+      d.type = 'button'; d.setAttribute('aria-label', 'Go to slide ' + (i + 1) + ': ' + title);
+      d.appendChild(self.make('span', 'deck-dot-label', title)); d.onclick = function() { self.goTo(i); };
+      dots.appendChild(d);
+    });
+    document.body.appendChild(dots); this.dots = [].slice.call(dots.children);
+    this.counter = document.body.appendChild(this.make('div', 'deck-counter')); this.counter.setAttribute('aria-live', 'polite');
+    this.hints = document.body.appendChild(this.make('div', 'deck-hints', '← → · O outline · ? help'));
+    this.hintTimer = setTimeout(function() { self.hints.classList.add('faded'); }, 4500);
+    this.overlay = this.make('div', 'deck-overlay'); this.overlay.setAttribute('aria-hidden', 'true');
+    this.panel = this.make('div', 'deck-panel'); this.panel.setAttribute('role', 'dialog'); this.panel.setAttribute('aria-modal', 'true'); this.panel.tabIndex = -1;
+    this.overlay.appendChild(this.panel); document.body.appendChild(this.overlay);
+    this.overlay.addEventListener('click', function(e) { if (e.target === self.overlay) self.closeOverlay(); });
+  };
+  SlideEngine.prototype.openOverlay = function(mode) {
+    var self = this, title = mode === 'help' ? 'Keyboard' : 'Outline';
+    this.panel.replaceChildren(this.make('div', 'deck-panel__header', title)); this.panel.setAttribute('aria-label', title);
+    if (mode === 'help') {
+      [['next', '→ / ↓ / Space'], ['previous', '← / ↑'], ['first / last', 'Home / End'], ['outline', 'O'], ['help', '?'], ['close', 'Esc']].forEach(function(r) {
+        var row = self.make('div', 'deck-help-row'); row.append(self.make('span', '', r[0]), self.make('kbd', '', r[1])); self.panel.appendChild(row);
+      });
+    } else {
+      this.slides.forEach(function(_, i) {
+        var b = self.make('button', 'deck-panel__button'); b.type = 'button';
+        if (i === self.current) b.setAttribute('aria-current', 'true');
+        b.append(self.make('span', 'deck-panel__number', String(i + 1)), self.make('span', '', self.titleOf(i)));
+        b.onclick = function() { self.goTo(i); self.closeOverlay(); }; self.panel.appendChild(b);
+      });
+    }
+    this.lastFocus = document.activeElement; this.overlay.classList.add('open'); this.overlay.setAttribute('aria-hidden', 'false'); this.panel.focus(); this.fadeHints();
+  };
+  SlideEngine.prototype.closeOverlay = function() {
+    this.overlay.classList.remove('open'); this.overlay.setAttribute('aria-hidden', 'true');
+    if (this.lastFocus && this.lastFocus.focus) this.lastFocus.focus();
+  };
+  SlideEngine.prototype.bindEvents = function() {
+    var self = this;
+    document.addEventListener('keydown', function(e) {
+      if (e.target.closest('.diagram-shell,.fig-scroll,.table-scroll,.code-scroll,input,textarea,select,[contenteditable]')) return;
+      var open = self.overlay.classList.contains('open');
+      if (e.key === 'Escape' && open) { e.preventDefault(); self.closeOverlay(); return; }
+      if (e.key === 'o' || e.key === 'O' || e.key === '?') { e.preventDefault(); open ? self.closeOverlay() : self.openOverlay(e.key === '?' ? 'help' : 'outline'); return; }
+      if (open) return;
+      if (['ArrowDown', 'ArrowRight', ' ', 'PageDown'].indexOf(e.key) > -1) { e.preventDefault(); self.goTo(self.current + 1); }
+      else if (['ArrowUp', 'ArrowLeft', 'PageUp'].indexOf(e.key) > -1) { e.preventDefault(); self.goTo(self.current - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); self.goTo(0); }
+      else if (e.key === 'End') { e.preventDefault(); self.goTo(self.total - 1); }
+      self.fadeHints();
+    });
+    addEventListener('hashchange', function() { var i = self.fromHash(); if (i !== null && i !== self.current) self.goTo(i); });
+    var y0;
+    this.deck.addEventListener('touchstart', function(e) { y0 = e.touches[0].clientY; }, { passive: true });
+    this.deck.addEventListener('touchend', function(e) { var dy = y0 - e.changedTouches[0].clientY; if (Math.abs(dy) > 50) self.goTo(self.current + (dy > 0 ? 1 : -1)); });
+  };
+  SlideEngine.prototype.fromHash = function() { var m = /^#(?:slide-)?(\d+)$/.exec(location.hash); var i = m ? +m[1] - 1 : -1; return i >= 0 && i < this.total ? i : null; };
+  SlideEngine.prototype.restore = function() {
+    var i = this.fromHash();
+    if (i === null) { try { var j = parseInt(localStorage.getItem(this.storeKey), 10); if (j > 0 && j < this.total) i = j; } catch (e) {} }
+    if (i) { var self = this; this.current = i; setTimeout(function() { self.slides[i].scrollIntoView({ block: 'start', behavior: 'instant' }); }, 60); }
+  };
+  SlideEngine.prototype.observe = function() {
+    var self = this, obs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(en) { if (en.isIntersecting) { en.target.classList.add('visible'); self.current = self.slides.indexOf(en.target); self.update(); } });
+    }, { threshold: .5 });
+    this.slides.forEach(function(s) { obs.observe(s); });
+  };
+  SlideEngine.prototype.goTo = function(i) { this.slides[Math.max(0, Math.min(i, this.total - 1))].scrollIntoView({ behavior: 'smooth' }); };
+  SlideEngine.prototype.update = function() {
+    var c = this.current, pct = Math.round((c + 1) / this.total * 100);
+    this.bar.style.width = pct + '%';
+    this.dots.forEach(function(d, i) { i === c ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'); });
+    this.counter.textContent = (c + 1) + ' / ' + this.total + ' · ' + pct + '%';
+    try { history.replaceState(null, '', '#slide-' + (c + 1)); } catch (e) {}
+    try { localStorage.setItem(this.storeKey, String(c)); } catch (e) {}
+  };
+  SlideEngine.prototype.fadeHints = function() { clearTimeout(this.hintTimer); this.hints.classList.add('faded'); };
+
+  new SlideEngine();
+  finishSlideRender();
+</script>
+</body>
+</html>

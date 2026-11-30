@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2025年度销售管理驾驶舱 — Kimi data-viz-gen</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  width:100%;height:100%;overflow:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,
+    "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  background:#0a1426;
+  color:#f1f5f9;
+}
+.cockpit{
+  width:100vw;height:100vh;
+  max-width:1440px;max-height:900px;
+  margin:0 auto;
+  padding:14px 18px;
+  display:grid;
+  grid-template-rows:52px 108px 1fr 1fr;
+  gap:12px;
+  overflow:hidden;
+}
+.c-header{
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(90deg,#102340 0%,#18345e 50%,#102340 100%);
+  border:1px solid #244673;border-radius:12px;padding:0 20px;
+}
+.c-header h1{font-size:20px;font-weight:800;letter-spacing:0.6px;color:#fff}
+.c-header .meta{font-size:12px;color:#93c5fd;display:flex;gap:16px}
+.kpi-strip > div{gap:12px !important;height:100%}
+.kpi-strip > div > div{height:100%;justify-content:center;gap:4px !important}
+.row-mid{
+  display:grid;grid-template-columns:1.55fr 1fr;gap:12px;min-height:0;
+}
+.row-bot{
+  display:grid;grid-template-columns:1.25fr 1.15fr 0.85fr;gap:12px;min-height:0;
+}
+.panel{
+  background:#13233d;border:1px solid #1e3a5f;border-radius:14px;
+  padding:12px 16px;display:flex;flex-direction:column;min-height:0;overflow:hidden;
+}
+.panel-inner{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.panel-inner > div{width:100%;border:none !important;box-shadow:none !important;padding:0 !important;background:transparent !important}
+.panel-inner h3{font-size:14px !important;margin:0 0 8px !important;color:#e2e8f0 !important}
+.panel-inner svg{max-height:255px !important;width:100% !important}
+.sector-panel .panel-inner > div{gap:16px !important;flex-wrap:nowrap !important}
+.sector-panel .panel-inner svg{max-width:195px !important;max-height:195px !important}
+.panel-title{font-size:14px;font-weight:700;color:#e2e8f0;margin-bottom:10px;display:flex;justify-content:space-between}
+.panel-title span{font-size:11.5px;color:#94a3b8;font-weight:500}
+.r-list{display:flex;flex-direction:column;gap:11px;justify-content:center;flex:1}
+.r-row{display:flex;flex-direction:column;gap:4px}
+.r-head{display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1}
+.r-head strong{color:#38bdf8}
+.r-track{height:8px;background:#0b172a;border-radius:999px;overflow:hidden}
+.r-fill{height:100%;background:linear-gradient(90deg,#0077b6,#48cae4);border-radius:999px}
+.mini-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;
+}
+.mini-box{
+  background:#0d1b31;border:1px solid #1e3a5f;border-radius:10px;padding:8px 10px;
+}
+.mini-box .ml{font-size:11px;color:#94a3b8}
+.mini-box .mv{font-size:15px;font-weight:700;color:#48cae4;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="cockpit">
+  <header class="c-header">
+    <h1>2025年度销售业绩管理驾驶舱</h1>
+    <div class="meta">
+      <span>全量订单：1,500 笔</span>
+      <span>活跃客户：220 位</span>
+      <span>引擎：Kimi data-viz-gen (暗色容器适配)</span>
+    </div>
+  </header>
+
+  <div class="kpi-strip">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px"><div style="background:#13233d;border-radius:14px;padding:14px 18px;border:1px solid #1e3a5f;box-shadow:0 4px 16px rgba(0,0,0,0.35);display:flex;flex-direction:column;gap:8px;min-width:180px"><div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:13px;color:#94a3b8;font-weight:500">全年总营收 (万元)</span><div style="background:#0077b618;border-radius:10px;padding:8px;display:flex;align-items:center;justify-content:center"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" style="color:#0077b6;fill:#0077b6" fill="#0077b6"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg></div></div><div style="font-size:24px;font-weight:700;color:#f1f5f9;letter-spacing:-0.5px">96,890.40</div><div style="display:flex;align-items:center;gap:4px;color:#0a9396;font-size:13px;font-weight:600;margin-top:4px"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" style="color:#0a9396;fill:#0a9396" fill="#0a9396"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6z"/></svg> Q4峰值 30,337万</div></div> <div style="background:#13233d;border-radius:14px;padding:14px 18px;border:1px solid #1e3a5f;box-shadow:0 4px 16px rgba(0,0,0,0.35);display:flex;flex-direction:column;gap:8px;min-width:180px"><div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:13px;color:#94a3b8;font-weight:500">全年总毛利 (万元)</span><div style="background:#00b4d818;border-radius:10px;padding:8px;display:flex;align-items:center;justify-content:center"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" style="color:#00b4d8;fill:#00b4d8" fill="#00b4d8"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg></div></div><div style="font-size:24px;font-weight:700;color:#f1f5f9;letter-spacing:-0.5px">36,952.10</div><div style="display:flex;align-items:center;gap:4px;color:#0a9396;font-size:13px;font-weight:600;margin-top:4px"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" style="color:#0a9396;fill:#0a9396" fill="#0a9396"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6z"/></svg> 综合毛利率 38.14%</div></div> <div style="background:#13233d;border-radius:14px;padding:14px 18px;border:1px solid #1e3a5f;box-shadow:0 4px 16px rgba(0,0,0,0.35);display:flex;flex-direction:column;gap:8px;min-width:180px"><div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:13px;color:#94a3b8;font-weight:500">成交订单 / 客户</span><div style="background:#48cae418;border-radius:10px;padding:8px;display:flex;align-items:center;justify-content:center"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" style="color:#48cae4;fill:#48cae4" fill="#48cae4"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></div></div><div style="font-size:24px;font-weight:700;color:#f1f5f9;letter-spacing:-0.5px">1,500 / 220</div><div style="display:flex;align-items:center;gap:4px;color:#0a9396;font-size:13px;font-weight:600;margin-top:4px"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" style="color:#0a9396;fill:#0a9396" fill="#0a9396"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6z"/></svg> 单均 64.59万元</div></div> <div style="background:#13233d;border-radius:14px;padding:14px 18px;border:1px solid #1e3a5f;box-shadow:0 4px 16px rgba(0,0,0,0.35);display:flex;flex-direction:column;gap:8px;min-width:180px"><div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:13px;color:#94a3b8;font-weight:500">最高毛利板块</span><div style="background:#90e0ef18;border-radius:10px;padding:8px;display:flex;align-items:center;justify-content:center"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" style="color:#90e0ef;fill:#90e0ef" fill="#90e0ef"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div></div><div style="font-size:24px;font-weight:700;color:#f1f5f9;letter-spacing:-0.5px">65.81%</div><div style="display:flex;align-items:center;gap:4px;color:#0a9396;font-size:13px;font-weight:600;margin-top:4px"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" style="color:#0a9396;fill:#0a9396" fill="#0a9396"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6z"/></svg> 工业软件 8,901万</div></div></div>
+  </div>
+
+  <div class="row-mid">
+    <div class="panel">
+      <div class="panel-inner"><div style="background:#13233d;border-radius:14px;padding:14px 18px;border:1px solid #1e3a5f;box-shadow:0 4px 16px rgba(0,0,0,0.35)"><h3 style="margin:0 0 16px;font-size:18px;font-weight:600;color:#f1f5f9">2025年月度营收与毛利走势（万元）</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" style="width:100%;max-width:760px;height:auto">
+<line x1="65" y1="305.0" x2="740" y2="305.0" stroke="#233b5d" stroke-width="1"/>
+<text x="57" y="309.0" text-anchor="end" font-size="11" fill="#94a3b8">0.0</text>
+<line x1="65" y1="250.0" x2="740" y2="250.0" stroke="#233b5d" stroke-width="1"/>
+<text x="57" y="254.0" text-anchor="end" font-size="11" fill="#94a3b8">2.6K</text>
+<line x1="65" y1="195.0" x2="740" y2="195.0" stroke="#233b5d" stroke-width="1"/>
+<text x="57" y="199.0" text-anchor="end" font-size="11" fill="#94a3b8">5.3K</text>
+<line x1="65" y1="140.0" x2="740" y2="140.0" stroke="#233b5d" stroke-width="1"/>
+<text x="57" y="144.0" text-anchor="end" font-size="11" fill="#94a3b8">7.9K</text>
+<line x1="65" y1="85.0" x2="740" y2="85.0" stroke="#233b5d" stroke-width="1"/>
+<text x="57" y="89.0" text-anchor="end" font-size="11" fill="#94a3b8">10.5K</text>
+<line x1="65" y1="30.0" x2="740" y2="30.0" stroke="#233b5d" stroke-width="1"/>
+<text x="57" y="34.0" text-anchor="end" font-size="11" fill="#94a3b8">13.2K</text>
+<text x="93.1" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">1月</text>
+<text x="149.4" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">2月</text>
+<text x="205.6" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">3月</text>
+<text x="261.9" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">4月</text>
+<text x="318.1" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">5月</text>
+<text x="374.4" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">6月</text>
+<text x="430.6" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">7月</text>
+<text x="486.9" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">8月</text>
+<text x="543.1" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">9月</text>
+<text x="599.4" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">10月</text>
+<text x="655.6" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">11月</text>
+<text x="711.9" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">12月</text>
+<rect x="70.6" y="199.9" width="22.5" height="105.1" rx="3" fill="#0077b6" opacity="0.88"><title>营收: 5.0K</title></rect>
+<rect x="126.9" y="202.8" width="22.5" height="102.2" rx="3" fill="#0077b6" opacity="0.88"><title>营收: 4.9K</title></rect>
+<rect x="183.1" y="151.6" width="22.5" height="153.4" rx="3" fill="#0077b6" opacity="0.88"><title>营收: 7.3K</title></rect>
+<rect x="239.4" y="146.2" width="22.5" height="158.8" rx="3" fill="#0077b6" opacity="0.88"><title>营收: 7.6K</title></rect>
+<rect x="295.6" y="104.5" width="22.5" height="200.5" rx="3" fill="#0077b6" opacity="0.88"><title>营收: 9.6K</title></rect>
+<rect x="351.9" y="137.0" width="22.5" height="168.0" rx="3" fill="#0077b6" opacity="0.88"><title>营收: 8.0K</title></rect>
+<rect x="408.1" y="95.1" width="22.5" height="209.9" rx="3" fill="#0077b6" opacity="0.88"><title>营收: 10.0K</title></rect>
+<rect x="464.4" y="184.2" width="22.5" height="120.8" rx="3" fill="#0077b6" opacity="0.88"><title>营收: 5.8K</title></rect>
+<rect x="520.6" y="132.8" width="22.5" height="172.2" rx="3" fill="#0077b6" opacity="0.88"><title>营收: 8.2K</title></rect>
+<rect x="576.9" y="114.3" width="22.5" height="190.7" rx="3" fill="#0077b6" opacity="0.88"><title>营收: 9.1K</title></rect>
+<rect x="633.1" y="100.8" width="22.5" height="204.2" rx="3" fill="#0077b6" opacity="0.88"><title>营收: 9.8K</title></rect>
+<rect x="689.4" y="65.9" width="22.5" height="239.1" rx="3" fill="#0077b6" opacity="0.88"><title>营收: 11.4K</title></rect>
+<rect x="93.1" y="264.2" width="22.5" height="40.8" rx="3" fill="#00b4d8" opacity="0.88"><title>毛利: 2.0K</title></rect>
+<rect x="149.4" y="266.5" width="22.5" height="38.5" rx="3" fill="#00b4d8" opacity="0.88"><title>毛利: 1.8K</title></rect>
+<rect x="205.6" y="243.7" width="22.5" height="61.3" rx="3" fill="#00b4d8" opacity="0.88"><title>毛利: 2.9K</title></rect>
+<rect x="261.9" y="244.4" width="22.5" height="60.6" rx="3" fill="#00b4d8" opacity="0.88"><title>毛利: 2.9K</title></rect>
+<rect x="318.1" y="227.7" width="22.5" height="77.3" rx="3" fill="#00b4d8" opacity="0.88"><title>毛利: 3.7K</title></rect>
+<rect x="374.4" y="237.5" width="22.5" height="67.5" rx="3" fill="#00b4d8" opacity="0.88"><title>毛利: 3.2K</title></rect>
+<rect x="430.6" y="230.0" width="22.5" height="75.0" rx="3" fill="#00b4d8" opacity="0.88"><title>毛利: 3.6K</title></rect>
+<rect x="486.9" y="258.7" width="22.5" height="46.3" rx="3" fill="#00b4d8" opacity="0.88"><title>毛利: 2.2K</title></rect>
+<rect x="543.1" y="241.3" width="22.5" height="63.7" rx="3" fill="#00b4d8" opacity="0.88"><title>毛利: 3.0K</title></rect>
+<rect x="599.4" y="231.5" width="22.5" height="73.5" rx="3" fill="#00b4d8" opacity="0.88"><title>毛利: 3.5K</title></rect>
+<rect x="655.6" y="229.0" width="22.5" height="76.0" rx="3" fill="#00b4d8" opacity="0.88"><title>毛利: 3.6K</title></rect>
+<rect x="711.9" y="213.3" width="22.5" height="91.7" rx="3" fill="#00b4d8" opacity="0.88"><title>毛利: 4.4K</title></rect>
+<rect x="65" y="344" width="12" height="12" rx="2" fill="#0077b6"/>
+<text x="81" y="354" font-size="11" fill="#e2e8f0">营收</text>
+<rect x="115" y="344" width="12" height="12" rx="2" fill="#00b4d8"/>
+<text x="131" y="354" font-size="11" fill="#e2e8f0">毛利</text>
+</svg></div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">五大区域业绩与毛利结构 <span>华东占比 61.90%</span></div>
+      <div class="r-list"><div class="r-row">
+      <div class="r-head"><span>华东</span><span><strong>59,972.4万</strong> · 61.9% · GM 37.6%</span></div>
+      <div class="r-track"><div class="r-fill" style="width:100.0%"></div></div>
+    </div><div class="r-row">
+      <div class="r-head"><span>华南</span><span><strong>14,205.6万</strong> · 14.66% · GM 37.62%</span></div>
+      <div class="r-track"><div class="r-fill" style="width:23.7%"></div></div>
+    </div><div class="r-row">
+      <div class="r-head"><span>华北</span><span><strong>10,356.0万</strong> · 10.69% · GM 40.59%</span></div>
+      <div class="r-track"><div class="r-fill" style="width:17.3%"></div></div>
+    </div><div class="r-row">
+      <div class="r-head"><span>华中</span><span><strong>8,090.6万</strong> · 8.35% · GM 37.45%</span></div>
+      <div class="r-track"><div class="r-fill" style="width:13.5%"></div></div>
+    </div><div class="r-row">
+      <div class="r-head"><span>西南</span><span><strong>4,265.8万</strong> · 4.4% · GM 42.82%</span></div>
+      <div class="r-track"><div class="r-fill" style="width:7.1%"></div></div>
+    </div></div>
+      <div class="mini-grid">
+        <div class="mini-box"><div class="ml">最高毛利区域</div><div class="mv">西南 42.82%</div></div>
+        <div class="mini-box"><div class="ml">老客复购占比</div><div class="mv">66.56% (1,004单)</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-bot">
+    <div class="panel">
+      <div class="panel-inner"><div style="background:#13233d;border-radius:14px;padding:14px 18px;border:1px solid #1e3a5f;box-shadow:0 4px 16px rgba(0,0,0,0.35)"><h3 style="margin:0 0 16px;font-size:18px;font-weight:600;color:#f1f5f9">七大销售团队营收与毛利排行（万元）</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" style="width:100%;max-width:760px;height:auto">
+<line x1="65" y1="305.0" x2="740" y2="305.0" stroke="#233b5d" stroke-width="1"/>
+<text x="57" y="309.0" text-anchor="end" font-size="11" fill="#94a3b8">0.0</text>
+<line x1="65" y1="250.0" x2="740" y2="250.0" stroke="#233b5d" stroke-width="1"/>
+<text x="57" y="254.0" text-anchor="end" font-size="11" fill="#94a3b8">8.7K</text>
+<line x1="65" y1="195.0" x2="740" y2="195.0" stroke="#233b5d" stroke-width="1"/>
+<text x="57" y="199.0" text-anchor="end" font-size="11" fill="#94a3b8">17.4K</text>
+<line x1="65" y1="140.0" x2="740" y2="140.0" stroke="#233b5d" stroke-width="1"/>
+<text x="57" y="144.0" text-anchor="end" font-size="11" fill="#94a3b8">26.1K</text>
+<line x1="65" y1="85.0" x2="740" y2="85.0" stroke="#233b5d" stroke-width="1"/>
+<text x="57" y="89.0" text-anchor="end" font-size="11" fill="#94a3b8">34.7K</text>
+<line x1="65" y1="30.0" x2="740" y2="30.0" stroke="#233b5d" stroke-width="1"/>
+<text x="57" y="34.0" text-anchor="end" font-size="11" fill="#94a3b8">43.4K</text>
+<text x="113.2" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">KA团队</text>
+<text x="209.6" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">华南</text>
+<text x="306.1" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">华东一队</text>
+<text x="402.5" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">华东二队</text>
+<text x="498.9" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">华北</text>
+<text x="595.4" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">华中</text>
+<text x="691.8" y="325" text-anchor="middle" font-size="12" fill="#e2e8f0">西南</text>
+<rect x="74.6" y="65.9" width="38.6" height="239.1" rx="3" fill="#4361ee" opacity="0.88"><title>营收: 37.8K</title></rect>
+<rect x="171.1" y="215.0" width="38.6" height="90.0" rx="3" fill="#4361ee" opacity="0.88"><title>营收: 14.2K</title></rect>
+<rect x="267.5" y="232.6" width="38.6" height="72.4" rx="3" fill="#4361ee" opacity="0.88"><title>营收: 11.4K</title></rect>
+<rect x="363.9" y="236.7" width="38.6" height="68.3" rx="3" fill="#4361ee" opacity="0.88"><title>营收: 10.8K</title></rect>
+<rect x="460.4" y="239.4" width="38.6" height="65.6" rx="3" fill="#4361ee" opacity="0.88"><title>营收: 10.4K</title></rect>
+<rect x="556.8" y="253.8" width="38.6" height="51.2" rx="3" fill="#4361ee" opacity="0.88"><title>营收: 8.1K</title></rect>
+<rect x="653.2" y="278.0" width="38.6" height="27.0" rx="3" fill="#4361ee" opacity="0.88"><title>营收: 4.3K</title></rect>
+<rect x="113.2" y="214.4" width="38.6" height="90.6" rx="3" fill="#f72585" opacity="0.88"><title>毛利: 14.3K</title></rect>
+<rect x="209.6" y="271.1" width="38.6" height="33.9" rx="3" fill="#f72585" opacity="0.88"><title>毛利: 5.3K</title></rect>
+<rect x="306.1" y="278.0" width="38.6" height="27.0" rx="3" fill="#f72585" opacity="0.88"><title>毛利: 4.3K</title></rect>
+<rect x="402.5" y="279.8" width="38.6" height="25.2" rx="3" fill="#f72585" opacity="0.88"><title>毛利: 4.0K</title></rect>
+<rect x="498.9" y="278.4" width="38.6" height="26.6" rx="3" fill="#f72585" opacity="0.88"><title>毛利: 4.2K</title></rect>
+<rect x="595.4" y="285.8" width="38.6" height="19.2" rx="3" fill="#f72585" opacity="0.88"><title>毛利: 3.0K</title></rect>
+<rect x="691.8" y="293.4" width="38.6" height="11.6" rx="3" fill="#f72585" opacity="0.88"><title>毛利: 1.8K</title></rect>
+<rect x="65" y="344" width="12" height="12" rx="2" fill="#4361ee"/>
+<text x="81" y="354" font-size="11" fill="#e2e8f0">营收</text>
+<rect x="115" y="344" width="12" height="12" rx="2" fill="#f72585"/>
+<text x="131" y="354" font-size="11" fill="#e2e8f0">毛利</text>
+</svg></div></div>
+    </div>
+    <div class="panel sector-panel">
+      <div class="panel-title">六大业务板块营收占比与毛利率 <span>中心值 96.9K = 96,890.4万</span></div>
+      <div class="panel-inner"><div style="background:#13233d;border-radius:14px;padding:14px 18px;border:1px solid #1e3a5f;box-shadow:0 4px 16px rgba(0,0,0,0.35);display:flex;align-items:center;gap:32px;flex-wrap:wrap"><div style="flex:0 0 auto"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" style="width:100%;max-width:280px;height:auto">
+<path d="M 140.00 10.00 A 130.00 130.00 0 0 1 265.69 173.18 L 215.42 159.91 A 78.00 78.00 0 0 0 140.00 62.00 Z" fill="#7b2cbf" opacity="0.9"><title>工业机器人 29.1% · GM 34%: 29.1%</title></path>
+<path d="M 265.69 173.18 A 130.00 130.00 0 0 1 90.56 260.23 L 110.33 212.14 A 78.00 78.00 0 0 0 215.42 159.91 Z" fill="#9d4edd" opacity="0.9"><title>数控机床 27.1% · GM 30%: 27.1%</title></path>
+<path d="M 90.56 260.23 A 130.00 130.00 0 0 1 16.40 180.27 L 65.84 164.16 A 78.00 78.00 0 0 0 110.33 212.14 Z" fill="#c77dff" opacity="0.9"><title>自动化产线 13.8% · GM 27%: 13.8%</title></path>
+<path d="M 16.40 180.27 A 130.00 130.00 0 0 1 21.95 85.57 L 69.17 107.34 A 78.00 78.00 0 0 0 65.84 164.16 Z" fill="#e0aaff" opacity="0.9"><title>智能传感器 11.9% · GM 47%: 11.9%</title></path>
+<path d="M 21.95 85.57 A 130.00 130.00 0 0 1 70.78 29.96 L 98.47 73.98 A 78.00 78.00 0 0 0 69.17 107.34 Z" fill="#5a189a" opacity="0.9"><title>工业软件 9.2% · GM 66%: 9.2%</title></path>
+<path d="M 70.78 29.96 A 130.00 130.00 0 0 1 140.00 10.00 L 140.00 62.00 A 78.00 78.00 0 0 0 98.47 73.98 Z" fill="#240046" opacity="0.9"><title>售后服务 8.9% · GM 55%: 8.9%</title></path>
+<text x="140.0" y="136.0" text-anchor="middle" font-size="20" font-weight="700" fill="#f1f5f9">96.9K</text>
+<text x="140.0" y="156.0" text-anchor="middle" font-size="12" fill="#94a3b8">Total</text>
+</svg></div><div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:12px;height:12px;border-radius:3px;background:#7b2cbf;flex-shrink:0"></span><span style="color:#f1f5f9">工业机器人 29.1% · GM 34%</span><span style="color:#cbd5e1;margin-left:auto">28.2K</span></div><div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:12px;height:12px;border-radius:3px;background:#9d4edd;flex-shrink:0"></span><span style="color:#f1f5f9">数控机床 27.1% · GM 30%</span><span style="color:#cbd5e1;margin-left:auto">26.3K</span></div><div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:12px;height:12px;border-radius:3px;background:#c77dff;flex-shrink:0"></span><span style="color:#f1f5f9">自动化产线 13.8% · GM 27%</span><span style="color:#cbd5e1;margin-left:auto">13.3K</span></div><div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:12px;height:12px;border-radius:3px;background:#e0aaff;flex-shrink:0"></span><span style="color:#f1f5f9">智能传感器 11.9% · GM 47%</span><span style="color:#cbd5e1;margin-left:auto">11.5K</span></div><div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:12px;height:12px;border-radius:3px;background:#5a189a;flex-shrink:0"></span><span style="color:#f1f5f9">工业软件 9.2% · GM 66%</span><span style="color:#cbd5e1;margin-left:auto">8.9K</span></div><div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:12px;height:12px;border-radius:3px;background:#240046;flex-shrink:0"></span><span style="color:#f1f5f9">售后服务 8.9% · GM 55%</span><span style="color:#cbd5e1;margin-left:auto">8.7K</span></div></div></div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">关键经营指标速览 <span>2025全年</span></div>
+      <div class="r-list">
+        <div class="mini-box"><div class="ml">A级客户 (42位)</div><div class="mv">27,584.8万 · GM 38.84%</div></div>
+        <div class="mini-box"><div class="ml">B级客户 (105位)</div><div class="mv">50,473.6万 · 占52.09%</div></div>
+        <div class="mini-box"><div class="ml">C级客户 (73位)</div><div class="mv">18,832.0万 · GM 38.99%</div></div>
+        <div class="mini-box"><div class="ml">回款结构 (全款/分期/账期)</div><div class="mv">40.9% / 38.4% / 20.7%</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

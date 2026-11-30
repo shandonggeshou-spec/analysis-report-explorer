@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Power BI 商业经营看板标杆参考</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-stage: #eef1f5;
+      --bg-bar: rgba(255, 255, 255, 0.94);
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #f2c811;
+      --accent-ink: #1e293b;
+      --pill-active-bg: #0f172a;
+      --pill-active-fg: #ffffff;
+      --pill-hover-bg: rgba(15, 23, 42, 0.06);
+      --radius-card: 10px;
+      --shadow-card: 0 12px 32px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-stage);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* Main showcase viewport */
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px 10px;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.7), transparent 55%),
+        var(--bg-stage);
+    }
+
+    .slide-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide-item {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .slide-item.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .slide-img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: #ffffff;
+      cursor: zoom-in;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Corner source badge on stage */
+    .source-chip {
+      position: absolute;
+      right: 22px;
+      bottom: 16px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.76);
+      backdrop-filter: blur(6px);
+      color: #f8fafc;
+      font-size: 11px;
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+      max-width: calc(100% - 44px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .source-chip .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .source-chip .meta-sep {
+      opacity: 0.45;
+    }
+
+    /* Compact bottom switcher bar */
+    .bar {
+      height: 46px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      background: var(--bg-bar);
+      border-top: 1px solid var(--border-subtle);
+      backdrop-filter: blur(8px);
+    }
+
+    .bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      padding-right: 10px;
+      border-right: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    .brand-icon {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 13px;
+    }
+
+    .brand-icon span {
+      display: block;
+      width: 3px;
+      border-radius: 1px;
+      background: #e3a008;
+    }
+
+    .brand-icon span:nth-child(1) { height: 6px; opacity: 0.65; }
+    .brand-icon span:nth-child(2) { height: 9px; opacity: 0.85; }
+    .brand-icon span:nth-child(3) { height: 13px; }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--pill-hover-bg);
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-fg);
+    }
+
+    .bar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .caption-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 280px;
+    }
+
+    .zoom-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .zoom-btn:hover {
+      background: #f8fafc;
+      border-color: rgba(15, 23, 42, 0.18);
+    }
+
+    /* Fullscreen Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      background: rgba(15, 23, 42, 0.90);
+      backdrop-filter: blur(8px);
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-header {
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .lightbox-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lightbox-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lb-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .lb-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .lightbox-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox-body.actual-size {
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 6px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      background: #ffffff;
+      cursor: zoom-in;
+    }
+
+    .lightbox-body.actual-size .lightbox-img {
+      max-width: none;
+      max-height: none;
+      cursor: zoom-out;
+    }
+
+    @media (max-width: 960px) {
+      .caption-text {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="stage" id="stage">
+      <div class="slide-frame">
+        <div class="slide-item active" data-index="0">
+          <img
+            class="slide-img"
+            src="./pbi-01.png"
+            alt="Power BI Daily Sales Flash IBCS Executive Dashboard (Zebra BI / W.L. Gore & Associates)"
+          />
+        </div>
+        <div class="slide-item" data-index="1">
+          <img
+            class="slide-img"
+            src="./pbi-02.png"
+            alt="Microsoft Learn Official Power BI Regional Sales Sample (Contoso Sales Overview)"
+          />
+        </div>
+        <div class="slide-item" data-index="2">
+          <img
+            class="slide-img"
+            src="./pbi-03.png"
+            alt="Numerro Power BI Sales Dashboard Template"
+          />
+        </div>
+      </div>
+
+      <div class="source-chip" id="sourceChip" aria-live="polite">
+        <span class="dot"></span>
+        <span id="sourceLabel">出处：Zebra BI / W.L. Gore &amp; Associates — Daily Sales Flash</span>
+        <span class="meta-sep">|</span>
+        <span id="sourceRes">1920×1080</span>
+      </div>
+    </main>
+
+    <footer class="bar">
+      <div class="bar-left">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>Power BI 标杆</span>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Power BI 看板切换">
+          <button class="tab-btn active" role="tab" aria-selected="true" data-index="0">01 IBCS 经营快报</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-index="1">02 Microsoft 区域销售</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-index="2">03 Numerro 现代销售</button>
+        </div>
+      </div>
+
+      <div class="bar-right">
+        <span class="caption-text" id="captionText">IBCS 标准偏差条 · 多周期同屏 · 小倍数渠道对比</span>
+        <button class="zoom-btn" id="zoomBtn" type="button" title="点击放大查看高清细节">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <line x1="11" y1="8" x2="11" y2="14"></line>
+            <line x1="8" y1="11" x2="14" y2="11"></line>
+          </svg>
+          <span>放大细节</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="高清细节预览">
+    <div class="lightbox-header">
+      <div class="lightbox-title" id="lightboxTitle"></div>
+      <div class="lightbox-actions">
+        <button class="lb-btn" id="toggleScaleBtn" type="button">1:1 原始像素</button>
+        <button class="lb-btn" id="closeLightboxBtn" type="button">关闭 (Esc)</button>
+      </div>
+    </div>
+    <div class="lightbox-body" id="lightboxBody">
+      <img class="lightbox-img" id="lightboxImg" src="./pbi-01.png" alt="Power BI 高清放大预览" />
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SLIDES = [
+        {
+          src: "./pbi-01.png",
+          title: "01 · Daily Sales Flash — IBCS 经营快报（Zebra BI / W.L. Gore & Associates）",
+          source: "出处：Zebra BI / W.L. Gore & Associates — Daily Sales Flash",
+          res: "1920×1080",
+          caption: "IBCS 标准偏差条 · 多周期同屏 · 小倍数渠道对比"
+        },
+        {
+          src: "./pbi-02.png",
+          title: "02 · Regional Sales Overview — Contoso 区域销售官方示例（Microsoft Learn）",
+          source: "出处：Microsoft Learn 官方示例 — Contoso Regional Sales",
+          res: "1267×701",
+          caption: "原生导航与子页签 · What-If 预测滑块 · 条件格式矩阵与地图"
+        },
+        {
+          src: "./pbi-03.png",
+          title: "03 · Sales Dashboard — 现代极简销售看板（Numerro Power BI Template）",
+          source: "出处：Numerro — Power BI Sales Dashboard Template",
+          res: "1200×770",
+          caption: "顶部阶段胶囊切片器 · 轻量 KPI 卡片 · 现代 SaaS 网格留白"
+        }
+      ];
+
+      let activeIndex = 0;
+
+      const slideEls = Array.from(document.querySelectorAll(".slide-item"));
+      const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+      const sourceLabel = document.getElementById("sourceLabel");
+      const sourceRes = document.getElementById("sourceRes");
+      const captionText = document.getElementById("captionText");
+
+      const zoomBtn = document.getElementById("zoomBtn");
+      const lightbox = document.getElementById("lightbox");
+      const lightboxBody = document.getElementById("lightboxBody");
+      const lightboxImg = document.getElementById("lightboxImg");
+      const lightboxTitle = document.getElementById("lightboxTitle");
+      const toggleScaleBtn = document.getElementById("toggleScaleBtn");
+      const closeLightboxBtn = document.getElementById("closeLightboxBtn");
+
+      function selectSlide(index) {
+        activeIndex = (index + SLIDES.length) % SLIDES.length;
+        const item = SLIDES[activeIndex];
+
+        slideEls.forEach((el, i) => {
+          el.classList.toggle("active", i === activeIndex);
+        });
+        tabBtns.forEach((btn, i) => {
+          const isAct = i === activeIndex;
+          btn.classList.toggle("active", isAct);
+          btn.setAttribute("aria-selected", isAct ? "true" : "false");
+        });
+
+        sourceLabel.textContent = item.source;
+        sourceRes.textContent = item.res;
+        captionText.textContent = item.caption;
+      }
+
+      function openLightbox() {
+        const item = SLIDES[activeIndex];
+        lightboxImg.src = item.src;
+        lightboxTitle.textContent = item.title + " (" + item.res + ")";
+        lightboxBody.classList.remove("actual-size");
+        toggleScaleBtn.textContent = "1:1 原始像素";
+        lightbox.classList.add("open");
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove("open");
+      }
+
+      function toggleScale() {
+        const isActual = lightboxBody.classList.toggle("actual-size");
+        toggleScaleBtn.textContent = isActual ? "适应屏幕" : "1:1 原始像素";
+      }
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectSlide(Number(btn.dataset.index));
+        });
+      });
+
+      slideEls.forEach((el) => {
+        const img = el.querySelector("img");
+        if (img) img.addEventListener("click", openLightbox);
+      });
+
+      zoomBtn.addEventListener("click", openLightbox);
+      closeLightboxBtn.addEventListener("click", closeLightbox);
+      toggleScaleBtn.addEventListener("click", toggleScale);
+      lightboxImg.addEventListener("click", toggleScale);
+
+      lightbox.addEventListener("click", (e) => {
+        if (e.target === lightboxBody) closeLightbox();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && lightbox.classList.contains("open")) {
+          closeLightbox();
+          return;
+        }
+        if (lightbox.classList.contains("open")) return;
+        if (e.key === "ArrowRight") selectSlide(activeIndex + 1);
+        else if (e.key === "ArrowLeft") selectSlide(activeIndex - 1);
+        else if (e.key === "1") selectSlide(0);
+        else if (e.key === "2") selectSlide(1);
+        else if (e.key === "3") selectSlide(2);
+      });
+
+      selectSlide(0);
+    })();
+  </script>
+</body>
+</html>

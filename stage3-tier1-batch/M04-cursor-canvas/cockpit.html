@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2025销售业绩管理驾驶舱大屏 · Cursor Native Canvas 离线镜像</title>
+<style>
+:root {
+  --bg-editor: #141414;
+  --bg-chrome: #1A1A1A;
+  --bg-elevated: #181818;
+  --text-primary: #F0F0F0;
+  --text-secondary: rgba(240, 240, 240, 0.74);
+  --text-tertiary: rgba(240, 240, 240, 0.62);
+  --text-quaternary: rgba(240, 240, 240, 0.36);
+  --fill-primary: rgba(240, 240, 240, 0.20);
+  --fill-secondary: rgba(240, 240, 240, 0.14);
+  --fill-tertiary: rgba(240, 240, 240, 0.08);
+  --fill-quaternary: rgba(240, 240, 240, 0.05);
+  --stroke-primary: rgba(240, 240, 240, 0.20);
+  --stroke-secondary: rgba(240, 240, 240, 0.12);
+  --stroke-tertiary: rgba(240, 240, 240, 0.08);
+  --accent-primary: #2E79B5;
+  --accent-control: #2E79B5;
+  --tone-info: #2E79B5;
+  --tone-success: #1F8A65;
+  --tone-warning: #F0A040;
+  --tone-danger: #C04848;
+  --tone-neutral: #888899;
+  --cat-blue: #2E79B5;
+  --cat-green: #1F8A65;
+  --cat-cyan: #2A9A8A;
+  --cat-purple: #7B64B8;
+  --cat-orange: #F0A040;
+  --cat-gray: #888899;
+  --cat-red: #C04848;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+[data-theme="light"] {
+  --bg-editor: #FFFFFF;
+  --bg-chrome: #F6F6F6;
+  --bg-elevated: #FAFAFA;
+  --text-primary: #141414;
+  --text-secondary: rgba(20, 20, 20, 0.74);
+  --text-tertiary: rgba(20, 20, 20, 0.62);
+  --text-quaternary: rgba(20, 20, 20, 0.36);
+  --fill-primary: rgba(20, 20, 20, 0.14);
+  --fill-secondary: rgba(20, 20, 20, 0.10);
+  --fill-tertiary: rgba(20, 20, 20, 0.06);
+  --fill-quaternary: rgba(20, 20, 20, 0.035);
+  --stroke-primary: rgba(20, 20, 20, 0.20);
+  --stroke-secondary: rgba(20, 20, 20, 0.12);
+  --stroke-tertiary: rgba(20, 20, 20, 0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: var(--bg-editor);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--tone-info); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.canvas-mirror-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 16px;
+  background: var(--bg-chrome);
+  border-bottom: 1px solid var(--stroke-tertiary);
+  font-size: 12px;
+  color: var(--text-tertiary);
+  flex-wrap: wrap;
+}
+.canvas-mirror-bar .left, .canvas-mirror-bar .right {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.canvas-badge {
+  display: inline-flex; align-items: center;
+  padding: 1px 8px; border-radius: 9999px;
+  background: var(--fill-tertiary);
+  border: 1px solid var(--stroke-secondary);
+  color: var(--text-primary);
+  font-weight: 500; font-size: 11px;
+}
+
+.page { margin: 0 auto; padding: 16px 20px 32px; }
+.stack { display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; }
+.row-wrap { flex-wrap: wrap; }
+.spacer { flex: 1; }
+.grid { display: grid; }
+
+h1 { font-size: 24px; line-height: 30px; font-weight: 590; letter-spacing: -0.01em; color: var(--text-primary); }
+h2 { font-size: 18px; line-height: 24px; font-weight: 590; color: var(--text-primary); }
+h3 { font-size: 15px; line-height: 21px; font-weight: 590; color: var(--text-primary); }
+.text-body { font-size: 14px; line-height: 20px; }
+.text-sm { font-size: 12px; line-height: 17px; }
+.tone-primary { color: var(--text-primary); }
+.tone-secondary { color: var(--text-secondary); }
+.tone-tertiary { color: var(--text-tertiary); }
+.fw-600 { font-weight: 600; }
+
+.divider { height: 1px; background: var(--stroke-tertiary); width: 100%; }
+
+.card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--stroke-secondary);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.card-header {
+  min-height: 28px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--stroke-tertiary);
+  background: var(--bg-chrome);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.card-body { padding: 12px 14px; flex: 1; }
+
+.stat-strip {
+  display: grid;
+  padding: 12px 16px;
+  background: var(--fill-quaternary);
+  border: 1px solid var(--stroke-tertiary);
+  border-radius: var(--radius-lg);
+}
+.stat-val { font-size: 20px; line-height: 26px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.stat-val.success { color: var(--tone-success); }
+.stat-val.info { color: var(--tone-info); }
+.stat-val.warning { color: var(--tone-warning); }
+.stat-val.danger { color: var(--tone-danger); }
+.stat-lbl { font-size: 12px; line-height: 16px; color: var(--text-tertiary); margin-top: 2px; }
+
+.callout {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--fill-quaternary);
+  border: 1px solid var(--stroke-tertiary);
+  border-left: 3px solid var(--tone-info);
+}
+.callout.warning { border-left-color: var(--tone-warning); }
+.callout.danger { border-left-color: var(--tone-danger); }
+.callout.success { border-left-color: var(--tone-success); }
+.callout-title { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+
+.pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 2px 9px; border-radius: 9999px;
+  font-size: 12px; line-height: 16px;
+  background: transparent;
+  border: 1px solid var(--stroke-secondary);
+  color: var(--text-secondary);
+  cursor: default;
+  user-select: none;
+}
+.pill.clickable { cursor: pointer; }
+.pill.clickable:hover { background: var(--fill-tertiary); color: var(--text-primary); }
+.pill.active {
+  background: var(--fill-primary);
+  border-color: var(--stroke-primary);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 26px; padding: 0 10px;
+  border-radius: var(--radius-md);
+  font-size: 12px; font-weight: 500;
+  border: 1px solid var(--stroke-secondary);
+  background: var(--fill-tertiary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: var(--fill-secondary); }
+.btn.primary { background: var(--accent-control); border-color: var(--accent-control); color: #FFFFFF; }
+.btn.primary:hover:not(:disabled) { opacity: 0.9; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+select.c-select {
+  width: 100%; height: 28px; padding: 0 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--stroke-secondary);
+  background: var(--bg-chrome);
+  color: var(--text-primary);
+  font-size: 12px;
+  outline: none;
+}
+select.c-select:focus { border-color: var(--accent-primary); }
+
+.toggle {
+  position: relative; width: 30px; height: 16px;
+  border-radius: 9999px;
+  background: var(--fill-secondary);
+  border: 1px solid var(--stroke-secondary);
+  cursor: pointer; display: inline-block; vertical-align: middle;
+}
+.toggle.on { background: var(--accent-primary); border-color: var(--accent-primary); }
+.toggle::after {
+  content: ""; position: absolute; top: 1px; left: 1px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: #FFFFFF; transition: transform 0.15s ease;
+}
+.toggle.on::after { transform: translateX(14px); }
+
+.usage-wrap { display: flex; flex-direction: column; gap: 5px; }
+.usage-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-tertiary); gap: 8px; }
+.usage-track {
+  display: flex; width: 100%; height: 8px;
+  background: var(--fill-tertiary);
+  border-radius: 9999px; overflow: hidden; gap: 2px;
+}
+.usage-seg { height: 100%; border-radius: 2px; }
+
+.table-shell {
+  border: 1px solid var(--stroke-secondary);
+  border-radius: var(--radius-lg);
+  overflow-x: auto;
+  background: var(--bg-elevated);
+}
+.table-shell.frameless { border: none; border-radius: 0; background: transparent; }
+table.c-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+table.c-table th {
+  text-align: left; padding: 7px 10px;
+  background: var(--bg-chrome);
+  color: var(--text-tertiary);
+  font-weight: 500;
+  border-bottom: 1px solid var(--stroke-tertiary);
+  white-space: nowrap;
+}
+table.c-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--stroke-tertiary);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+table.c-table tr:last-child td { border-bottom: none; }
+table.c-table.striped tbody tr:nth-child(even) td { background: var(--fill-quaternary); }
+table.c-table .num { text-align: right; }
+.row-dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  margin-right: 7px; vertical-align: middle;
+}
+
+.collapsible { border-bottom: 1px solid var(--stroke-tertiary); }
+.collapsible-hdr {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 4px; cursor: pointer; user-select: none;
+}
+.collapsible-hdr:hover { background: var(--fill-quaternary); }
+.chev { width: 14px; height: 14px; color: var(--text-tertiary); transition: transform 0.15s; flex-shrink: 0; }
+.collapsible.open .chev { transform: rotate(90deg); }
+.collapsible-body { padding: 0 8px 12px 34px; display: none; }
+.collapsible.open .collapsible-body { display: block; }
+
+.swatch {
+  width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; display: inline-block;
+}
+
+.chart-box { position: relative; width: 100%; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 6px; font-size: 11px; color: var(--text-secondary); }
+.chart-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.chart-legend-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.chart-tip {
+  position: absolute; pointer-events: none; z-index: 20;
+  background: var(--bg-chrome); border: 1px solid var(--stroke-primary);
+  border-radius: var(--radius-md); padding: 6px 8px;
+  font-size: 11px; color: var(--text-primary);
+  white-space: nowrap; display: none;
+}
+.pie-layout { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; }
+.pie-legend { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--text-secondary); }
+.pie-legend-row { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.pie-legend-row:hover { color: var(--text-primary); }
+
+@media (max-width: 960px) {
+  .grid-resp-2, .grid-resp-3, .grid-resp-4, .grid-resp-5 { grid-template-columns: 1fr !important; }
+}
+</style>
+</head>
+<body>
+<div class="canvas-mirror-bar">
+  <div class="left">
+    <span class="canvas-badge">M04 · Cursor Native Canvas</span>
+    <span>严格还原原生 Canvas 布局与 Token 风格（离线自包含镜像）</span>
+  </div>
+  <div class="right">
+    <a href="https://cursor.com/canvas/store-7ad66dfc-2d39-448b-879b-7d827d7fd2a6/9de39c35-1432-43de-a59d-f6c7b6ee01b3" target="_blank" rel="noopener">在 Cursor 中打开原生 Canvas →</a>
+    <button id="themeBtn" class="btn" onclick="toggleTheme()">切换浅色主题</button>
+  </div>
+</div>
+<div class="page" style="max-width:1320px">
+
+<div class="stack" style="gap:12px">
+  <div class="row row-wrap" style="gap:12px">
+    <div class="stack" style="gap:2px">
+      <h1>2025销售业绩管理驾驶舱大屏</h1>
+      <span class="text-sm tone-tertiary">全域经营一屏总览 · 数据来源：sales-order-details.csv · 统计周期：2025年1–12月（1,500笔订单）</span>
+    </div>
+    <span class="spacer"></span>
+    <div class="row" style="gap:6px">
+      <span id="c-btn-rev" class="pill clickable active" onclick="setMode('rev')">营收视角</span>
+      <span id="c-btn-gp" class="pill clickable" onclick="setMode('gp')">毛利视角</span>
+      <span class="pill">综合毛利率 38.14%</span>
+    </div>
+  </div>
+
+  <div class="stat-strip grid-resp-5" style="grid-template-columns:repeat(5,minmax(0,1fr));gap:12px">
+    <div><div class="stat-val">96,890.4 万</div><div class="stat-lbl">全年总营收（12月峰值 11,442万）</div></div>
+    <div><div class="stat-val success">36,952.1 万</div><div class="stat-lbl">全年总毛利（月均 3,079万）</div></div>
+    <div><div class="stat-val success">38.14%</div><div class="stat-lbl">综合毛利率（西南最高 42.82%）</div></div>
+    <div><div class="stat-val info">1,500 笔</div><div class="stat-lbl">总订单量（客单价 64.6万）</div></div>
+    <div><div class="stat-val">220 家</div><div class="stat-lbl">活跃客户（新客营收占 33.4%）</div></div>
+  </div>
+
+  <div class="grid grid-resp-3" style="grid-template-columns:1.08fr 1.48fr 1.14fr;gap:12px;align-items:stretch">
+    <div class="card">
+      <div class="card-header"><span>区域团队业绩排行</span><span id="c-unit-1" class="tone-tertiary">销售额(万元)</span></div>
+      <div class="card-body">
+        <div class="stack" style="gap:12px">
+          <div id="c-bar-team"></div>
+          <div id="c-usage-reg"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span>2025月度走势与季度冲刺节奏</span><span class="tone-tertiary">月度营收 & 毛利 · 万元</span></div>
+      <div class="card-body">
+        <div class="stack" style="gap:10px">
+          <div id="c-line-mo"></div>
+          <div class="stat-strip" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px 10px">
+            <div><div class="stat-val" style="font-size:15px">17,259万</div><div class="stat-lbl">Q1 占17.8% · 39.0%</div></div>
+            <div><div class="stat-val" style="font-size:15px">25,232万</div><div class="stat-lbl">Q2 占26.0% · 39.0%</div></div>
+            <div><div class="stat-val warning" style="font-size:15px">24,063万</div><div class="stat-lbl">Q3 占24.8% · 36.8%</div></div>
+            <div><div class="stat-val success" style="font-size:15px">30,337万</div><div class="stat-lbl">Q4 占31.3% · 38.0%</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span>六大业务板块结构</span><span id="c-unit-2" class="tone-tertiary">营收结构</span></div>
+      <div class="card-body">
+        <div class="stack" style="gap:10px">
+          <div id="c-pie-seg"></div>
+          <div class="table-shell frameless">
+            <table class="c-table">
+              <thead><tr><th>板块</th><th class="num">营收占比</th><th class="num">毛利率</th></tr></thead>
+              <tbody id="c-tbl-seg"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-resp-2" style="grid-template-columns:1.35fr 1fr;gap:12px;align-items:stretch">
+    <div class="card">
+      <div class="card-header"><span>行业与客户资产监控</span><span class="tone-tertiary">行业贡献 · 客户等级 · 付款结构</span></div>
+      <div class="card-body">
+        <div class="stack" style="gap:10px">
+          <div id="c-bar-ind"></div>
+          <div class="grid grid-resp-2" style="grid-template-columns:1fr 1fr;gap:12px">
+            <div id="c-usage-tier"></div>
+            <div id="c-usage-pay"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack" style="gap:10px">
+      <div class="callout warning">
+        <div class="callout-title">驾驶舱核心预警</div>
+        <div class="text-sm tone-secondary">华东占比达 61.9% 集中度偏高；自动化产线毛利率仅 26.66%，7月大单曾将单月综合毛利率拉低至 35.74%；8月淡季环比回落 42.4%。</div>
+      </div>
+      <div class="card" style="flex:1">
+        <div class="card-header"><span>销售精英排行榜</span><span class="tone-tertiary">Top 5 贡献 30,915万 (31.9%)</span></div>
+        <div class="card-body" style="padding:0">
+          <div class="table-shell frameless">
+            <table class="c-table striped">
+              <thead><tr><th>姓名</th><th>团队</th><th class="num">营收(万)</th><th class="num">毛利率</th><th class="num">单量</th></tr></thead>
+              <tbody>
+                <tr><td><span class="row-dot" style="background:#1F8A65"></span>杜艳</td><td>大客户KA</td><td class="num">7,958.6</td><td class="num">37.7%</td><td class="num">121</td></tr>
+                <tr><td><span class="row-dot" style="background:#2E79B5"></span>朱凯</td><td>大客户KA</td><td class="num">7,139.2</td><td class="num">34.1%</td><td class="num">81</td></tr>
+                <tr><td><span class="row-dot" style="background:#2E79B5"></span>孙刚</td><td>大客户KA</td><td class="num">6,555.3</td><td class="num">37.2%</td><td class="num">85</td></tr>
+                <tr><td><span class="row-dot" style="background:#888899"></span>王静</td><td>华北大区</td><td class="num">4,726.3</td><td class="num">38.1%</td><td class="num">67</td></tr>
+                <tr><td><span class="row-dot" style="background:#888899"></span>曹璐</td><td>大客户KA</td><td class="num">4,535.4</td><td class="num">38.6%</td><td class="num">74</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+
+const TONE_COLOR = {
+  info: '#2E79B5',
+  success: '#1F8A65',
+  warning: '#F0A040',
+  danger: '#C04848',
+  neutral: '#888899',
+  blue: '#2E79B5',
+  green: '#1F8A65',
+  cyan: '#2A9A8A',
+  purple: '#7B64B8',
+  orange: '#F0A040',
+  gray: '#888899',
+  red: '#C04848',
+};
+const AUTO_SEQ = ['#2E79B5', '#1F8A65', '#7B64B8', '#F0A040', '#2A9A8A', '#C04848', '#888899'];
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next);
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = next === 'light' ? '切换深色主题' : '切换浅色主题';
+}
+
+function fmtNum(v, d = 1) {
+  return Number(v).toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+
+function renderUsageBar(el, { total, topLeft, topRight, segments }) {
+  const sum = segments.reduce((a, b) => a + Math.max(0, b.value), 0);
+  const denom = Math.max(total, sum, 1);
+  const segHtml = segments.map((s) => {
+    const w = (Math.max(0, s.value) / denom) * 100;
+    const c = TONE_COLOR[s.color] || AUTO_SEQ[0];
+    return `<div class="usage-seg" style="width:${w.toFixed(2)}%;background:${c}" title="${s.id}: ${fmtNum(s.value)}"></div>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="usage-wrap">
+      ${(topLeft || topRight) ? `<div class="usage-labels"><span>${topLeft || ''}</span><span>${topRight || ''}</span></div>` : ''}
+      <div class="usage-track">${segHtml}</div>
+    </div>`;
+}
+
+function renderLineChart(el, { categories, series, height = 220, fill = false, suffix = '', beginAtZero = true, yMin, yMax, refLine }) {
+  const W = 620, H = height;
+  const padL = 48, padR = 16, padT = 14, padB = 26;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const allVals = series.flatMap(s => s.data);
+  if (refLine) allVals.push(refLine.value);
+  let lo = yMin !== undefined ? yMin : (beginAtZero ? 0 : Math.min(...allVals) * 0.96);
+  let hi = yMax !== undefined ? yMax : Math.max(...allVals, 1) * 1.1;
+  if (hi <= lo) hi = lo + 10;
+  const xOf = (i) => categories.length <= 1 ? padL + pw / 2 : padL + (i / (categories.length - 1)) * pw;
+  const yOf = (v) => padT + ph - ((v - lo) / (hi - lo)) * ph;
+
+  let gridSvg = '';
+  for (let i = 0; i <= 4; i++) {
+    const val = lo + ((hi - lo) * i) / 4;
+    const y = yOf(val);
+    gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--stroke-tertiary)" stroke-width="1"/>`;
+    gridSvg += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="var(--text-tertiary)" font-size="10">${Math.round(val)}</text>`;
+  }
+  const xSvg = categories.map((c, i) => `<text x="${xOf(i)}" y="${H - 6}" text-anchor="middle" fill="var(--text-tertiary)" font-size="10">${c}</text>`).join('');
+
+  let refSvg = '';
+  if (refLine) {
+    const ry = yOf(refLine.value);
+    const rc = TONE_COLOR[refLine.tone] || '#888899';
+    refSvg = `<line x1="${padL}" y1="${ry}" x2="${W - padR}" y2="${ry}" stroke="${rc}" stroke-dasharray="4 3" stroke-width="1.2"/>
+      <text x="${W - padR - 2}" y="${ry - 4}" text-anchor="end" fill="${rc}" font-size="10">${refLine.label || ''}</text>`;
+  }
+
+  let seriesSvg = '';
+  series.forEach((s, si) => {
+    const col = TONE_COLOR[s.tone] || AUTO_SEQ[si % AUTO_SEQ.length];
+    const pts = s.data.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`);
+    if (fill && pts.length > 1) {
+      const area = `M ${xOf(0)},${padT + ph} L ${pts.join(' L ')} L ${xOf(s.data.length - 1)},${padT + ph} Z`;
+      seriesSvg += `<path d="${area}" fill="${col}" fill-opacity="0.12"/>`;
+    }
+    if (pts.length > 1) {
+      seriesSvg += `<polyline fill="none" stroke="${col}" stroke-width="2" points="${pts.join(' ')}"/>`;
+    }
+    s.data.forEach((v, i) => {
+      seriesSvg += `<circle cx="${xOf(i)}" cy="${yOf(v)}" r="3.2" fill="${col}"/>`;
+    });
+  });
+
+  const hoverRects = categories.map((c, i) => {
+    const bw = categories.length <= 1 ? pw : pw / categories.length;
+    const x = categories.length <= 1 ? padL : xOf(i) - bw / 2;
+    return `<rect x="${Math.max(padL, x)}" y="${padT}" width="${bw}" height="${ph}" fill="transparent" data-idx="${i}" class="lc-hit"/>`;
+  }).join('');
+
+  const legendHtml = series.length > 1 ? `<div class="chart-legend">${series.map((s, si) => {
+    const col = TONE_COLOR[s.tone] || AUTO_SEQ[si % AUTO_SEQ.length];
+    return `<span class="chart-legend-item"><span class="chart-legend-dot" style="background:${col}"></span>${s.name}</span>`;
+  }).join('')}</div>` : '';
+
+  el.innerHTML = `<div class="chart-box">${legendHtml}
+    <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block;overflow:visible">
+      ${gridSvg}${xSvg}${refSvg}${seriesSvg}
+      <line class="lc-guide" x1="0" y1="${padT}" x2="0" y2="${padT + ph}" stroke="var(--stroke-primary)" stroke-dasharray="2 2" style="display:none"/>
+      ${hoverRects}
+    </svg>
+    <div class="chart-tip"></div>
+  </div>`;
+
+  const box = el.querySelector('.chart-box');
+  const tip = el.querySelector('.chart-tip');
+  const guide = el.querySelector('.lc-guide');
+  el.querySelectorAll('.lc-hit').forEach(r => {
+    r.addEventListener('mouseenter', (e) => {
+      const idx = Number(r.getAttribute('data-idx'));
+      guide.setAttribute('x1', xOf(idx));
+      guide.setAttribute('x2', xOf(idx));
+      guide.style.display = 'block';
+      tip.innerHTML = `<div style="font-weight:600;margin-bottom:2px">${categories[idx]}</div>` +
+        series.map((s, si) => {
+          const col = TONE_COLOR[s.tone] || AUTO_SEQ[si % AUTO_SEQ.length];
+          return `<div><span style="color:${col}">●</span> ${s.name}: ${fmtNum(s.data[idx])}${suffix}</div>`;
+        }).join('');
+      tip.style.display = 'block';
+    });
+    r.addEventListener('mousemove', (e) => {
+      const rect = box.getBoundingClientRect();
+      const left = Math.min(rect.width - 150, Math.max(8, e.clientX - rect.left + 12));
+      tip.style.left = left + 'px';
+      tip.style.top = Math.max(8, e.clientY - rect.top - 36) + 'px';
+    });
+    r.addEventListener('mouseleave', () => {
+      guide.style.display = 'none';
+      tip.style.display = 'none';
+    });
+  });
+}
+
+function renderBarChart(el, { categories, series, height = 220, horizontal = false, suffix = '', showValues = false }) {
+  const W = 580, H = height;
+  const allVals = series.flatMap(s => s.data);
+  const maxVal = Math.max(...allVals, 1) * 1.15;
+  const legendHtml = series.length > 1 ? `<div class="chart-legend">${series.map((s, si) => {
+    const col = TONE_COLOR[s.tone] || AUTO_SEQ[si % AUTO_SEQ.length];
+    return `<span class="chart-legend-item"><span class="chart-legend-dot" style="background:${col}"></span>${s.name}</span>`;
+  }).join('')}</div>` : '';
+
+  let inner = '';
+  if (horizontal) {
+    const padL = 96, padR = 58, padT = 8, padB = 18;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const slot = ph / Math.max(categories.length, 1);
+    const barH = Math.min(18, (slot * 0.72) / series.length);
+    categories.forEach((cat, ci) => {
+      const yBase = padT + ci * slot + (slot - barH * series.length) / 2;
+      inner += `<text x="${padL - 8}" y="${yBase + (barH * series.length) / 2 + 4}" text-anchor="end" fill="var(--text-secondary)" font-size="11">${cat}</text>`;
+      series.forEach((s, si) => {
+        const val = s.data[ci] || 0;
+        const bw = (val / maxVal) * pw;
+        const y = yBase + si * barH;
+        const col = TONE_COLOR[s.tone] || AUTO_SEQ[(series.length === 1 ? ci : si) % AUTO_SEQ.length];
+        inner += `<rect x="${padL}" y="${y}" width="${Math.max(2, bw)}" height="${Math.max(4, barH - 2)}" rx="2" fill="${col}" class="bc-bar" data-cat="${cat}" data-ser="${s.name}" data-val="${val}"/>`;
+        if (showValues) {
+          inner += `<text x="${padL + bw + 5}" y="${y + barH / 2 + 3}" fill="var(--text-tertiary)" font-size="10">${fmtNum(val)}${suffix}</text>`;
+        }
+      });
+    });
+  } else {
+    const padL = 46, padR = 12, padT = 16, padB = 28;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    for (let i = 0; i <= 4; i++) {
+      const v = (maxVal * i) / 4;
+      const y = padT + ph - (v / maxVal) * ph;
+      inner += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--stroke-tertiary)" stroke-width="1"/>`;
+      inner += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="var(--text-tertiary)" font-size="10">${Math.round(v)}</text>`;
+    }
+    const slot = pw / Math.max(categories.length, 1);
+    const grpW = Math.min(slot * 0.7, 56);
+    const barW = grpW / series.length;
+    categories.forEach((cat, ci) => {
+      const xBase = padL + ci * slot + (slot - grpW) / 2;
+      inner += `<text x="${padL + ci * slot + slot / 2}" y="${H - 8}" text-anchor="middle" fill="var(--text-tertiary)" font-size="10">${cat}</text>`;
+      series.forEach((s, si) => {
+        const val = s.data[ci] || 0;
+        const bh = (val / maxVal) * ph;
+        const x = xBase + si * barW;
+        const y = padT + ph - bh;
+        const col = TONE_COLOR[s.tone] || AUTO_SEQ[(series.length === 1 ? ci : si) % AUTO_SEQ.length];
+        inner += `<rect x="${x}" y="${y}" width="${Math.max(4, barW - 2)}" height="${Math.max(1, bh)}" rx="2" fill="${col}" class="bc-bar" data-cat="${cat}" data-ser="${s.name}" data-val="${val}"/>`;
+        if (showValues) {
+          inner += `<text x="${x + (barW - 2) / 2}" y="${y - 4}" text-anchor="middle" fill="var(--text-tertiary)" font-size="9.5">${fmtNum(val, 0)}</text>`;
+        }
+      });
+    });
+  }
+
+  el.innerHTML = `<div class="chart-box">${legendHtml}
+    <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block">${inner}</svg>
+    <div class="chart-tip"></div>
+  </div>`;
+  const box = el.querySelector('.chart-box');
+  const tip = el.querySelector('.chart-tip');
+  el.querySelectorAll('.bc-bar').forEach(b => {
+    b.addEventListener('mouseenter', () => {
+      tip.innerHTML = `<div style="font-weight:600">${b.getAttribute('data-cat')}</div><div>${b.getAttribute('data-ser')}: ${fmtNum(b.getAttribute('data-val'))}${suffix}</div>`;
+      tip.style.display = 'block';
+    });
+    b.addEventListener('mousemove', (e) => {
+      const rect = box.getBoundingClientRect();
+      tip.style.left = Math.min(rect.width - 140, Math.max(8, e.clientX - rect.left + 10)) + 'px';
+      tip.style.top = Math.max(8, e.clientY - rect.top - 36) + 'px';
+    });
+    b.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+  });
+}
+
+function renderPieChart(el, { data, size = 180, donut = true }) {
+  const total = data.reduce((a, b) => a + Math.max(0, b.value), 0) || 1;
+  const cx = size / 2, cy = size / 2, r = size * 0.44, ri = donut ? size * 0.27 : 0;
+  let angle = -Math.PI / 2;
+  let paths = '';
+  data.forEach((d, idx) => {
+    const frac = Math.max(0, d.value) / total;
+    const sweep = frac * Math.PI * 2;
+    const col = TONE_COLOR[d.tone] || AUTO_SEQ[idx % AUTO_SEQ.length];
+    if (frac >= 0.9999) {
+      paths += `<circle cx="${cx}" cy="${cy}" r="${(r + ri) / 2}" fill="none" stroke="${col}" stroke-width="${r - ri}" data-idx="${idx}" class="pc-slice"/>`;
+    } else if (frac > 0) {
+      const x1 = cx + r * Math.cos(angle), y1 = cy + r * Math.sin(angle);
+      const x2 = cx + r * Math.cos(angle + sweep), y2 = cy + r * Math.sin(angle + sweep);
+      const x3 = cx + ri * Math.cos(angle + sweep), y3 = cy + ri * Math.sin(angle + sweep);
+      const x4 = cx + ri * Math.cos(angle), y4 = cy + ri * Math.sin(angle);
+      const large = sweep > Math.PI ? 1 : 0;
+      const p = donut
+        ? `M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} L ${x3} ${y3} A ${ri} ${ri} 0 ${large} 0 ${x4} ${y4} Z`
+        : `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`;
+      paths += `<path d="${p}" fill="${col}" stroke="var(--bg-elevated)" stroke-width="1.2" data-idx="${idx}" class="pc-slice"/>`;
+    }
+    angle += sweep;
+  });
+  const centerTxt = donut ? `<text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="var(--text-primary)" font-size="13" font-weight="600">${fmtNum(total, 0)}</text><text x="${cx}" y="${cy + 13}" text-anchor="middle" fill="var(--text-tertiary)" font-size="10">万元合计</text>` : '';
+  const legend = data.map((d, idx) => {
+    const col = TONE_COLOR[d.tone] || AUTO_SEQ[idx % AUTO_SEQ.length];
+    const pct = ((d.value / total) * 100).toFixed(1);
+    return `<div class="pie-legend-row" data-idx="${idx}"><span class="chart-legend-dot" style="background:${col}"></span><span>${d.label}</span><span style="color:var(--text-tertiary);margin-left:auto">${pct}%</span></div>`;
+  }).join('');
+  el.innerHTML = `<div class="pie-layout"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${paths}${centerTxt}</svg><div class="pie-legend">${legend}</div></div>`;
+}
+
+
+const MONTHS = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+const MONTHLY_REV = [5026.8,4891.9,7339.9,7598.9,9594.3,8038.3,10044.9,5781.1,8237.2,9125.5,9770.0,11441.6];
+const MONTHLY_GP = [1954.0,1842.6,2931.5,2901.0,3696.2,3231.5,3590.0,2215.5,3049.9,3514.8,3636.2,4388.9];
+const TEAMS = [
+  { name: "大客户KA", rev: 37755.2, gp: 14310.3 },
+  { name: "华南大区", rev: 14205.6, gp: 5344.5 },
+  { name: "华东一队", rev: 11436.5, gp: 4263.3 },
+  { name: "华东二队", rev: 10780.7, gp: 3973.7 },
+  { name: "华北大区", rev: 10356.0, gp: 4204.0 },
+  { name: "华中大区", rev: 8090.6, gp: 3029.8 },
+  { name: "西南大区", rev: 4265.8, gp: 1826.5 },
+];
+const SEGMENTS = [
+  { name: "工业机器人", rev: 28202.9, gp: 9623.1, share: 29.1, gm: 34.1, tone: "info" },
+  { name: "数控机床", rev: 26258.6, gp: 7755.3, share: 27.1, gm: 29.5, tone: "warning" },
+  { name: "自动化产线", rev: 13349.2, gp: 3558.5, share: 13.8, gm: 26.7, tone: "danger" },
+  { name: "智能传感器", rev: 11519.4, gp: 5393.3, share: 11.9, gm: 46.8, tone: "info" },
+  { name: "工业软件", rev: 8901.4, gp: 5858.4, share: 9.2, gm: 65.8, tone: "success" },
+  { name: "售后服务", rev: 8658.9, gp: 4763.5, share: 8.9, gm: 55.0, tone: "success" },
+];
+const INDUSTRIES = [
+  { name: "汽车及零部件", rev: 25430.3, gp: 9887.9 },
+  { name: "新能源", rev: 21095.9, gp: 7850.7 },
+  { name: "3C电子", rev: 18048.2, gp: 6969.5 },
+  { name: "通用机械", rev: 17289.6, gp: 6365.5 },
+  { name: "家电", rev: 6207.0, gp: 2399.0 },
+  { name: "食品饮料", rev: 5828.2, gp: 2273.2 },
+  { name: "医疗器械", rev: 2991.2, gp: 1206.3 },
+];
+
+document.getElementById('c-tbl-seg').innerHTML = SEGMENTS.map(s =>
+  `<tr><td><span class="row-dot" style="background:${TONE_COLOR[s.tone]}"></span>${s.name}</td><td class="num">${s.share.toFixed(1)}%</td><td class="num">${s.gm.toFixed(1)}%</td></tr>`
+).join('');
+
+renderUsageBar(document.getElementById('c-usage-reg'), {
+  total: 96890.4, topLeft: '五大区域营收结构（华东 61.9%）', topRight: '华南14.7% · 华北10.7%',
+  segments: [
+    { id: '华东', value: 59972.4, color: 'blue' },
+    { id: '华南', value: 14205.6, color: 'green' },
+    { id: '华北', value: 10356.0, color: 'purple' },
+    { id: '华中', value: 8090.6, color: 'orange' },
+    { id: '西南', value: 4265.8, color: 'cyan' },
+  ]
+});
+renderUsageBar(document.getElementById('c-usage-tier'), {
+  total: 96890.4, topLeft: '客户等级：B 52.1% · A 28.5% · C 19.4%',
+  segments: [{ id:'B级', value:50473.6, color:'blue' }, { id:'A级', value:27584.8, color:'green' }, { id:'C级', value:18832.0, color:'gray' }]
+});
+renderUsageBar(document.getElementById('c-usage-pay'), {
+  total: 96890.4, topLeft: '付款方式：全款 40.9% · 分期 38.4% · 账期 20.7%',
+  segments: [{ id:'全款', value:39608.3, color:'green' }, { id:'分期', value:37197.1, color:'orange' }, { id:'账期', value:20085.0, color:'purple' }]
+});
+
+let mode = 'rev';
+function setMode(m) {
+  mode = m;
+  const isRev = mode === 'rev';
+  document.getElementById('c-btn-rev').classList.toggle('active', isRev);
+  document.getElementById('c-btn-gp').classList.toggle('active', !isRev);
+  const unit = isRev ? '销售额(万元)' : '毛利(万元)';
+  document.getElementById('c-unit-1').textContent = unit;
+  document.getElementById('c-unit-2').textContent = isRev ? '营收结构' : '毛利结构';
+
+  renderBarChart(document.getElementById('c-bar-team'), {
+    horizontal: true, showValues: true, height: 210, suffix: '万',
+    categories: TEAMS.map(t => t.name),
+    series: [{ name: unit, data: TEAMS.map(t => isRev ? t.rev : t.gp), tone: isRev ? 'info' : 'success' }]
+  });
+  renderLineChart(document.getElementById('c-line-mo'), {
+    categories: MONTHS,
+    series: [
+      { name: '月度销售额(万元)', data: MONTHLY_REV, tone: 'info' },
+      { name: '月度毛利(万元)', data: MONTHLY_GP, tone: 'success' },
+    ],
+    height: 196, fill: true, suffix: '万',
+    refLine: { value: isRev ? 8074.2 : 3079.3, label: isRev ? '月均营收 8,074万' : '月均毛利 3,079万', tone: 'neutral' }
+  });
+  renderPieChart(document.getElementById('c-pie-seg'), {
+    size: 152, donut: true,
+    data: SEGMENTS.map(s => ({ label: s.name, value: isRev ? s.rev : s.gp, tone: s.tone }))
+  });
+  renderBarChart(document.getElementById('c-bar-ind'), {
+    categories: INDUSTRIES.map(i => i.name),
+    series: [{ name: unit, data: INDUSTRIES.map(i => isRev ? i.rev : i.gp), tone: isRev ? 'info' : 'success' }],
+    height: 145, suffix: '万', showValues: true
+  });
+}
+setMode('rev');
+
+</script>
+</body>
+</html>
